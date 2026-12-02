@@ -13,7 +13,7 @@ button:disabled{opacity:.45;cursor:default}button b{display:block;font-size:13px
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 </style></head><body>
 <h1>VR test bench</h1>
-<p>Eight small tests, no game (bench version 4). Test 8 is new: coloured posts stand all around you, so turning your head should show each colour. Wait until the log says headset VR supported before pressing a test; Chrome can take about 10 seconds to start the headset after that. Press one, put the headset on, wait about 15 seconds, take it off, then press the next. Each test ends itself.</p>
+<p>Eight small tests, no game (bench version 5). Tests 1 and 8 log where the headset says your head points. Wait until the log says headset VR supported before pressing a test; Chrome can take about 10 seconds to start the headset after that. Press one, put the headset on, wait about 15 seconds, take it off, then press the next. Each test ends itself.</p>
 <div class="row">
   <button id="t1">1. Bare WebXR<b>copy of the official sample</b></button>
   <button id="t2">2. Bare WebXR, early context<b>set up like the game</b></button>
@@ -50,14 +50,14 @@ const btns = ['t0','t1','t2','t3','t4','t6','t7','t8'].map($); const lock = on =
 // where the headset says your head is pointing, in plain degrees
 function poseText(p){ if (!p) return 'no head pose'; const o = p.transform.orientation, q = p.transform.position;
   const yaw = Math.atan2(2 * (o.w * o.y + o.x * o.z), 1 - 2 * (o.y * o.y + o.x * o.x)) * 57.3, pitch = Math.asin(Math.max(-1, Math.min(1, 2 * (o.w * o.x - o.y * o.z)))) * 57.3;
-  return 'head turned ' + yaw.toFixed(0) + '°, tilted ' + pitch.toFixed(0) + '°, at ' + [q.x, q.y, q.z].map(v => v.toFixed(2)).join(', '); }
+  return 'head turned ' + yaw.toFixed(0) + '°, tilted ' + pitch.toFixed(0) + '°, at ' + [q.x, q.y, q.z].map(v => v.toFixed(2)).join(', ') + (p.emulatedPosition ? ' (position guessed, not tracked)' : ''); }
 let poseAt = 0; const poseLog = (t, p) => { if (t - poseAt > 1500){ poseAt = t; log(poseText(p)); } };
 function gpuName(gl){ try { const x = gl.getExtension('WEBGL_debug_renderer_info'); return x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (e){ return '?'; } }
 
 // page start facts
 (async () => {
   let nav = '?'; try { nav = performance.getEntriesByType('navigation')[0].type; } catch (e){}
-  log('--- page opened (bench v2), Chrome ' + ((navigator.userAgent.match(/Chrome\/([\d.]+)/) || [])[1] || '?') + ', how: ' + nav + (document.wasDiscarded ? ', Chrome had discarded the tab' : ''));
+  log('--- page opened (bench v5), Chrome ' + ((navigator.userAgent.match(/Chrome\/([\d.]+)/) || [])[1] || '?') + ', how: ' + nav + (document.wasDiscarded ? ', Chrome had discarded the tab' : ''));
   let was = null; try { was = JSON.parse(localStorage.getItem('mm-vrtest-run') || 'null'); } catch (e){}
   if (was){ log('FAIL ' + was.name + ': the page restarted while this test was running (' + (was.left ? 'the page said it was closing first, so a reload or Chrome closed it' : 'no closing signal, so the tab most likely crashed') + ')'); try { localStorage.removeItem('mm-vrtest-run'); } catch (e){} }
   if (!window.isSecureContext) log('FAIL: page is not on https');
