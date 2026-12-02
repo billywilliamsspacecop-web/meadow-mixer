@@ -364,7 +364,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 4.6</p>
+    <p class="tver">Version 4.7</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -3342,9 +3342,48 @@ function devRefresh(){
   trav.build = null; trav.route = []; trav.job = null; jobs.length = 0; if (trav.inside) leaveInside();
   setEra(); NX = 0; NY = 0; coopRefresh(-1); save();
 }
+// Skipping forward plays the skipped pages out as a player would: every build done, each land pick spent
+// (east or south, a little at random but kept roughly square), the new trees felled, every curiosity
+// in reach found and every old place found rebuilt.
+function devPickDir(){
+  const d = pickDirs(); if (d.length < 2) return d[0];
+  const [x, y] = reachXY(); if (x - y >= 2 * LAND_STEP) return 's'; if (y - x >= 2 * LAND_STEP) return 'e';
+  return Math.random() < .5 ? 'e' : 's';
+}
+function devPlayPage(q){
+  let n = 0, opened = 0;
+  for (const x of pageBeats(q)) state.beats[x.id] = true;
+  for (const u of pageUps(q)){ state.told[u.id] = true; if (!state.upgrades[u.id]){ state.upgrades[u.id] = true; n++; } }
+  state.picks = Math.min(40, (state.picks | 0) + n);
+  while (state.picks > 0 && pickDirs().length){ const d = devPickDir(); state.picks--; state.grow[d] += LAND_STEP; if (d === 'e') state.trail = (state.trail | 0) + LAND_STEP; opened++; }
+  setReach(true); return { n, opened };
+}
+function devTurn(){
+  state.told['page' + state.page] = true; const px0 = NX, py0 = NY; state.page++;
+  const nb = Math.max(PAGES[state.page].n, settledN()); state.grow = { e: Math.max(0, px0 - nb), s: Math.max(0, py0 - nb) }; setReach(true);
+}
+function devSettle(){
+  buildMap(); const cut = new Set(state.chopped); let felled = 0, found = 0, g = 0, c = 0;
+  for (const [gx, gy] of fellTargets()){ const k = gx + ',' + gy; if (!cut.has(k)){ cut.add(k); state.chopped.push(k); felled++; } }
+  for (const f of FINDS) if (!state.finds[f.id] && f.gx < NX && f.gy < NY){ state.finds[f.id] = true; found++; g += f.g || 0; c += f.c || 0; }
+  for (const f of FINDS) if (f.big && state.finds[f.id] && REBUILD[f.id]) state.rebuilt[f.id] = true;
+  state.grain += g; state.coal += c; return { felled, found };
+}
+function devShowAll(){ cam.follow = null; cam.tx = 0; cam.ty = 0; cam.tz = ZFIT; cam.rate = 1.5; setFollowBtn(); }
 function devJump(p){
   p = Math.max(0, Math.min(PAGES.length - 1, p | 0));
-  // pages before this one count as finished; this page and later start fresh
+  if (p > state.page){
+    let builds = 0, opened = 0; const from = state.page;
+    while (state.page < p){ const r = devPlayPage(state.page); builds += r.n; opened += r.opened; devTurn(); }
+    for (const x of BEATS) if (x.page >= p) delete state.beats[x.id];
+    for (const u of UPGRADES) if (u.page >= p) delete state.upgrades[u.id];
+    for (let q = p; q < PAGES.length; q++) delete state.told['page' + q];
+    delete state.told.ending; state.queued = []; viewPage = p;
+    const r = devSettle(); devRefresh(); devShowAll();
+    toast(`Played pages ${from + 1} to ${p} for you: ${builds} builds, land opened ${opened} times, ${r.felled} trees felled, ${r.found} curiosities found. Now on page ${p + 1}: ${PAGES[p].name}.`);
+    return;
+  }
+  // going back: pages before this one count as finished; this page and later start fresh
   for (const x of BEATS) if (x.page < p) state.beats[x.id] = true; else delete state.beats[x.id];
   for (const u of UPGRADES) if (u.page < p) state.upgrades[u.id] = true; else delete state.upgrades[u.id];
   for (let q = 0; q < PAGES.length; q++) if (q < p) state.told['page' + q] = true; else delete state.told['page' + q];
@@ -3352,11 +3391,9 @@ function devJump(p){
   devRefresh(); toast(`Jumped to page ${p + 1}: ${PAGES[p].name}.`);
 }
 function devFinish(){
-  let n = 0;
-  for (const x of pageBeats(state.page)) state.beats[x.id] = true;
-  for (const u of pageUps(state.page)) if (!state.upgrades[u.id]){ state.upgrades[u.id] = true; n++; }
-  state.queued = []; state.picks = (state.picks | 0) + n; viewPage = state.page;
-  devRefresh(); checkPage(); toast(`Page ${state.page + 1} finished` + (n ? `, with ${n} new land pick${n > 1 ? 's' : ''}.` : '.'));
+  const r = devPlayPage(state.page); state.queued = []; viewPage = state.page;
+  const q = devSettle(); devRefresh(); devShowAll(); checkPage();
+  toast(`Page ${state.page + 1} played out: ${r.n} builds, land opened ${r.opened} times, ${q.felled} trees felled` + (q.found ? `, ${q.found} curiosities found.` : '.'));
 }
 settingsEl.addEventListener('click', e => {
   const btn = e.target && e.target.closest ? e.target.closest('[data-dev]') : null; if (!btn) return;
@@ -5395,9 +5432,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 4.6, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 4.7, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 4.6' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 4.7' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
