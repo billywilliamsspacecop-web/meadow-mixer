@@ -353,7 +353,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 43</p>
+    <p class="tver">Version 44</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -461,7 +461,7 @@ let N = 10, NX = 10, NY = 10; const MAXN = 112, LAND_STEP = 3; // each pick lift
 
 /* ---------------- state ---------------- */
 const LS = 'meadow-mixer-v1';
-const state = { levels:{music:.55, nature:.35, water:.3, effects:.4, magic:.55}, tone:0, all:true, grain:0, beats:{}, upgrades:{}, introSeen:false, hints:{}, told:{}, page:0, chopped:[], queued:[], graves:[], dead:0, coal:0, finds:{}, grow:null, picks:0, trail:0, backCut:0 };
+const state = { levels:{music:.55, nature:.35, water:.3, effects:.4, magic:.55}, tone:0, all:true, grain:0, beats:{}, upgrades:{}, introSeen:false, hints:{}, told:{}, page:0, chopped:[], queued:[], graves:[], dead:0, coal:0, finds:{}, grow:null, picks:0, trail:0, backCut:0, rebuilt:{} };
 try {
   const s = JSON.parse(localStorage.getItem(LS) || 'null');
   if (s) {
@@ -470,7 +470,8 @@ try {
     state.beats = s.beats || {}; state.upgrades = s.upgrades || {}; state.introSeen = !!s.introSeen; state.hints = s.hints || {}; state.told = s.told || {}; state.page = Math.max(0, Math.min(11, s.page|0)); state.coal = Math.max(0, s.coal|0); state.finds = s.finds && typeof s.finds === 'object' ? s.finds : {}; state.grow = s.grow && typeof s.grow.e === 'number' ? { e: Math.max(0, s.grow.e | 0), s: Math.max(0, s.grow.s | 0) } : null; state.picks = Math.max(0, Math.min(40, s.picks | 0)); state.trail = Math.max(0, s.trail | 0); state.chopped = Array.isArray(s.chopped) ? s.chopped.filter(k => typeof k === 'string') : []; state.graves = Array.isArray(s.graves) ? s.graves.filter(g => g && Number.isFinite(g.gx) && Number.isFinite(g.gy)).map(g => ({ gx: g.gx | 0, gy: g.gy | 0, n: String(g.n || 'A neighbor').slice(0, 20) })) : []; state.dead = Math.max(0, s.dead | 0); state.tilt = s.tilt !== false;
     // a build that was under way when the page closed is finished when it opens again
     state.backCut = Math.max(0, Math.min(10, s.backCut | 0));
-    if (Array.isArray(s.queued)) for (const id of s.queued) if (typeof id === 'string') state.upgrades[id] = true;
+    state.rebuilt = {}; if (s.rebuilt && typeof s.rebuilt === 'object') for (const k in s.rebuilt) if (s.rebuilt[k] === true) state.rebuilt[k] = true;
+    if (Array.isArray(s.queued)) for (const id of s.queued) if (typeof id === 'string'){ if (id.startsWith('rb_')) state.rebuilt[id.slice(3)] = true; else state.upgrades[id] = true; }
   }
 } catch (e) {}
 let saveT = 0, wiping = false, coopGuest = false;
@@ -639,6 +640,41 @@ const FINDS = [
   { id:'keeper', gx:14, gy:27, big:'hut',   name:'A lighthouse keeper’s cottage', note:'There is no sea for forty miles. The lamp is lit every night anyway.', g:10 },
   { id:'map',    gx:2,  gy:33, name:'An old map', note:'It shows this exact meadow, labeled “Here be grooves”.', g:4 },
 ];
+// the bigger places found in the fog can be put back to use, for the farm or for the Order of the Turnip
+const REBUILD = {
+  tower:  { name:'Rebuild the watchtower', cost:14, desc:'From the top you can spot every curiosity still hidden. They shine brighter on the map.', done:'The watchtower stands again. From up top, every hidden curiosity shines a little brighter.', visit:'The view from the watchtower is lovely. The log now says “still nothing, but nicer”.' },
+  hermit: { name:'Patch up the hermit’s hut', cost:12, desc:'Fix the roof and leave a light on. Someone might come home.', done:'The hut is fixed up. Its owner came home that evening, 41 years late, and pays the back rent in honey.', visit:'The hermit nods at the traveler and goes back to doing absolutely nothing, very well.' },
+  quarry: { name:'Reopen the quarry', cost:10, desc:'Put the pickaxe back to work. It turns up a lump of coal now and then.', done:'The quarry is open again. It turns up a lump of coal now and then.', visit:'The quarry rings with picks. Someone has named the biggest rock Gerald.' },
+  camp:   { name:'Ask the players to stay', cost:16, desc:'Give the traveling players a proper camp. Some nights they strike up and the farm dances.', done:'The players unpack for good. Some nights, with the music up, they strike up and the whole farm dances.', visit:'The players are rehearsing a new song. It is about turnips again.' },
+  chapel: { name:'Give the chapel to the Order of the Turnip', cost:12, desc:'The Order has wanted a proper chapel for years. They promise to be quiet. They will not be quiet.', done:'The Order of the Turnip moves into the chapel. Services are on Sundays, and also whenever they feel like it.', visit:'A robed neighbor hands the traveler a pamphlet titled “Have You Considered Turnips”.' },
+  keeper: { name:'Relight the keeper’s lamp', cost:14, desc:'Give the lighthouse keeper a proper tower for the lamp. It still faces no sea at all.', done:'The keeper’s lamp has a tower now. Its beam sweeps the fields every night, looking for ships.', visit:'The keeper reports no ships again today, and seems pleased about it.' },
+};
+const placeAt = (gx, gy) => FINDS.find(f => f.big && state.finds[f.id] && f.gx === gx && f.gy === gy && gx < NX && gy < NY) || null;
+function rebuy(id){
+  const R = REBUILD[id], f = FINDS.find(x => x.id === id), q = 'rb_' + id;
+  if (!R || !f || !state.finds[id] || state.rebuilt[id] || state.queued.includes(q) || state.grain < R.cost) return;
+  state.grain -= R.cost; state.queued.push(q); setGrain(); save(); renderJournal();
+  toast(state.queued.length > 1 ? `“${R.name}” is next in line. The traveler will get to it after the job in hand.` : `The traveler heads off to ${R.name.charAt(0).toLowerCase() + R.name.slice(1)}.`);
+  if (A) chime([67, 72], .06);
+}
+function finishRebuild(id){
+  const R = REBUILD[id], f = FINDS.find(x => x.id === id);
+  state.rebuilt[id] = true; state.queued = state.queued.filter(x => x !== 'rb_' + id); setGrain(); save();
+  if (f){ const [cx, cy] = ctr(f.gx, f.gy); for (let i = 0; i < 18; i++) spawn({ kind:'dust', x: cx + rnd(-10, 10), y: cy - rnd(0, 16), vx: rnd(-14, 14), vy: rnd(-26, -8), life: rnd(.6, 1.1), max: 1.1 }); burst(cx, cy - 14, 10, 'spark');
+    showFocus = { x: cx, y: cy - 10, focus: true }; cam.follow = showFocus; cam.tz = 2.6; cam.rate = 2; showUntil = T + 4.5; setFollowBtn(); }
+  if (R) toast(R.done); buildObjects(); renderJournal(); if (A) chime(id === 'chapel' ? [60, 63, 67] : [67, 72, 76], .09);
+}
+const rbAt = { hermit: 60, quarry: 40, camp: 90, chapel: 30 };
+function rebuiltTick(){
+  if (intro) return;
+  const R = state.rebuilt, at = id => FINDS.find(f => f.id === id), here = id => { const f = at(id); return R[id] && f.gx < NX && f.gy < NY ? f : null; };
+  let f;
+  if ((f = here('hermit')) && T > rbAt.hermit){ rbAt.hermit = T + 75; const [cx, cy] = ctr(f.gx, f.gy); addGrain(2, cx, cy - 18); if (!state.told.honey){ state.told.honey = true; toast('The hermit pays the rent in honey. Two grain, now and then.'); } }
+  if ((f = here('quarry')) && T > rbAt.quarry){ rbAt.quarry = T + 50; const [cx, cy] = ctr(f.gx, f.gy); addCoal(1, cx, cy - 14); }
+  if ((f = here('camp')) && T > rbAt.camp && night > .5 && eff('music') > .1 && !party){ rbAt.camp = T + 150; startParty(); toast('The players strike up by their campfire, and the whole farm joins in.'); }
+  if ((f = here('chapel')) && T > rbAt.chapel && night > .4){ rbAt.chapel = T + 40; if (A) chime([55, 62, 67], .04); const [cx, cy] = ctr(f.gx, f.gy); burst(cx, cy - 24, 4, 'spark', '#c89be8'); }
+  if (here('hermit') && Math.random() < .03){ const g = at('hermit'), [cx, cy] = ctr(g.gx, g.gy); spawn({ kind:'smoke', x: cx + 3, y: cy - 16, vx: rnd(-3, 3), vy: rnd(-10, -6), life: 1.6, max: 1.6 }); }
+}
 // wild trees grow out in the unexplored land; the traveler chops them as the farm reaches them
 const WILD_P = .36, NO_WILD = new Set();
 (function(){
@@ -912,6 +948,7 @@ function buildObjects(){
   if (U.elights) for (const [gx, gy] of ELIGHTS) if (inMap(gx, gy)) objects.push({ k: gx + gy + .2, type:'pole', kind:'elight', gx, gy });
   if (U.ironbridge) objects.push({ k: IBRIDGE[0] + IBRIDGE[1] + .6, type:'ibridge', gx: IBRIDGE[0], gy: IBRIDGE[1] });
   for (const f of FINDS) if (!state.finds[f.id] && inMap(f.gx, f.gy) && grid[f.gy][f.gx] === '.') objects.push({ k: f.gx + f.gy + .3, type:'find', f });
+  for (const f of FINDS) if (f.big && state.finds[f.id] && inMap(f.gx, f.gy) && grid[f.gy][f.gx] === '.') objects.push({ k: f.gx + f.gy + .3, type:'place', f });
   if (U.sheep){ objects.push({ k: PEN[0] + PEN[1] - .1, type:'fence', back: true }); objects.push({ k: PEN[2] + PEN[3] - .9, type:'fence', back: false }); }
   objects.push({ k: 5.5, type:'cottage' });
   for (const [gx, gy] of backTiles(0, backD())){
@@ -1365,6 +1402,8 @@ function doJob(j){
   if (t === 'w' || t === 'o' || t === 'B'){ for (let i = 0; i < 3; i++) spawn({ kind:'ripple', x: cx + rnd(-5, 5), y: cy + rnd(-2, 2), vx: 0, vy: 0, life: 1.3, max: 1.3 }); if (A){ drop(A.ctx.currentTime + .02); drop(A.ctx.currentTime + .14); } return; }
   if (t === 'f'){ burst(cx, cy, 8, 'spark'); if (A) celesta(SCALE[7] + 12, A.ctx.currentTime + .02, .05); return; }
   const fd = findAt(j.gx, j.gy); if (fd){ claimFind(fd); return; }
+  const plc = placeAt(j.gx, j.gy); if (plc){ const R = REBUILD[plc.id]; burst(cx, cy - 10, 6, 'spark'); if (A) chime([72, 76], .06);
+    toast(state.rebuilt[plc.id] ? R.visit : state.queued.includes('rb_' + plc.id) ? `The traveler is getting to ${plc.name.charAt(0).toLowerCase() + plc.name.slice(1)}.` : `${plc.name}. It could be put back to use: “${R.name}” is in the Journal under Curiosities, for ${R.cost} grain.`); return; }
   if (t === 'H' || t === 'X'){
     const id = t === 'H' ? 'cottage' : siteAt(j.gx, j.gy);
     if (id === 'mine'){ trav.chop = { gx: j.gx, gy: j.gy, t0: T, until: T + 2.6, hits: 0, dir: ctr(j.gx, j.gy)[0] >= trav.x ? 1 : -1, dig: true }; return; }
@@ -1437,9 +1476,9 @@ function insideIcon(){
 function buildSpot(id){ const s = SITES[id]; if (s) return s[0]; const sp = SHOW[id] || [4, 4]; return [Math.floor(sp[0]), Math.floor(sp[1])]; }
 function routeNear(a, tx, ty){ for (const r of [0, 1, 2, 3, 5]) if (routeTo(a, (x, y) => Math.abs(x - tx) + Math.abs(y - ty) <= r && (r > 0 || walkable(x, y)))) return true; a.route = []; return false; }
 function startBuild(){
-  const id = state.queued[0], up = UPGRADES.find(u => u.id === id);
+  const id = state.queued[0], rf = id.startsWith('rb_') ? FINDS.find(f => f.id === id.slice(3)) : null, up = rf ? (REBUILD[rf.id] ? { cost: REBUILD[rf.id].cost } : null) : UPGRADES.find(u => u.id === id);
   if (!up){ state.queued.shift(); return; }
-  const [tx, ty] = buildSpot(id), sp = SHOW[id] || [tx, ty], [sx, sy] = ctr(sp[0], sp[1]);
+  const [tx, ty] = rf ? [rf.gx, rf.gy] : buildSpot(id), sp = rf ? [rf.gx, rf.gy] : SHOW[id] || [tx, ty], [sx, sy] = ctr(sp[0], sp[1]);
   routeNear(trav, tx, ty);
   const helpers = folks.filter(f => !f.helping).slice(0, 3);
   for (const f of helpers){ if (f.goal){ f.goal.claim = null; f.goal = null; } f.fell = null; f.chop = null; f.ritual = false; f.helping = true; f.build = null; routeNear(f, tx, ty); }
@@ -1681,7 +1720,7 @@ function update(dt){
   const rate = rate0;
   // Music: notes from the chimney
   if (Math.random() < dt * mus * 1.4 * rate) spawn({ kind:'note', x: chimney[0], y: chimney[1], vx: rnd(-3, 3), vy: rnd(-10, -6), life: 3.2, max: 3.2, s: Math.random() * 6 });
-  rotTick(); backTick();
+  rotTick(); backTick(); rebuiltTick();
   if (ROT < 2 && Math.random() < dt * .8) spawn({ kind:'smoke', x: chimney[0] + rnd(-1, 1), y: chimney[1], vx: 2 + gust * 4 * nat, vy: -6, life: 2.6, max: 2.6 });
   // fireflies follow Music, brighter at night
   const want = Math.round(mus * (5 + 20 * night) * (RM ? .5 : 1));
@@ -1821,6 +1860,7 @@ function draw(){
     else if (o.type === 'pole') poleSprite(o);
     else if (o.type === 'ibridge') ironBridge(o);
     else if (o.type === 'find') findSprite(o.f);
+    else if (o.type === 'place') placeSprite(o.f, true);
     else if (o.type === 'junk') junk(o);
     else if (o.type === 'btree') btreeDraw(o, sway);
     else if (o.type === 'stump'){ const [cx, cy] = ctr(o.gx, o.gy); stumpDraw(cx, cy, o.seed); }
@@ -2470,10 +2510,15 @@ function claimFind(f){
 function renderFinds(){
   const ul = document.getElementById('findList'), head = document.getElementById('findHead'), got = FINDS.filter(f => state.finds[f.id]);
   head.textContent = `Curiosities · ${got.length} of ${FINDS.length}`; ul.innerHTML = '';
-  for (const f of got){ const li = document.createElement('li'); li.className = 'jitem find'; li.innerHTML = `<div class="row"><b>${f.name}</b></div><p>${f.note}</p>`; ul.appendChild(li); }
+  for (const f of got){ const li = document.createElement('li'), R = f.big && REBUILD[f.id]; li.className = 'jitem find';
+    let btn = '', more = '';
+    if (R){ btn = state.rebuilt[f.id] ? '<span class="chip found">Rebuilt</span>' : state.queued.includes('rb_' + f.id) ? '<span class="chip">Building…</span>' : `<button class="buy" data-rb="${f.id}" ${state.grain < R.cost ? 'disabled' : ''}>${R.cost} grain</button>`; more = `<p class="h2"><b>${R.name}.</b> ${state.rebuilt[f.id] ? R.done : R.desc}</p>`; }
+    li.innerHTML = `<div class="row"><b>${f.name}</b>${btn}</div><p>${f.note}</p>${more}`; ul.appendChild(li); }
+  ul.querySelectorAll('button[data-rb]').forEach(btn => btn.addEventListener('click', () => rebuy(btn.dataset.rb)));
   if (got.length < FINDS.length){ const li = document.createElement('li'); li.className = 'jitem find unk'; li.innerHTML = `<p>${got.length ? 'More are out there.' : 'Odd things are hidden around the land.'} Look for a little glint in freshly cleared ground, then tap it.</p>`; ul.appendChild(li); }
 }
 function findSprite(f){
+  if (state.rebuilt.tower && !capturing && f.gx !== undefined){ const [lx, ly] = ctr(f.gx, f.gy), a = .18 + .12 * Math.sin(T * 2 + f.gx); b.fillStyle = `rgba(255,240,170,${a.toFixed(3)})`; b.fillRect(lx - 1, ly - 60, 3, 50); glow(lx, ly - 12, 12, 'rgba(255,230,140,.35)'); }
   if (f.big){ placeSprite(f); return; }
   const [cx, cy] = ctr(f.gx, f.gy), bob = Math.round(Math.sin(T * 3 + f.gx) * 1.5), tw = (T * 2 + f.gy) % 2 < 1;
   rect(cx - 3, cy - 1, 7, 2, 'rgba(60,40,20,.35)'); rect(cx - 2, cy - 3, 5, 2, '#8a6a42'); px(cx - 1, cy - 4, '#a8885a');
@@ -3465,6 +3510,7 @@ function buy(id){
   if (A) chime([67, 72], .06);
 }
 function finishBuild(id){
+  if (id.startsWith('rb_')){ finishRebuild(id.slice(3)); return; }
   state.upgrades[id] = true; state.queued = state.queued.filter(x => x !== id); setGrain(); save();
   if (id === 'clear'){
     for (let gy = 6; gy <= 9; gy++) for (let gx = 0; gx <= 2; gx++){ if (grid[gy][gx] !== 'b') continue; const [cx, cy] = ctr(gx, gy); for (let i = 0; i < 10; i++) spawn({ kind:'dust', x: cx + rnd(-8, 8), y: cy - rnd(0, 8), vx: rnd(-14, 14), vy: rnd(-26, -8), life: rnd(.6, 1.1), max: 1.1 }); }
@@ -3521,6 +3567,7 @@ function tallAt(bx, by){
     const [cx, cy] = ctr(gx, gy), big = t === 'H' || t === 'X';
     if (Math.abs(bx - cx) <= (big ? 15 : 9) && by >= cy - (big ? 34 : 28) && by <= cy + 3 && gx + gy > hk){ hk = gx + gy; hit = [gx, gy]; }
   }
+  for (const f of FINDS){ if (!f.big || !state.finds[f.id] || f.gx >= NX || f.gy >= NY) continue; const [cx, cy] = ctr(f.gx, f.gy); if (Math.abs(bx - cx) <= 12 && by >= cy - 40 && by <= cy + 3 && f.gx + f.gy > hk){ hk = f.gx + f.gy; hit = [f.gx, f.gy]; } }
   return hit;
 }
 function onTap(e, at){
@@ -3694,23 +3741,88 @@ function signpost(){
   rect(x + 3, y - 12, 6, 1, '#6e5638');
   const tw = (T * 2) % 2 < 1; if (tw) px(x + 6, y - 19, '#ffe38a');
 }
+// the found places, put back to use
+function placeRebuilt(f){
+  const [cx, cy] = ctr(f.gx, f.gy), id = f.id;
+  ellip(cx, cy, 10, 4, 'rgba(8,20,10,.25)');
+  if (id === 'tower'){
+    const W1 = '#6b4a30', W2 = '#8a6a42', W3 = '#a8885a';
+    rect(cx - 1, cy - 24, 2, 21, '#5a3d26');
+    for (const dx of [-7, 6]) rect(cx + dx, cy - 24, 2, 24, W1);
+    line([cx - 6, cy - 4], [cx + 6, cy - 15], W1); line([cx + 6, cy - 4], [cx - 6, cy - 15], W1);
+    for (let y = cy - 21; y < cy; y += 3) rect(cx + 2, y, 3, 1, W3);
+    rect(cx - 9, cy - 27, 19, 3, W2); rect(cx - 9, cy - 27, 19, 1, W3);
+    rect(cx - 9, cy - 32, 1, 5, W1); rect(cx + 9, cy - 32, 1, 5, W1); rect(cx - 9, cy - 32, 19, 1, W2);
+    poly([[cx - 11, cy - 33], [cx, cy - 41], [cx + 11, cy - 33]], '#8e3a2a'); poly([[cx, cy - 41], [cx + 11, cy - 33], [cx + 4, cy - 33]], '#6e2c20');
+    rect(cx, cy - 48, 1, 7, '#4a3020'); const fw = Math.sin(T * 4) > 0 ? 1 : 0; poly([[cx + 1, cy - 48], [cx + 7 + fw, cy - 46], [cx + 1, cy - 44]], '#e0b84a');
+    if (night > .3 && !capturing) glow(cx, cy - 29, 14, 'rgba(255,200,110,.32)');
+  } else if (id === 'hermit' || id === 'keeper'){
+    const fresh = id === 'hermit' ? { wl:'#c09a62', wr:'#a07a4a', roof:'#7a3a2a', roofD:'#5e2c20' } : { wl:'#d8d2c4', wr:'#b4ae9e', roof:'#3e5a7a', roofD:'#2e4660' };
+    building(f.gx, f.gy, Object.assign({ inset:.25, h:7, rh:5 }, fresh));
+    const a = isoP(f.gx + .25, f.gy + .75), c2 = isoP(f.gx + .75, f.gy + .75), wx = Math.round((a[0] + c2[0]) / 2), wy = Math.round((a[1] + c2[1]) / 2) - 5;
+    rect(wx - 1, wy, 2, 2, night > .3 ? '#ffd36b' : '#3a3026'); if (night > .3 && !capturing) glow(wx, wy, 8, 'rgba(255,200,110,.35)');
+    if (id === 'hermit'){
+      const hx = cx + 10, hy = cy + 2;
+      rect(hx - 1, hy - 7, 3, 6, '#6a5a8a'); rect(hx - 1, hy - 1, 1, 1, '#3a2a20'); rect(hx + 1, hy - 1, 1, 1, '#3a2a20');
+      rect(hx - 1, hy - 9, 3, 2, '#e2b48c'); rect(hx - 1, hy - 7, 3, 3, '#f0ece4');
+      rect(hx - 2, hy - 10, 5, 1, '#4a3a2a'); rect(hx - 1, hy - 12, 3, 2, '#4a3a2a');
+      rect(hx + 3, hy - 9, 1, 9, '#6b4a30');
+    } else {
+      const tx = cx + 9, ty = cy + 1;
+      rect(tx - 3, ty - 22, 6, 22, '#e8e2d4'); rect(tx + 1, ty - 22, 2, 22, '#c8c2b4');
+      for (const y of [-18, -10]) rect(tx - 3, ty + y, 6, 2, '#b0503a');
+      rect(tx - 4, ty - 25, 8, 3, '#3a3a42'); rect(tx - 2, ty - 28, 4, 3, night > .3 ? '#fff0a0' : '#c8d8e0'); poly([[tx - 4, ty - 28], [tx, ty - 32], [tx + 4, ty - 28]], '#3e5a7a');
+      if (night > .3 && !capturing){
+        const ang = T * .9, L = 70, sp = .12, lx = tx, ly = ty - 26;
+        b.save(); b.globalAlpha = .22 * Math.min(1, (night - .3) * 3); b.fillStyle = '#fff4c0';
+        for (const o of [0, Math.PI]){ b.beginPath(); b.moveTo(lx, ly); b.lineTo(lx + Math.cos(ang + o - sp) * L, ly + Math.sin(ang + o - sp) * L * .5); b.lineTo(lx + Math.cos(ang + o + sp) * L, ly + Math.sin(ang + o + sp) * L * .5); b.closePath(); b.fill(); }
+        b.restore(); glow(lx, ly, 12, 'rgba(255,240,170,.5)');
+      }
+    }
+  } else if (id === 'quarry'){
+    for (const [dx, dy, r] of [[-5, -2, 4], [3, -3, 5], [0, -6, 3], [6, 0, 3]]){ ellip(cx + dx, cy + dy, r, r * .7, '#8e8a84'); ellip(cx + dx - 1, cy + dy - 1, r * .6, r * .4, '#b0aca4'); }
+    rect(cx - 13, cy - 5, 7, 4, '#5a5a64'); rect(cx - 13, cy - 6, 7, 1, '#2a2a30'); px(cx - 12, cy - 7, '#2a2a30'); px(cx - 9, cy - 7, '#3a3a40');
+    px(cx - 12, cy - 1, '#2a2a30'); px(cx - 8, cy - 1, '#2a2a30');
+    rect(cx + 8, cy - 15, 1, 14, '#6b4a30'); rect(cx + 13, cy - 13, 1, 12, '#6b4a30'); rect(cx + 7, cy - 16, 8, 1, '#8a6a42'); rect(cx + 10, cy - 15, 1, 6, '#c8c0b0'); rect(cx + 9, cy - 9, 3, 2, '#5a5a64');
+    const sw = Math.sin(T * 5) > .3 ? 1 : 0; line([cx - 2, cy - 9], [cx + 2 + sw, cy - 13 - sw], '#6b4a30'); rect(cx + 1 + sw, cy - 15 - sw, 4, 1, '#9a9aa2');
+    if (night > .3){ rect(cx + 13, cy - 11, 2, 2, '#ffd36b'); if (!capturing) glow(cx + 14, cy - 10, 9, 'rgba(255,200,110,.35)'); }
+  } else if (id === 'camp'){
+    rect(cx - 15, cy - 17, 1, 16, '#6b4a30'); rect(cx + 16, cy - 14, 1, 16, '#6b4a30');
+    for (let i = 0; i < 9; i++){ const x = Math.round(cx - 14 + i * 3.4), y = Math.round(cy - 16 + i * .35 + Math.sin(i * .9 + T) * 1.2); poly([[x, y], [x + 2, y], [x + 1, y + 2]], ['#e0b84a', '#c86a4a', '#6fae5a', '#4a7ab0'][i % 4]); }
+    const tent = (x, y, c1, c2) => { poly([[x - 7, y], [x, y - 11], [x + 7, y]], c1); poly([[x, y - 11], [x + 7, y], [x + 2, y]], c2); for (let i = -5; i <= 5; i += 4) line([x, y - 10], [x + i, y - 1], c2); rect(x - 1, y - 4, 2, 4, '#2a1d14'); };
+    tent(cx - 7, cy - 1, '#c86a4a', '#a0503a'); tent(cx + 7, cy + 2, '#4a7ab0', '#355a88');
+    const fl = Math.sin(T * 9) > 0; rect(cx - 1, cy + 3, 5, 2, '#5a3a22'); px(cx + 1, cy + 2, fl ? '#ffb040' : '#ff7a30'); px(cx + 2, cy + 1, fl ? '#ffe08a' : '#ffb040'); px(cx, cy + 1, '#ff7a30');
+    if (night > .3 && !capturing) glow(cx + 1, cy + 2, 14, 'rgba(255,170,80,.4)');
+  } else if (id === 'chapel'){
+    const { P, h } = building(f.gx, f.gy, { inset:.18, h:11, wl:'#b8b2a4', wr:'#989284', roof:'#5a4a6a', roofD:'#463a56', rh:6 });
+    const top = Math.round(Math.min(...P.map(q => q[1])) - h - 1);
+    rect(cx - 2, top - 8, 5, 12, '#a8a296'); rect(cx + 1, top - 8, 2, 12, '#888274'); poly([[cx - 3, top - 8], [cx, top - 16], [cx + 4, top - 8]], '#5a4a6a');
+    px(cx, top - 5, '#c99a40'); px(cx + 1, top - 5, '#c99a40'); rect(cx, top - 19, 1, 3, '#c99a40'); px(cx - 1, top - 18, '#c99a40'); px(cx + 1, top - 18, '#c99a40');
+    const a = isoP(f.gx + .82, f.gy + .3), bx = Math.round(a[0]) - 3, by = Math.round(a[1]) - 9;
+    rect(bx, by, 3, 7, '#7a4aa0'); rect(bx, by + 7, 1, 1, '#7a4aa0'); rect(bx + 2, by + 7, 1, 1, '#7a4aa0'); px(bx + 1, by + 3, '#f0a040'); px(bx + 1, by + 2, '#6fae5a');
+    const d = isoP(f.gx + .5, f.gy + .82); rect(Math.round(d[0]) - 4, Math.round(d[1]) - 6, 3, 5, '#3a2a4a');
+    if (night > .3 && !capturing) glow(cx, cy - 8, 22 + Math.sin(T * 2) * 2, 'rgba(190,130,240,.3)');
+  }
+}
 // bigger places hidden in the fog
-function placeSprite(f){
+function placeSprite(f, found){
+  if (found && state.rebuilt[f.id]){ placeRebuilt(f); return; }
   const [cx, cy] = ctr(f.gx, f.gy), k = f.big;
   ellip(cx, cy, 9, 4, 'rgba(8,20,10,.25)');
   if (k === 'ruin'){
     for (const [dx, h] of [[-6, 14], [-1, 9], [5, 16]]){ rect(cx + dx, cy - h, 3, h, '#a8a296'); rect(cx + dx + 2, cy - h, 1, h, '#857f74'); rect(cx + dx, cy - h, 3, 1, '#c8c2b4'); }
     rect(cx - 7, cy - 16, 7, 2, '#a8a296'); rect(cx - 3, cy - 1, 7, 2, '#8a8478'); px(cx + 2, cy - 3, '#6f9a4a'); px(cx - 5, cy - 2, '#6f9a4a');
   } else if (k === 'hut'){
-    building(f.gx, f.gy, { inset:.25, h:7, wl:'#a07a4a', wr:'#856238', roof:'#5a4a3a', roofD:'#463a2e', peak:5 });
+    building(f.gx, f.gy, { inset:.25, h:7, wl:'#a07a4a', wr:'#856238', roof:'#5a4a3a', roofD:'#463a2e', rh:5 });
   } else if (k === 'rocks'){
     for (const [dx, dy, r] of [[-5, -2, 4], [3, -3, 5], [0, -6, 3], [6, 0, 3]]){ ellip(cx + dx, cy + dy, r, r * .7, '#8e8a84'); ellip(cx + dx - 1, cy + dy - 1, r * .6, r * .4, '#b0aca4'); }
     rect(cx + 7, cy - 9, 1, 7, '#6b4a30'); rect(cx + 5, cy - 10, 5, 1, '#9a9aa2');
   } else {
     poly([[cx - 8, cy], [cx - 2, cy - 11], [cx + 4, cy]], '#c86a4a'); poly([[cx - 2, cy - 11], [cx + 4, cy], [cx + 1, cy]], '#a0503a');
     const fl = Math.sin(T * 9) > 0; rect(cx + 6, cy - 2, 4, 2, '#5a3a22'); px(cx + 7, cy - 3, fl ? '#ffb040' : '#ff7a30'); px(cx + 8, cy - 4, fl ? '#ffe08a' : '#ffb040');
-    if (night > .3) glow(cx + 8, cy - 3, 10, 'rgba(255,170,80,.35)');
+    if (night > .3 && !capturing) glow(cx + 8, cy - 3, 10, 'rgba(255,170,80,.35)');
   }
+  if (found){ if (!capturing && !state.queued.includes('rb_' + f.id) && (T * 1.2 + f.gx) % 3 < 1.6){ const y = cy - 20 + Math.round(Math.sin(T * 2.5) * 1.5); rect(cx - 1, y, 1, 5, '#8a6a42'); rect(cx - 3, y - 1, 5, 2, '#9a9aa2'); px(cx + 1, y - 1, '#c8c8d0'); } return; }
   const bob = Math.round(Math.sin(T * 3 + f.gx) * 1.5), tw = (T * 2 + f.gy) % 2 < 1;
   px(cx, cy - 22 + bob, '#fff6c8'); if (tw){ px(cx - 1, cy - 22 + bob, '#ffe38a'); px(cx + 1, cy - 22 + bob, '#ffe38a'); px(cx, cy - 23 + bob, '#ffe38a'); px(cx, cy - 21 + bob, '#ffe38a'); }
 }
@@ -4416,6 +4528,7 @@ function v3actors(){
   const [px, pz] = v3where(), away = Math.hypot(trav.gx - px / S3, trav.gy - pz / S3) > .8;
   if (trav.on && !trav.inside && away){ const s = v3sprite(trav, v3walkTex(trav, 'me'), PW, 1.8, PF); put(s, trav, trav.step ? .05 : 0); }
   for (const f of FINDS) if (!state.finds[f.id] && f.gx < NX && f.gy < NY && grid[f.gy][f.gx] === '.'){ const s = v3sprite('find' + f.id, v3findTex(), .6, .9, 1 / 12); s.position.set((f.gx + .5) * S3, .1 + Math.sin(T * 3) * .05, (f.gy + .5) * S3); }
+  for (const f of FINDS) if (f.big && state.finds[f.id] && f.gx < NX && f.gy < NY && grid[f.gy][f.gx] === '.'){ const key = 'pl' + f.id + (state.rebuilt[f.id] ? 'r' : ''), s = v3sprite(key, v3bake(key, 44, 56, () => { OX = 22; OY = 44; night = 0; placeSprite(Object.assign({}, f, { gx: 0, gy: 0 }), true); }), 44 * .1, 56 * .1, 6 / 56); s.position.set((f.gx + .5) * S3, 0, (f.gy + .5) * S3); }
   // land arrows and the friend's signpost, same spots as on the map
   if (canPick()) for (const d of pickDirs()){ const s = v3sprite('arrow' + d, X3.arrow, .9, .9), [gx, gy] = d === 'e' ? [NX - .2, NY * .5] : [NX * .5, NY - .2]; s.material.depthTest = false; s.renderOrder = 5; s.position.set(gx * S3, 1.1 + Math.sin(T * 4) * .15, gy * S3); }
   if (coop.met && !coop.visiting){ const s = v3sprite('sign', X3.sign, .9, 1.8); s.position.set((NX + .7) * S3, 0, Math.max(1, Math.floor(NY * .3)) * S3); }
@@ -5019,9 +5132,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 43, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 44, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 43' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 44' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
