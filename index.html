@@ -353,7 +353,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 38</p>
+    <p class="tver">Version 39</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -4021,6 +4021,43 @@ function v3cross(w, h){ // two crossed quads standing on y = 0
   const n = new Float32Array((pa.length + pb.length)); for (let i = 1; i < n.length; i += 3) n[i] = 1; g.setAttribute('normal', new T3.BufferAttribute(n, 3));
   g.setIndex(ia.concat(ib)); return g;
 }
+// Thick cutouts: the picture on a front and back face, plus little side walls along every pixel edge
+// that borders a see-through pixel, coloured by that pixel. Same texture, same material, just depth.
+// Unit size: x -0.5..0.5, y 0..1 (minus foot), z = depth in pixels of the picture's width.
+function v3mask(tex){
+  const im = tex && tex.image; if (!im) return null; const w = im.width, h = im.height; if (!w || !h) return null;
+  if (im.data && im.data.length >= w * h * 4){ const m = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) m[i] = im.data[i * 4 + 3] > 127 ? 1 : 0; return { w, h, m }; }
+  try { const d = im.getContext('2d').getImageData(0, 0, w, h).data, m = new Uint8Array(w * h); for (let r = 0; r < h; r++) for (let x = 0; x < w; x++) m[r * w + x] = d[((h - 1 - r) * w + x) * 4 + 3] > 127 ? 1 : 0; return { w, h, m }; } catch (e){ return null; }
+}
+const V3SLAB = new Map();
+function v3slab(tex, depthPx, foot){
+  const key = (tex && tex.uuid) + '|' + depthPx + '|' + (foot || 0); let g = V3SLAB.get(key); if (g) return g;
+  const T3 = V3.T3, mk = v3mask(tex) || { w: 1, h: 1, m: new Uint8Array([1]) }, { w, h, m } = mk, dz = depthPx / w / 2, f = foot || 0;
+  const P = [], N = [], U = [], I = [];
+  const quad = (a, b, c, d, n, uv) => { const o = P.length / 3; P.push(...a, ...b, ...c, ...d); for (let i = 0; i < 4; i++) N.push(...n); if (uv.length === 2) for (let i = 0; i < 4; i++) U.push(...uv); else U.push(...uv); I.push(o, o + 1, o + 2, o, o + 2, o + 3); };
+  // front and back: the whole picture, the see-through parts cut away by the material
+  quad([-.5, -f, dz], [.5, -f, dz], [.5, 1 - f, dz], [-.5, 1 - f, dz], [0, .35, .94], [0, 0, 1, 0, 1, 1, 0, 1]);
+  quad([.5, -f, -dz], [-.5, -f, -dz], [-.5, 1 - f, -dz], [.5, 1 - f, -dz], [0, .35, -.94], [1, 0, 0, 0, 0, 1, 1, 1]);
+  const on = (x, r) => x >= 0 && r >= 0 && x < w && r < h && m[r * w + x] === 1;
+  for (let r = 0; r < h; r++) for (let x = 0; x < w; x++){
+    if (!on(x, r)) continue; const x0 = x / w - .5, x1 = (x + 1) / w - .5, y0 = r / h - f, y1 = (r + 1) / h - f, uv = [(x + .5) / w, (r + .5) / h];
+    if (!on(x - 1, r)) quad([x0, y0, -dz], [x0, y0, dz], [x0, y1, dz], [x0, y1, -dz], [-1, 0, 0], uv);
+    if (!on(x + 1, r)) quad([x1, y0, dz], [x1, y0, -dz], [x1, y1, -dz], [x1, y1, dz], [1, 0, 0], uv);
+    if (!on(x, r - 1)) quad([x0, y0, -dz], [x1, y0, -dz], [x1, y0, dz], [x0, y0, dz], [0, -1, 0], uv);
+    if (!on(x, r + 1)) quad([x0, y1, dz], [x1, y1, dz], [x1, y1, -dz], [x0, y1, -dz], [0, 1, 0], uv);
+  }
+  g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T3.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(U, 2)); g.setIndex(I);
+  g.userData.keep = true; V3SLAB.set(key, g); return g;
+}
+// two thick cutouts crossed, standing on y = 0, sized w by h: trees, bushes, crops
+function v3slabCross(tex, w, h, depthPx){
+  const T3 = V3.T3, a = v3slab(tex, depthPx).clone(), b = v3slab(tex, depthPx).clone();
+  a.scale(w, h, w); b.scale(w, h, w); b.rotateY(Math.PI / 2);
+  const g = new T3.BufferGeometry(), cat = (k, n) => { const x = a.attributes[k].array, y = b.attributes[k].array, r = new Float32Array(x.length + y.length); r.set(x); r.set(y, x.length); return new T3.BufferAttribute(r, n); };
+  g.setAttribute('position', cat('position', 3)); g.setAttribute('normal', cat('normal', 3)); g.setAttribute('uv', cat('uv', 2));
+  const off = a.attributes.position.count; g.setIndex(Array.from(a.index.array).concat(Array.from(b.index.array).map(i => i + off)));
+  a.dispose(); b.dispose(); g.userData.keep = true; return g;
+}
 function v3inst(geo, mat, list, fn){
   const T3 = V3.T3, m = new T3.InstancedMesh(geo, mat, Math.max(1, list.length)), o = new T3.Object3D();
   list.forEach((it, i) => { fn(o, it, i); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
@@ -4053,12 +4090,12 @@ function v3buildStatic(){
     const gm = v3inst(plane, mat, lists[k], (o, [gx, gy]) => { o.position.set((gx + .5) * S3, k === 'water' ? -.12 : 0, (gy + .5) * S3); o.rotation.set(0, 0, 0); }); gm.userData.kind = 'ground'; G.add(gm);
   }
   if (lists.bridge.length){ const deck = new T3.BoxGeometry(S3 * 1.02, .12, S3 * .8); G.add(v3inst(deck, new T3.MeshLambertMaterial({ map: X3.planks }), lists.bridge, (o, [gx, gy]) => o.position.set((gx + .5) * S3, .06, (gy + .5) * S3))); }
-  const tg = V3.treeGeo || (V3.treeGeo = v3star(4.8, 6, 3)); tg.userData.keep = true;
+  const tgeo = V3.treeGeos || (V3.treeGeos = {}), tgo = k => tgeo[k] || (tgeo[k] = v3slabCross(v3treeTex(k), 4.8, 6, 3));
   const tmat = v3sway(v3mat(v3treeTex('tree'))), pmat = v3sway(v3mat(v3treeTex('forest'))), omat = v3sway(v3mat(v3treeTex('fruit'))), fmat = pmat;
   const place = (o, [gx, gy, h]) => { const s = .8 + h * .45; o.position.set((gx + .3 + h * .4) * S3, 0, (gy + .3 + (h * 7 % 1) * .4) * S3); o.rotation.set(0, h * 6.28, 0); o.scale.set(s, s, s); };
   const tagT = m => { m.userData.kind = 'tree'; G.add(m); };
-  tagT(v3inst(tg, tmat, trees, place)); tagT(v3inst(tg, pmat, pines, place)); tagT(v3inst(tg, fmat, ftrees, place)); tagT(v3inst(tg, omat, otrees, (o, it) => { place(o, it); o.scale.multiplyScalar(.75); }));
-  const bg = v3cross(1.8, 1.6); tagT(v3inst(bg, v3mat(X3.bush), bushes.flatMap(([gx, gy, h]) => [[gx + .1, gy + .2, h], [gx + .5, gy + .6, h * 3 % 1]]), (o, [gx, gy, h]) => { o.position.set(gx * S3 + .6, 0, gy * S3 + .6); o.rotation.set(0, h * 6, 0); o.scale.set(1, 1, 1); }));
+  tagT(v3inst(tgo('tree'), tmat, trees, place)); tagT(v3inst(tgo('forest'), pmat, pines, place)); tagT(v3inst(tgo('forest'), fmat, ftrees, place)); tagT(v3inst(tgo('fruit'), omat, otrees, (o, it) => { place(o, it); o.scale.multiplyScalar(.75); }));
+  const bg = V3.bushGeo || (V3.bushGeo = v3slabCross(X3.bush, 1.8, 1.6, 4)); tagT(v3inst(bg, v3mat(X3.bush), bushes.flatMap(([gx, gy, h]) => [[gx + .1, gy + .2, h], [gx + .5, gy + .6, h * 3 % 1]]), (o, [gx, gy, h]) => { o.position.set(gx * S3 + .6, 0, gy * S3 + .6); o.rotation.set(0, h * 6, 0); o.scale.set(1, 1, 1); }));
   // the unexplored land past the edge sits under low cloud, like the 2D map
   const cg = new T3.PlaneGeometry(6, 6); cg.translate(0, 2.2, 0);
   const cm = V3.mats.cloud = new T3.MeshBasicMaterial({ map: X3.cloud, transparent: true, opacity: .92, depthWrite: false, side: T3.DoubleSide, fog: false });
@@ -4146,13 +4183,17 @@ function v3buildings(){
 function v3crops(){
   const T3 = V3.T3, X3 = V3.tex, G = v3group('crops'), by = {};
   for (const [, pl] of plots){ if (pl.gx >= NX || pl.gy >= NY) continue; const st = pl.p >= 1 ? 2 : pl.p >= .45 ? 1 : 0, k = pl.type + st; (by[k] = by[k] || { tex: X3.crops[pl.type][st], list: [] }).list.push(pl); }
-  const geo = V3.cropGeo || (V3.cropGeo = v3cross(.9, .9)); geo.userData.keep = true;
-  for (const k in by){ const m = V3.mats['crop' + k] || (V3.mats['crop' + k] = v3mat(by[k].tex)); G.add(v3kind('crop', v3inst(geo, m, by[k].list.flatMap(pl => [[pl, .3, .3], [pl, .75, .3], [pl, .3, .75], [pl, .75, .75]]), (o, [pl, dx, dz]) => { o.position.set((pl.gx + dx) * S3, 0, (pl.gy + dz) * S3); o.rotation.set(0, (dx + dz) * 2, 0); const s = .8 + v3h(pl.gx * 3 + dx, pl.gy) * .5; o.scale.set(s, s, s); }))); }
+  const cg = V3.cropGeos || (V3.cropGeos = {});
+  for (const k in by){ const m = V3.mats['crop' + k] || (V3.mats['crop' + k] = v3mat(by[k].tex)), geo = cg[k] || (cg[k] = v3slabCross(by[k].tex, .9, .9, 2)); G.add(v3kind('crop', v3inst(geo, m, by[k].list.flatMap(pl => [[pl, .3, .3], [pl, .75, .3], [pl, .3, .75], [pl, .75, .75]]), (o, [pl, dx, dz]) => { o.position.set((pl.gx + dx) * S3, 0, (pl.gy + dz) * S3); o.rotation.set(0, (dx + dz) * 2, 0); const s = .8 + v3h(pl.gx * 3 + dx, pl.gy) * .5; o.scale.set(s, s, s); }))); }
 }
 function v3sprite(key, tex, w, h, foot){
-  let s = V3.sprites.get(key);
-  if (!s){ const T3 = V3.T3; s = new T3.Sprite(new T3.SpriteMaterial({ map: tex, alphaTest: .5 })); s.center.set(.5, foot || 0); s.scale.set(w, h, 1); V3.scene.add(s); V3.sprites.set(key, s); }
-  if (s.material.map !== tex){ s.material.map = tex; s.material.needsUpdate = true; } s.userData.seen = V3.frameN; s.userData.key = key; return s;
+  let s = V3.sprites.get(key); const T3 = V3.T3, flat = typeof key === 'string' && key.startsWith('arrow');
+  if (!s){
+    if (flat){ s = new T3.Sprite(new T3.SpriteMaterial({ map: tex, alphaTest: .5 })); s.center.set(.5, foot || 0); s.scale.set(w, h, 1); }
+    else { s = new T3.Mesh(v3slab(tex, 3, foot || 0), new T3.MeshLambertMaterial({ map: tex, alphaTest: .5, side: T3.DoubleSide, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: .25 })); s.scale.set(w, h, w); s.userData.face = true; }
+    V3.scene.add(s); V3.sprites.set(key, s); }
+  if (s.material.map !== tex){ s.material.map = tex; if (s.material.emissiveMap) s.material.emissiveMap = tex; s.material.needsUpdate = true; if (s.isMesh) s.geometry = v3slab(tex, 3, foot || 0); }
+  s.userData.seen = V3.frameN; s.userData.key = key; return s;
 }
 function v3actors(){
   const X3 = V3.tex; V3.frameN = (V3.frameN | 0) + 1;
@@ -4174,6 +4215,9 @@ function v3actors(){
   if (canPick()) for (const d of pickDirs()){ const s = v3sprite('arrow' + d, X3.arrow, .9, .9), [gx, gy] = d === 'e' ? [NX - .2, NY * .5] : [NX * .5, NY - .2]; s.material.depthTest = false; s.renderOrder = 5; s.position.set(gx * S3, 1.1 + Math.sin(T * 4) * .15, gy * S3); }
   if (coop.met && !coop.visiting){ const s = v3sprite('sign', X3.sign, .9, 1.8); s.position.set((NX + .7) * S3, 0, Math.max(1, Math.floor(NY * .3)) * S3); }
   for (const [k, s] of V3.sprites) if (s.userData.seen !== V3.frameN){ V3.scene.remove(s); s.material.dispose(); V3.sprites.delete(k); }
+  // thick cutouts turn to face you, but only around the up axis, so they stay upright as you look about
+  { const cam = V3.xr ? V3.ren.xr.getCamera() : V3.cam, e = V3.camW || (V3.camW = new V3.T3.Vector3()); cam.getWorldPosition(e);
+    for (const [, s] of V3.sprites) if (s.userData.face) s.rotation.set(0, Math.atan2(e.x - s.position.x, e.z - s.position.z), 0); }
   // the train: a few boxes sliding along its row
   const T3 = V3.T3, tg = V3.g.train || (V3.g.train = new T3.Group()); if (!tg.parent) V3.scene.add(tg);
   while (tg.children.length < (train.on ? train.cars.length : 0)) tg.add(new T3.Mesh(new T3.BoxGeometry(1.7, 1.4, 1.1), new T3.MeshLambertMaterial({ color: tg.children.length ? '#7a3a2a' : '#2a2a32' })));
@@ -4770,9 +4814,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 38, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 39, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 38' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 39' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
