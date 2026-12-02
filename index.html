@@ -191,6 +191,8 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .setlist p{margin:2px 0 0;font-size:12.5px;line-height:1.4;color:var(--muted)}
 .setlist li.danger{border-color:#7a3430}
 .setlist li.savecode{flex-direction:column;align-items:stretch}
+/* DEV MODE (remove this line, the devRow item and the DEV MODE script block to take it out) */
+.setlist li.dev{border-style:dashed}.devtools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.devtools select{font:inherit;padding:4px}.devtools .buy{font-size:12px;padding:4px 8px}
 .savecode textarea{width:100%;margin-top:6px;font:11px/1.3 ui-monospace,monospace;background:var(--night);color:var(--ink);border:2px solid var(--line);border-radius:3px;padding:4px;resize:vertical;word-break:break-all}
 .savebtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .coopcode{width:100%;margin-top:6px;font:16px/1.2 ui-monospace,monospace;letter-spacing:.3em;text-transform:uppercase;background:var(--night);color:var(--ink);border:2px solid var(--line);border-radius:3px;padding:4px 6px}
@@ -298,6 +300,10 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
       <li><div><b>Intro</b><p>Watch the opening scene again. It only plays by itself the first time.</p></div><button class="buy" id="replayBtn" type="button">Replay</button></li>
       <li class="savecode"><div><b>Save code</b><p>Your farm saves on this computer by itself. To move it to another computer, copy this code there and press Load.</p><textarea id="saveCode" rows="3" spellcheck="false" aria-label="Save code"></textarea></div><div class="savebtns"><button class="buy" id="saveCopy" type="button">Show code</button><button class="buy" id="saveLoad" type="button">Load</button></div></li>
       <li class="savecode coop"><div><b>Co-op</b><p>Two towns that start apart. One of you presses Host and shares the room code, the other types it and presses Join. Every build lets you open land east or south; east picks bring your towns closer. Once they meet, you can visit each other and send gifts.</p><input id="coopCode" class="coopcode" maxlength="5" placeholder="Room code" aria-label="Room code" autocomplete="off" spellcheck="false"><p class="coopst" id="coopStatus">Not connected.</p></div><div class="savebtns"><button class="buy" id="coopHost" type="button">Host</button><button class="buy" id="coopJoin" type="button">Join</button><button class="buy" id="coopVisit" type="button" hidden>Visit</button><button class="buy" id="coopGift" type="button" hidden>Send 5 grain</button><button class="buy" id="coopLeave" type="button" hidden>Leave</button></div></li>
+      <li class="savecode dev" id="devRow" hidden><div><b>Developer mode</b><p>Testing tools. Changes here save to your farm.</p></div>
+        <div class="devtools"><select id="devPage" aria-label="Journal page"></select><button class="buy" type="button" data-dev="jump">Go to page</button><button class="buy" type="button" data-dev="finish">Finish this page</button></div>
+        <div class="devtools"><button class="buy" type="button" data-dev="grain">+50 grain</button><button class="buy" type="button" data-dev="coal">+20 coal</button><button class="buy" type="button" data-dev="picks">+5 land picks</button><button class="buy" type="button" data-dev="land">Open all land</button></div>
+        <div class="devtools"><button class="buy" type="button" data-dev="raid">Start a raid</button><button class="buy" type="button" data-dev="night">Day / night</button><button class="buy" type="button" data-dev="ending">Show ending</button><button class="buy" type="button" data-dev="off">Hide developer mode</button></div></li>
       <li class="danger"><div><b>Start over</b><p>Erase your grain, beats, builds and pages. This can't be undone.</p></div><button class="buy wipe" id="setWipe" type="button">Start over</button></li>
     </ul>
   </section>
@@ -2582,6 +2588,55 @@ function startAudioUI(){
 }
 skipBtn.addEventListener('click', endIntro);
 document.getElementById('replayBtn').addEventListener('click', () => { startIntro(); startAudio(); document.getElementById('start').hidden = true; });
+
+/* ---------------- DEV MODE start (temporary: delete from here to "DEV MODE end") ----------------
+   Tap the word Settings at the top of the Settings panel five times to show or hide it. */
+const devRow = document.getElementById('devRow'), devPage = document.getElementById('devPage');
+let devTaps = [];
+const devOn = v => { devRow.hidden = !v; try { localStorage.setItem('meadowDev', v ? '1' : '0'); } catch (e) {} };
+try { devRow.hidden = localStorage.getItem('meadowDev') !== '1'; } catch (e) {}
+devPage.innerHTML = PAGES.map((pg, i) => `<option value="${i}">${i + 1}. ${pg.name}</option>`).join('');
+const devHead = settingsEl.querySelector('h2');
+if (devHead) devHead.addEventListener('click', () => {
+  const now = Date.now(); devTaps = devTaps.filter(t => now - t < 3000); devTaps.push(now);
+  if (devTaps.length >= 5){ devTaps = []; const on = devRow.hidden; devOn(on); toast(on ? 'Developer mode on. It’s at the bottom of Settings.' : 'Developer mode hidden.'); }
+});
+function devRefresh(){
+  trav.build = null; trav.route = []; trav.job = null; jobs.length = 0; if (trav.inside) leaveInside();
+  setEra(); NX = 0; NY = 0; coopRefresh(-1); save();
+}
+function devJump(p){
+  p = Math.max(0, Math.min(PAGES.length - 1, p | 0));
+  // pages before this one count as finished; this page and later start fresh
+  for (const x of BEATS) if (x.page < p) state.beats[x.id] = true; else delete state.beats[x.id];
+  for (const u of UPGRADES) if (u.page < p) state.upgrades[u.id] = true; else delete state.upgrades[u.id];
+  for (let q = 0; q < PAGES.length; q++) if (q < p) state.told['page' + q] = true; else delete state.told['page' + q];
+  delete state.told.ending; state.queued = []; state.page = p; viewPage = p; state.grow = { e: 0, s: 0 };
+  devRefresh(); toast(`Jumped to page ${p + 1}: ${PAGES[p].name}.`);
+}
+function devFinish(){
+  let n = 0;
+  for (const x of pageBeats(state.page)) state.beats[x.id] = true;
+  for (const u of pageUps(state.page)) if (!state.upgrades[u.id]){ state.upgrades[u.id] = true; n++; }
+  state.queued = []; state.picks = (state.picks | 0) + n; viewPage = state.page;
+  devRefresh(); checkPage(); toast(`Page ${state.page + 1} finished` + (n ? `, with ${n} new land pick${n > 1 ? 's' : ''}.` : '.'));
+}
+settingsEl.addEventListener('click', e => {
+  const btn = e.target && e.target.closest ? e.target.closest('[data-dev]') : null; if (!btn) return;
+  const k = btn.dataset.dev;
+  if (k === 'off'){ devOn(false); toast('Developer mode hidden. Tap Settings five times to bring it back.'); return; }
+  if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
+  if (k === 'jump') devJump(+devPage.value);
+  else if (k === 'finish') devFinish();
+  else if (k === 'grain'){ state.grain += 50; save(); setGrain(); toast('+50 grain.'); }
+  else if (k === 'coal'){ state.coal += 20; save(); setCoal(); setGrain(); toast('+20 coal.'); }
+  else if (k === 'picks'){ state.picks = Math.min(40, (state.picks | 0) + 5); save(); toast('+5 land picks. Look for the arrows at the edges.'); }
+  else if (k === 'land'){ state.grow = { e: MAXN, s: MAXN }; const ox = NX, oy = NY; devRefresh(); openLand(ox, oy); }
+  else if (k === 'raid'){ if (raid) toast('A raid is already on.'); else { startRaid(); if (!raid) toast('No open edge for raiders to come from.'); } }
+  else if (k === 'night') document.getElementById('btnSky').click();
+  else if (k === 'ending') showEnding();
+});
+/* ---------------- DEV MODE end ---------------- */
 document.getElementById('startBtn').addEventListener('click', startAudioUI);
 
 /* ---------------- title and ending scenes ---------------- */
