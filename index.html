@@ -248,6 +248,17 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .raidpop.mini{padding:5px 10px}.raidpop.mini b{font-size:14px;display:inline}.raidpop.mini span{display:inline;margin:0 0 0 8px}
 @keyframes raidin{from{transform:translateX(-50%) scale(1.5);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 #btnJump[hidden]{display:none}@media (pointer:fine){#btnJump{display:none}}
+#notesBox summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px}
+#notesBox summary::-webkit-details-marker{display:none}
+#notesBox summary b::after{content:" \25B8";opacity:.6}
+#notesBox[open] summary b::after{content:" \25BE"}
+#notesBox summary span{font-size:.92em;opacity:.8}
+.ntabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 6px}
+.ntabs .buy[aria-pressed="true"]{filter:brightness(1.15);outline:2px solid currentColor;outline-offset:-2px}
+#myNotes{width:100%;box-sizing:border-box;min-height:110px;resize:vertical}
+.nboard{min-height:90px}
+.nboard iframe{width:100%!important;border:0}
+.nboard .nmsg{font-size:.92em;opacity:.85;padding:6px 0}
 </style>
 
 <div id="app">
@@ -333,6 +344,12 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
         <div class="devtools"><select id="devPage" aria-label="Journal page"></select><button class="buy" type="button" data-dev="jump">Go to page</button><button class="buy" type="button" data-dev="finish">Finish this page</button></div>
         <div class="devtools"><button class="buy" type="button" data-dev="grain">+50 grain</button><button class="buy" type="button" data-dev="coal">+20 coal</button><button class="buy" type="button" data-dev="picks">+5 land picks</button><button class="buy" type="button" data-dev="land">Open all land</button></div>
         <div class="devtools"><button class="buy" type="button" data-dev="raid">Start a raid</button><button class="buy" type="button" data-dev="night">Day / night</button><button class="buy" type="button" data-dev="ending">Show ending</button><button class="buy" type="button" data-dev="off">Hide developer mode</button></div></li>
+      <li class="savecode notes" id="notesRow"><details id="notesBox"><summary><b>Notes</b><span>Your own notes, and a little message board.</span></summary>
+        <div class="ntabs" role="tablist"><button class="buy" type="button" data-nt="mine" aria-pressed="true">My notes</button><button class="buy" type="button" data-nt="board" aria-pressed="false">Board</button><button class="buy" type="button" data-nt="claude" aria-pressed="false">For Claude</button></div>
+        <div class="npane" data-np="mine"><p>Saved on this device only.</p><textarea id="myNotes" rows="6" spellcheck="true" placeholder="Ideas, sounds to try, bugs you spotted..."></textarea></div>
+        <div class="npane" data-np="board" hidden><p>For everyone working on the game. Posts live in the game's GitHub repository, so sign in with GitHub to write.</p><div class="nboard" id="boardBoard"></div></div>
+        <div class="npane" data-np="claude" hidden><p>Leave notes for Claude here. Claude reads them from the GitHub repository next time you work on the game.</p><div class="nboard" id="boardClaude"></div></div>
+      </details></li>
       <li class="danger"><div><b>Start over</b><p>Erase your grain, beats, builds and pages. This can't be undone.</p></div><button class="buy wipe" id="setWipe" type="button">Start over</button></li>
     </ul>
   </section>
@@ -2718,6 +2735,38 @@ settingsEl.addEventListener('click', e => {
   else if (k === 'ending') showEnding();
 });
 /* ---------------- DEV MODE end ---------------- */
+/* ---------------- Notes and message board ---------------- */
+(() => {
+  const REPO = 'billywilliamsspacecop-web/meadow-mixer';
+  const NK = 'meadowNotes';
+  const box = document.getElementById('notesBox'), mine = document.getElementById('myNotes');
+  if (!box || !mine) return;
+  try { mine.value = localStorage.getItem(NK) || ''; } catch (e) {}
+  let nt = null;
+  mine.addEventListener('input', () => { clearTimeout(nt); nt = setTimeout(() => { try { localStorage.setItem(NK, mine.value); } catch (e) {} }, 300); });
+  const boards = { board: ['boardBoard', 'Community board'], claude: ['boardClaude', 'Notes for Claude'] };
+  const loaded = {};
+  function msg(el, t){ el.textContent = ''; const d = document.createElement('div'); d.className = 'nmsg'; d.textContent = t; el.appendChild(d); }
+  function loadBoard(k){
+    if (loaded[k]) return; loaded[k] = true;
+    const el = document.getElementById(boards[k][0]);
+    if (!/github\.io$/i.test(location.hostname)){ msg(el, 'The board works on the GitHub Pages version of the game.'); return; }
+    msg(el, 'Loading the board...');
+    const sc = document.createElement('script');
+    sc.src = 'https://utteranc.es/client.js'; sc.async = true; sc.crossOrigin = 'anonymous';
+    sc.setAttribute('repo', REPO); sc.setAttribute('issue-term', boards[k][1]);
+    sc.setAttribute('theme', 'boxy-light');
+    sc.onerror = () => msg(el, 'The board could not load. Check the connection and try again.');
+    el.textContent = ''; el.appendChild(sc);
+  }
+  function show(k){
+    box.querySelectorAll('[data-nt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.nt === k ? 'true' : 'false'));
+    box.querySelectorAll('[data-np]').forEach(p => { p.hidden = p.dataset.np !== k; });
+    if (boards[k]) loadBoard(k);
+  }
+  box.querySelectorAll('[data-nt]').forEach(b => b.addEventListener('click', () => show(b.dataset.nt)));
+})();
+
 /* ---------------- scrolling: a bar you can drag, arrow buttons, and swipe that always works ---------------- */
 const SCROLLERS = [];
 function railFor(el){
@@ -3982,7 +4031,7 @@ function v3init(){
     const k = e.key.toLowerCase(), typing = e.target && e.target.closest && e.target.closest('input,textarea,select,[role="slider"]');
     if (!V3.xr && !typing && V3PK[k]){ e.preventDefault(); if (!e.repeat) v3popKey(V3PK[k]); return; }
     if (!V3.xr && !typing && k === ' '){ e.preventDefault(); if (!e.repeat) v3jump(); return; }
-    V3.keys[k] = true;
+    if (!typing) V3.keys[k] = true;
     if (e.key === 'Escape' && !V3.xr){
       if (v3locked() || performance.now() - (V3.unlockT || 0) < 500) return; // that Esc only freed the mouse
       if (V3.popped){ v3unpop(); return; }

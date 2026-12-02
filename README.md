@@ -66,3 +66,12 @@ provider and its details added to the game.
 ## Raids
 
 Now and then raiders come for the crops. A banner pops up, the raiders glow red, and your neighbors run while some raiders chase them. Right-click or middle-click shoots where you point (or tap a raider on a phone, R2 on a controller). In Step in you aim with the centre dot and can see every shot fly.
+
+## Notes and message board
+
+Open Settings and press **Notes** near the bottom.
+
+- **My notes** saves on the device you're playing on.
+- **Board** is for everyone working on the game. **For Claude** is for notes to Claude.
+- Both boards keep their posts as GitHub issues in this repository, through [utterances](https://utteranc.es). Anyone posting signs in with GitHub.
+- One-time setup by the repository owner: install the utterances app on this repository at https://github.com/apps/utterances. The boards only work on the GitHub Pages address.
