@@ -261,7 +261,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .coopst{margin-top:4px;font-size:12px}
 .coopi{width:12px;height:10px;background:radial-gradient(circle at 30% 35%,#e9c39b 0 2px,transparent 2.5px),radial-gradient(circle at 72% 35%,#e9c39b 0 2px,transparent 2.5px),linear-gradient(90deg,#5f7fa8 0 45%,transparent 45% 55%,#b0565e 55%) bottom/100% 45% no-repeat}
 .buy.wipe{background:#d06a5f;color:#2a0c08;box-shadow:0 2px 0 #7a3430}
-#app.wide #settings{left:auto;right:max(20px,env(safe-area-inset-right,0px));top:var(--jt,92px);bottom:auto;width:340px;max-height:calc(100% - var(--jt,92px) - 20px)}
+#app.wide #settings{left:auto;right:max(20px,env(safe-area-inset-right,0px));top:var(--jt,92px);bottom:auto;width:340px;max-height:calc(100% - var(--jt,92px) - 52px)}
 .hintrow{display:flex;flex-wrap:wrap;gap:6px}
 .hintrow .hintbtn{margin:0}
 .hintbtn:disabled{opacity:.45;cursor:default}
@@ -2110,7 +2110,7 @@ function fitPanels(){
   app.style.setProperty('--ps', s.toFixed(3));
   app.style.setProperty('--pb', dockH + 'px');
   app.style.setProperty('--ph', Math.floor(avail / s) + 'px');
-  app.style.setProperty('--phr', Math.floor(Math.max(120, h - dockH - hudBox().bottom - 10) / s) + 'px');
+  app.style.setProperty('--phr', Math.floor(Math.max(120, h - dockH - hudBox().bottom - 10) / s - 32) + 'px'); // panels are content-box: take off padding and border
   placeOverlays();
 }
 let lastMode = '', ZFIT = 1;
