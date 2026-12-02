@@ -141,6 +141,8 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #journal .jitem{border:1px dashed #a8885a;border-radius:2px}
 #journal .chip{background:#c9b07c;color:#3a2814}
 #journal .chip.found{background:#6f8a3c;color:#f5ecd2}
+#journal .jitem p.who{font-size:.85em;opacity:.8}
+#journal .jitem.away{border-style:solid;opacity:.9}
 #journal .buy{color:#fff6e0;background:#8a4f1c;box-shadow:0 2px 0 #4e2a0c}
 #journal .buy:disabled{background:#cdb689;color:#7a6040;box-shadow:none}
 #journal .hintbtn{color:#3a2814;border-color:#a8885a;background:rgba(255,248,226,.5)}
@@ -366,7 +368,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 4.9</p>
+    <p class="tver">Version 5.0</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -406,11 +408,15 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <p class="story" id="pgStory"></p>
     <div class="jsec">Beats</div>
     <ul class="jlist" id="beatList"></ul>
+    <div class="jsec">Errands</div>
+    <ul class="jlist" id="errList"></ul>
     <div class="jsec">Upgrades</div>
     <ul class="jlist" id="upList"></ul>
     <button class="buy turn" id="turnBtn" type="button" hidden>Turn the page</button>
     <p class="done-note" id="doneNote" hidden></p>
     <button class="buy turn" id="endBtn" type="button" hidden>See the ending</button>
+    <div class="jsec" id="teamHead" hidden>Team checkpoints</div>
+    <ul class="jlist" id="teamList" hidden></ul>
     <div class="jsec" id="findHead">Curiosities</div>
     <ul class="jlist" id="findList"></ul>
   </section>
@@ -476,7 +482,7 @@ let N = 10, NX = 10, NY = 10; const MAXN = 112, LAND_STEP = 3; // each pick lift
 
 /* ---------------- state ---------------- */
 const LS = 'meadow-mixer-v1';
-const state = { levels:{music:.55, nature:.35, water:.3, effects:.4, magic:.55}, tone:0, all:true, grain:0, beats:{}, upgrades:{}, introSeen:false, hints:{}, told:{}, page:0, chopped:[], queued:[], graves:[], dead:0, coal:0, finds:{}, grow:null, picks:0, trail:0, backCut:0, rebuilt:{}, lampOff:{}, place:{}, torn:{} };
+const state = { levels:{music:.55, nature:.35, water:.3, effects:.4, magic:.55}, tone:0, all:true, grain:0, beats:{}, upgrades:{}, introSeen:false, hints:{}, told:{}, page:0, chopped:[], queued:[], graves:[], dead:0, coal:0, finds:{}, grow:null, picks:0, trail:0, backCut:0, rebuilt:{}, lampOff:{}, place:{}, torn:{}, errands:{}, team:{}, flavor:'a' };
 try {
   const s = JSON.parse(localStorage.getItem(LS) || 'null');
   if (s) {
@@ -489,9 +495,13 @@ try {
     state.rebuilt = {}; if (s.rebuilt && typeof s.rebuilt === 'object') for (const k in s.rebuilt) if (s.rebuilt[k] === true) state.rebuilt[k] = true;
     state.place = {}; if (s.place && typeof s.place === 'object') for (const k in s.place){ const v = s.place[k]; if (Array.isArray(v) && v.length === 2 && v.every(n => Number.isInteger(n) && Math.abs(n) <= 120)) state.place[k] = [v[0], v[1]]; }
     state.torn = {}; if (s.torn && typeof s.torn === 'object') for (const k in s.torn) if (s.torn[k] === true) state.torn[k] = true;
+    state.errands = {}; if (s.errands && typeof s.errands === 'object') for (const k in s.errands){ const v = s.errands[k]; if (v === true) state.errands[k] = true; else if (Number.isInteger(v) && v > 0 && v < 100) state.errands[k] = v; }
+    state.team = {}; if (s.team && typeof s.team === 'object') for (const k in s.team){ const v = s.team[k]; if (v && typeof v === 'object') state.team[k] = { me: v.me === true, them: v.them === true, done: v.done === true }; }
+    state.flavor = s.flavor === 'b' ? 'b' : 'a';
     if (Array.isArray(s.queued)) for (const id of s.queued) if (typeof id === 'string'){ if (id.startsWith('rb_')) state.rebuilt[id.slice(3)] = true; else state.upgrades[id] = true; }
   }
 } catch (e) {}
+const coop = { role:null, peer:null, link:null, code:'', friend:null, met:false, visiting:false, hosting:false, awaitHi:false, mine:null, teamTold:false, ghosts:{}, seq:0, sent:[], lastG:0, lastC:0, ack:0, dT:0, sT:0, pT:0, stT:0, smT:0, dirty:false, lastShared:'' };
 let saveT = 0, wiping = false, coopGuest = false;
 function save(){ if (wiping || coopGuest) return; clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} }, 300); }
 let intro = null;
@@ -540,6 +550,78 @@ const BEATS = [
   { id:'fanfare', obvious:'Push all four dials to 90% or more and hold for 3 seconds.', page:11, name:'Grand Fanfare', hold:3, test: L => L.music >= .9 && L.nature >= .9 && L.water >= .9 && L.effects >= .9, hints:['The world is watching. Do not hold back.', 'Every dial nearly all the way up.'], done:'The loudest the meadow has ever been.' },
   { id:'waltz', obvious:'Keep Music above 15%, then tap the farm 6 times in a row, once each time the Pulse light blinks.', page:11, name:'Exhibition Waltz', taps:6, hints:['One, two, three, one, two, three. Visitors love a waltz.', 'Tap the farm six times in a row, right on the Pulse.'], done:'Six taps and a twirl.' },
 ];
+// A second set of hidden beats with the same pages and the same rewards. In co-op the friend who joins
+// gets the other set, so the two Journals never have the same tunes to find.
+const ALL4 = ['music','nature','water','effects'];
+const BEAT_B = {
+  duet:  { name:'Birdsong Duet', hold:2, test: L => L.nature >= .4 && L.effects >= .4 && Math.abs(L.nature - L.effects) <= .1, obvious:'Set Nature and Effects to the same level, both above 40%, and hold for 2 seconds.', hints:['The birds want someone to sing back to them.', 'The wild dial and the sparkly dial want to be twins. Both past the middle, side by side.'], done:'The birds sang back.' },
+  dance: { name:'Porch Stomp', hold:3, test: L => L.music >= .7 && L.water <= .2, obvious:'Push Music to 70% or more, drop Water to 20% or less, and hold for 3 seconds.', hints:['Stomp on the porch boards, loud and dry.', 'Music way up past 70%, and the brook nearly silent.'], done:'The porch boards bounced.' },
+  rain:  { name:'Puddle Hop', taps:3, obvious:'Keep Music above 15%, then tap the farm 3 times in a row, once each time the Pulse light blinks.', hints:['Jump in the puddles: one, two, three, in time.', 'Tap the farm three times in a row, right on the Pulse.'], done:'Three splashes on the beat, and the rain followed.' },
+  hush:  { name:'Owl Hour', hold:3, test: L => L.nature <= .15 && L.music <= .3 && L.water >= .5, obvious:'Drop Nature to 15% or less and Music to 30% or less, push Water to 50% or more, and hold for 3 seconds.', hints:['Even the birds go quiet sometimes. Let the water do the talking.', 'Nature right down, Music low, Water past half.'], done:'Just the brook, and one owl.' },
+  bees:  { name:'Clover Hum', hold:3, test: L => L.nature >= .7 && L.effects >= .3 && L.effects <= .5, obvious:'Push Nature to 70% or more, set Effects between 30% and 50%, and hold for 3 seconds.', hints:['Bees hum low over the clover. Not too sparkly.', 'Nature past 70%, Effects a little under half.'], done:'A low hum in the clover.' },
+  moon:  { name:'Firefly Night', hold:3, test: L => night > .6 && L.effects >= .6 && L.nature >= .5, obvious:'Press Night and wait for dark. Then set Effects to 60% or more and Nature to 50% or more, and hold for 3 seconds.', hints:['Little lights come out after dark. The Night button helps.', 'At night, Effects past 60% and Nature over half.'], done:'Fireflies all over the field.' },
+  bell:  { name:'Village Choir', hold:3, test: L => L.music >= .5 && L.nature >= .5 && L.water <= .3 && L.effects <= .3, obvious:'Set Music and Nature to 50% or more, drop Water and Effects to 30% or less, and hold for 3 seconds.', hints:['A choir sings best without the brook or the bangs.', 'Music and Nature past half, Water and Effects low.'], done:'The whole village sang.' },
+  chorus:{ name:'Square Dance', taps:4, obvious:'Keep Music above 15%, then tap the farm 4 times in a row, once each time the Pulse light blinks.', hints:['Four claps on the beat and everyone swaps partners.', 'Tap the farm four times in a row, right on the Pulse.'], done:'Four claps and a do-si-do.' },
+  whistle:{ name:'Smokestack', hold:2, test: L => L.effects >= .8 && L.nature <= .2, obvious:'Push Effects to 80% or more, drop Nature to 20% or less, and hold for 2 seconds.', hints:['Smoke chases the birds away. Loud and gritty.', 'Effects past 80%, Nature nearly off.'], done:'The first smokestack puffed.' },
+  groove:{ name:'Rail Rhythm', taps:4, obvious:'Keep Music above 15%, then tap the farm 4 times in a row, once each time the Pulse light blinks.', hints:['Clickety clack. The rails keep time.', 'Tap the farm four times in a row, right on the Pulse.'], done:'Four clacks down the line, and the forge caught.' },
+  storm: { name:'Heat Wave', hold:3, test: L => L.water <= .1 && L.music >= .8 && L.effects >= .6, obvious:'Drop Water to 10% or less, push Music to 80% or more and Effects to 60% or more, and hold for 3 seconds.', hints:['Too hot to rain. Play it loud and dry.', 'Water off, Music past 80%, Effects past 60%.'], done:'The town baked in the sun.' },
+  quiet: { name:'Night Shift', hold:4, test: L => night > .6 && L.effects >= .5 && L.music <= .2 && L.nature <= .2, obvious:'Press Night and wait for dark. Then push Effects to 50% or more, drop Music and Nature to 20% or less, and hold for 4 seconds.', hints:['Somebody is still working after dark.', 'At night, Effects over half, Music and Nature right down.'], done:'The night shift clanked on.' },
+  shaft: { name:'Canary Song', hold:3, test: L => L.nature >= .6 && L.music <= .2 && L.effects <= .3, obvious:'Push Nature to 60% or more, drop Music to 20% or less and Effects to 30% or less, and hold for 3 seconds.', hints:['Down the mine, a little bird sings so everyone knows the air is good.', 'Nature past 60%, Music and Effects low.'], done:'The canary sang. All clear.' },
+  barge: { name:'Lock Gates', pump:3, say:'The lock is filling', obvious:'Swing Effects from under 20% to over 80% and back down, three times within 12 seconds.', hints:['Open, shut. Open, shut. The lock keeper has a rhythm.', 'Swing Effects from the bottom to the top, three times, quickly.'], done:'The lock filled and the barge floated through.' },
+  loom:  { name:'Wire Chatter', hold:3, test: L => L.music >= .7 && L.effects >= .4 && L.effects <= .6, obvious:'Push Music to 70% or more, set Effects between 40% and 60%, and hold for 3 seconds.', hints:['Gossip on the wire, chattering over the tune.', 'Music past 70%, Effects in the middle.'], done:'The wires chattered and the looms joined in.' },
+  morse: { name:'Shuttle Run', pump:4, say:'Clack', obvious:'Swing Effects from under 20% to over 80% and back, four times within 12 seconds.', hints:['The shuttle flies back and forth, four times.', 'Swing Effects from the bottom to the top, four times in a row.'], done:'The shuttle flew and the wire tapped along.' },
+  gaslight:{ name:'Lamplighter', taps:5, obvious:'Keep Music above 15%, then tap the farm 5 times in a row, once each time the Pulse light blinks.', hints:['The lamplighter lights one lamp per beat, five in a row.', 'Tap the farm five times in a row, right on the Pulse.'], done:'Five lamps, five beats.' },
+  band:  { name:'Oompah', hold:3, test: L => L.music >= .8 && L.effects <= .25 && L.water >= .3 && L.water <= .6, obvious:'Push Music to 80% or more, drop Effects to 25% or less, set Water between 30% and 60%, and hold for 3 seconds.', hints:['The tuba wants the spotlight.', 'Music past 80%, Effects low, Water about the middle.'], done:'Oom. Pah. Oom. Pah.' },
+  bessemer:{ name:'Rivet Gun', taps:5, obvious:'Keep Music above 15%, then tap the farm 5 times in a row, once each time the Pulse light blinks.', hints:['Rat a tat: five rivets, right on the beat.', 'Tap the farm five times in a row, right on the Pulse.'], done:'Five rivets and the steel poured.' },
+  span:  { name:'Wild River', hold:3, test: L => L.nature >= .7 && L.water >= .7 && L.effects <= .2, obvious:'Push Nature and Water to 70% or more, drop Effects to 20% or less, and hold for 3 seconds.', hints:['The river is wild under the bridge. Let nature roar.', 'Nature and Water both past 70%, Effects down low.'], done:'The river roared and the bridge held.' },
+  arc:   { name:'Static', pump:3, say:'Crackle', obvious:'Swing Effects from under 20% to over 80% and back, three times within 12 seconds.', hints:['The wires crackle when you flick them. Three flicks.', 'Swing Effects all the way down and all the way up, three times, quickly.'], done:'Crackle, crackle, light.' },
+  dynamo:{ name:'Turbine Hum', hold:3, test: L => L.water >= .5 && L.water <= .62 && L.nature >= .5 && L.nature <= .62 && L.music <= .1 && L.effects <= .1, obvious:'Set Water and Nature between 50% and 62%, drop Music and Effects to 10% or less, and hold for 3 seconds.', hints:['The turbines turn on the river: one steady note, just past the middle.', 'Water and Nature a little over half and matched, Music and Effects off.'], done:'The turbines hummed in tune.' },
+  fanfare:{ name:'Grand Hush', hold:4, test: L => ALL4.every(k => L[k] <= .1), obvious:'Keep Power on and bring all four dials to 10% or less, and hold for 4 seconds.', hints:['The whole world leans in to listen. Make it very, very quiet.', 'Every dial nearly off, with the Power still on.'], done:'You could hear a pin drop in the Exhibition Hall.' },
+  waltz: { name:'Grand Polka', taps:6, obvious:'Keep Music above 15%, then tap the farm 6 times in a row, once each time the Pulse light blinks.', hints:['A polka for the visitors: six hops on the beat.', 'Tap the farm six times in a row, right on the Pulse.'], done:'Six hops and a bow.' },
+};
+const BEAT_KEYS = ['name','obvious','hints','done','hold','test','taps','pump','say'], BEAT_A = {};
+for (const b of BEATS){ BEAT_A[b.id] = {}; for (const k of BEAT_KEYS) BEAT_A[b.id][k] = b[k]; }
+function applyFlavor(){ const B = state.flavor === 'b'; for (const b of BEATS){ const v = B && BEAT_B[b.id] ? BEAT_B[b.id] : BEAT_A[b.id]; for (const k of BEAT_KEYS) b[k] = v[k]; } }
+applyFlavor();
+// Errands: two easy jobs on every page, shown openly. Most use the mixer or the beat, some are just silly.
+const ERRANDS = [
+  { id:'e0a', page:0, name:'Warm up the radio', desc:'Push all four dials past 30% at once and hold for 2 seconds.', done:'The old radio coughed, then sang.', hold:2, test: L => ALL4.every(k => L[k] >= .3) },
+  { id:'e0b', page:0, name:'Say hello to the brook', desc:'Tap the brook 3 times to send the traveler splashing in it.', done:'The brook says hello back, mostly in bubbles.', ev:'splash', n:3 },
+  { id:'e1a', page:1, name:'Rain dance practice', desc:'Swing Water from under 20% to over 80% and back, twice within 12 seconds.', done:'A small cloud showed up, looked around, and left.', pump:2, dial:'water' },
+  { id:'e1b', page:1, name:'Make a friend', desc:'Pet any animal 3 times. Tap one to send the traveler over.', done:'Hearts all round.', ev:'pet', n:3 },
+  { id:'e2a', page:2, name:'Bee bop', desc:'Keep Music above 15% and tap the farm 3 times in a row on the beat.', done:'The bees approve. They bob a little.', taps:3 },
+  { id:'e2b', page:2, name:'Stay up past bedtime', desc:'Press Night, wait for the dark, then press Day to bring the sun back up.', done:'The rooster was not consulted.', ev:'sunrise', n:1 },
+  { id:'e3a', page:3, name:'Find the station', desc:'Set Music between 48% and 52% and hold it there for 3 seconds.', done:'Dead centre. The radio purrs.', hold:3, test: L => L.music >= .48 && L.music <= .52 },
+  { id:'e3b', page:3, name:'Thirsty work', desc:'Water 4 crops that are still growing. Tap one to send the traveler.', done:'Everything had a drink.', ev:'water', n:4 },
+  { id:'e4a', page:4, name:'Crank the gramophone', desc:'Swing Music from under 20% to over 80% and back, twice within 12 seconds.', done:'Wobbly, but it plays.', pump:2, dial:'music' },
+  { id:'e4b', page:4, name:'Lamplighter’s day off', desc:'Tap 3 lamps or lanterns to switch them on or off.', done:'The lamplighter says thanks. He was napping.', ev:'lamp', n:3 },
+  { id:'e5a', page:5, name:'Keep the town clock', desc:'Keep Music above 15% and tap the farm 4 times in a row on the beat.', done:'Tick, tock, tick, tock.', taps:4 },
+  { id:'e5b', page:5, name:'Turn it off and on again', desc:'Switch Power off, then back on.', done:'Classic. Works every time.', ev:'reboot', n:1 },
+  { id:'e6a', page:6, name:'Echo test', desc:'Push Water and Effects past 60%, keep Nature over 40% and Music under 30%, and hold for 2 seconds.', done:'Echo… echo… echo.', hold:2, test: L => L.water >= .6 && L.effects >= .6 && L.nature >= .4 && L.music <= .3 },
+  { id:'e6b', page:6, name:'Feed the miners', desc:'Harvest 5 ripe crops yourself.', done:'The miners say it beats coal for lunch.', ev:'harvest', n:5 },
+  { id:'e7a', page:7, name:'Fix the static', desc:'Drop Effects under 10%, push Music past 60%, and hold for 2 seconds.', done:'Crystal clear. Someone is reading the weather.', hold:2, test: L => L.effects <= .1 && L.music >= .6 },
+  { id:'e7b', page:7, name:'Pop in for a cuppa', desc:'Send the traveler inside any building. Tap one with a door.', done:'He wiped his boots. Mostly.', ev:'inside', n:1 },
+  { id:'e8a', page:8, name:'Shoo the pigeons', desc:'Swing Nature from under 20% to over 80% and back, 3 times within 12 seconds.', done:'The pigeons left. They will be back.', pump:3, dial:'nature' },
+  { id:'e8b', page:8, name:'Fiddle with the knobs', desc:'Press the tone knob on the radio twice.', done:'The radio has opinions about that.', ev:'tone', n:2 },
+  { id:'e9a', page:9, name:'Rivet practice', desc:'Keep Music above 15% and tap the farm 3 times in a row on the beat.', done:'Three rivets, all straight.', taps:3 },
+  { id:'e9b', page:9, name:'Fruit break', desc:'Shake a full fruit tree in the orchard.', done:'An apple bonked the traveler. Worth it.', ev:'shake', n:1 },
+  { id:'e10a', page:10, name:'Cool the turbines', desc:'Swing Water from under 20% to over 80% and back, twice within 12 seconds.', done:'Hiss. Much better.', pump:2, dial:'water' },
+  { id:'e10b', page:10, name:'Keep an eye on him', desc:'Press Follow to follow the traveler around.', done:'He noticed. He is being very normal about it.', ev:'follow', n:1 },
+  { id:'e11a', page:11, name:'Tune up for the crowd', desc:'Set all four dials between 70% and 85% and hold for 3 seconds.', done:'The crowd hushed, then cheered.', hold:3, test: L => ALL4.every(k => L[k] >= .7 && L[k] <= .85) },
+  { id:'e11b', page:11, name:'Feed the visitors', desc:'Harvest 8 ripe crops yourself.', done:'Every visitor got a snack. Two came back for seconds.', ev:'harvest', n:8 },
+];
+const pageErr = p => ERRANDS.filter(e => e.page === p);
+// Team checkpoints: in co-op, each one needs both players to do their own part.
+const TEAM = [
+  { id:'t_smoke', pre:true, name:'Smoke signals', desc:'Each of you push Effects past 80% and hold it for 2 seconds, so the other town sees your smoke.', hold:2, test: L => L.effects >= .8 },
+  { id:'t_road', pre:true, name:'Meet in the middle', desc:'Each of you open land to the east once more.', ev:'east' },
+  { id:'t_gift', name:'Housewarming gifts', desc:'Send each other a gift from Settings.', ev:'gift' },
+  { id:'t_match', name:'Same song', desc:'Set all four of your dials within 15% of your friend’s and hold for 3 seconds. Talk it over first.', hold:3, test: L => { const f = coop.friend && coop.friend.lv; return !!f && ALL4.every((k, i) => Math.abs(L[k] - f[i]) <= .15); } },
+  { id:'t_visit', name:'Pop round for tea', desc:'Each of you walk over and visit the other town once.', ev:'visit' },
+  { id:'t_beat', name:'Two drummers', desc:'Each of you tap the farm 4 times in a row on the beat.', taps:4 },
+  { id:'t_build', name:'Twin projects', desc:'Each of you build something new in your own town.', ev:'build' },
+  { id:'t_night', name:'Night owls', desc:'Each of you press Night, then bring all four dials under 25% and hold for 3 seconds.', hold:3, test: L => night > .6 && ALL4.every(k => L[k] <= .25) },
+];
 const UPGRADES = [
   { id:'clear',    page:0, name:'Clear the thicket', desc:'Cut back the brambles beside the path to make room for six new plots. Adds bongos.', cost:2, needs:'duet' },
   { id:'lanterns', page:0, name:'Hang lanterns',     desc:'Lanterns along the path that glow after dark and pulse with the music. Adds celesta.', cost:1, needs:'dance' },
@@ -582,6 +664,7 @@ const UPGRADES = [
   { id:'fireworks', page:11, name:'Order fireworks',      desc:'Fireworks over the town every night. Adds pops on the beat.', cost:16, coal:6, needs:null },
 ];
 const pageBeats = p => BEATS.filter(x => x.page === p), pageUps = p => UPGRADES.filter(u => u.page === p);
+for (const e of ERRANDS) if (e.page < state.page) state.errands[e.id] = true;
 // every upgrade built pushes the farm out by one row, alternating east and south
 // land settled on earlier pages: its wild trees are already cleared
 function settledN(){ let prev = 0; for (let q = 0; q < state.page; q++) prev = Math.max(prev, PAGES[q].n + Math.ceil(pageUps(q).length / 2)); return prev; }
@@ -601,7 +684,7 @@ function farAt(gx, gy){ // the land past the old map's edge: groves, lakes and w
   return '.';
 }
 const baseAt = (gx, gy) => gx < 16 && gy < 16 ? BASE[gy][gx] : gy === 7 && gx >= 16 ? 'w' : gx === 4 && gy >= 16 ? 'p' : gx >= 48 || gy >= 48 ? farAt(gx, gy) : '.';
-const pageDone = p => pageBeats(p).every(x => state.beats[x.id]) && pageUps(p).every(u => state.upgrades[u.id]);
+const pageDone = p => pageBeats(p).every(x => state.beats[x.id]) && pageUps(p).every(u => state.upgrades[u.id]) && pageErr(p).every(e => state.errands[e.id] === true);
 
 /* ---------------- map ---------------- */
 const BASE = [
@@ -1414,25 +1497,25 @@ function doJob(j){
     const a = j.who, near = a && Math.hypot(a.gx - trav.gx, a.gy - trav.gy) < 2.4, p = near ? [a.x, a.y - 6] : [trav.x, trav.y - 14];
     for (let i = 0; i < 4; i++) spawn({ kind:'heart', x: p[0] + rnd(-4, 4), y: p[1] - i * 3, vx: rnd(-3, 3), vy: rnd(-14, -8), life: 1.3, max: 1.3 });
     if (near && a.kind){ a.wait = 2; } if (A) chime([84, 88], .07);
-    return;
+    did('pet'); return;
   }
-  if (postKind(j.gx, j.gy)){ toggleLamp(j.gx, j.gy); return; }
+  if (postKind(j.gx, j.gy)){ toggleLamp(j.gx, j.gy); did('lamp'); return; }
   if (state.upgrades.mill && j.gx === MILL[0] && j.gy === MILL[1]){ millRun(); return; }
   const pl = plots.get(j.gx + ',' + j.gy);
   if (pl){
     if (pl.p >= 1) harvest(pl);
-    else { pl.p = Math.min(1, pl.p + .25); for (let i = 0; i < 8; i++) spawn({ kind:'splash', x: cx + rnd(-8, 8), y: cy + rnd(-3, 3), vx: 0, vy: 0, life: .4, max: .4 }); spawn({ kind:'ripple', x: cx, y: cy, vx: 0, vy: 0, life: 1, max: 1 }); if (A) drop(A.ctx.currentTime + .02); if (!nudged.water){ nudged.water = true; toast('Not ripe yet, so the traveler watered it. Watered crops grow faster.'); } }
+    else { did('water'); pl.p = Math.min(1, pl.p + .25); for (let i = 0; i < 8; i++) spawn({ kind:'splash', x: cx + rnd(-8, 8), y: cy + rnd(-3, 3), vx: 0, vy: 0, life: .4, max: .4 }); spawn({ kind:'ripple', x: cx, y: cy, vx: 0, vy: 0, life: 1, max: 1 }); if (A) drop(A.ctx.currentTime + .02); if (!nudged.water){ nudged.water = true; toast('Not ripe yet, so the traveler watered it. Watered crops grow faster.'); } }
     return;
   }
   if (t === 'T' || t === 'O'){
     for (let i = 0; i < 9; i++) spawn({ kind:'leaf', x: cx + rnd(-8, 8), y: cy - rnd(14, 26), vx: rnd(-6, 6), vy: rnd(4, 10), life: 2.5, max: 2.5, s: Math.random() * 6, c: Math.random() < .5 ? '#9cc25a' : '#d4a64a' });
     if (t === 'O'){ const k = j.gx + ',' + j.gy;
-      if (otreeFull[k] !== false){ otreeFull[k] = false; setTimeout(() => { otreeFull[k] = true; }, 25000); addGrain(1, cx, cy - 22); burst(cx, cy - 18, 6, 'spark'); }
+      if (otreeFull[k] !== false){ did('shake'); otreeFull[k] = false; setTimeout(() => { otreeFull[k] = true; }, 25000); addGrain(1, cx, cy - 22); burst(cx, cy - 18, 6, 'spark'); }
       else if (!nudged.fruit){ nudged.fruit = true; toast('That tree is bare. Fruit grows back in a little while.'); } }
     if (A) chirp(A.ctx.currentTime + .03);
     return;
   }
-  if (t === 'w' || t === 'o' || t === 'B'){ for (let i = 0; i < 3; i++) spawn({ kind:'ripple', x: cx + rnd(-5, 5), y: cy + rnd(-2, 2), vx: 0, vy: 0, life: 1.3, max: 1.3 }); if (A){ drop(A.ctx.currentTime + .02); drop(A.ctx.currentTime + .14); } return; }
+  if (t === 'w' || t === 'o' || t === 'B'){ did('splash'); for (let i = 0; i < 3; i++) spawn({ kind:'ripple', x: cx + rnd(-5, 5), y: cy + rnd(-2, 2), vx: 0, vy: 0, life: 1.3, max: 1.3 }); if (A){ drop(A.ctx.currentTime + .02); drop(A.ctx.currentTime + .14); } return; }
   if (t === 'f'){ burst(cx, cy, 8, 'spark'); if (A) celesta(SCALE[7] + 12, A.ctx.currentTime + .02, .05); return; }
   const fd = findAt(j.gx, j.gy); if (fd){ claimFind(fd); return; }
   const plc = placeAt(j.gx, j.gy); if (plc && plc.id === 'chapel' && state.rebuilt.chapel){ serviceAsk(); return; } if (plc){ const R = REBUILD[plc.id]; burst(cx, cy - 10, 6, 'spark'); if (A) chime([72, 76], .06);
@@ -1487,6 +1570,7 @@ function goInside(id, gx, gy){
   for (let i = 0; i < 6; i++) spawn({ kind:'dust', x: trav.x + rnd(-4, 4), y: trav.y - rnd(0, 4), vx: rnd(-10, 10), vy: rnd(-16, -6), life: .6, max: .6 });
   if (A){ knock(); setTimeout(() => A && knock(), 140); }
   toast(nudged.inside ? v.says : v.says + ' Tap anywhere to call him back out.'); nudged.inside = true;
+  did('inside');
 }
 function leaveInside(){
   if (!trav.inside) return;
@@ -1809,10 +1893,10 @@ function update(dt){
   }
   // hidden beats that you hold with the dials
   const L = state.levels;
-  const duetUp = !intro && !state.beats.duet && A && state.all && L.music >= .4 && L.water >= .4;
+  const duetUp = !intro && state.flavor !== 'b' && !me().beats.duet && A && state.all && L.music >= .4 && L.water >= .4;
   if (duetUp && Math.abs(L.music - L.water) > .1 && !nudged.duetClose && Math.abs(L.music - L.water) < .3){ nudged.duetClose = true; tipEl.textContent = 'The brook is humming along. Bring the two closer together…'; }
   if (!intro && A && state.all) for (const bt of BEATS){
-    if (!bt.hold || state.beats[bt.id] || bt.page > state.page) continue;
+    if (!bt.hold || me().beats[bt.id] || bt.page > me().page) continue;
     if (bt.test(L)){
       holds[bt.id] = (holds[bt.id] || 0) + dt;
       if (!nudged['hold' + bt.id] && holds[bt.id] > .5){ nudged['hold' + bt.id] = true; tipEl.textContent = bt.id === 'duet' ? 'Something is happening in the brook. Hold it there…' : 'Something is stirring on the farm. Hold it there…'; }
@@ -1825,12 +1909,13 @@ function update(dt){
     } else holds[bt.id] = Math.max(0, (holds[bt.id] || 0) - dt * 2);
   }
   if (!intro && A && state.all) for (const bt of BEATS){
-    if (!bt.pump || state.beats[bt.id] || bt.page > state.page) continue;
+    if (!bt.pump || me().beats[bt.id] || bt.page > me().page) continue;
     const pm = pumps[bt.id] || (pumps[bt.id] = { low: false, n: 0, t0: 0 }), v = L.effects;
     if (pm.n && T - pm.t0 > 12){ pm.n = 0; pm.low = false; }
     if (v <= .2) pm.low = true;
     else if (v >= .8 && pm.low){ pm.low = false; if (!pm.n) pm.t0 = T; pm.n++; puff(); tipEl.textContent = pm.n >= bt.pump ? '' : pm.n === bt.pump - 1 ? (bt.say || 'The forge is roaring') + '. Once more…' : 'Whoosh. Keep pumping…'; if (pm.n >= bt.pump) discover(bt.id); }
   }
+  if (!intro && A && state.all) jobTick(dt, L);
   if (A) audioTick(dt, nat, wat, fx);
   if (intro && A) for (const k in state.levels) setChannel(k);
   if (!intro && A && !nudged.journal && T - playStart > 75 && !pageBeats(state.page).every(x => state.beats[x.id])){ nudged.journal = true; toast('Psst. The Journal has hints for the hidden beats.'); addDot(); }
@@ -3322,7 +3407,7 @@ const TONES = [
 const toneBtn = document.getElementById('toneKnob'), toneName = document.getElementById('toneName');
 function toneShow(){ const i = (state.tone | 0) % TONES.length; toneName.textContent = TONES[i].n; toneBtn.style.setProperty('--r', (-60 + i * 30) + 'deg'); }
 function toneApply(){ if (!A || !A.tHP) return; const t = TONES[(state.tone | 0) % TONES.length], n = A.ctx.currentTime; A.tHP.frequency.setTargetAtTime(t.hp, n, .05); A.tLP.frequency.setTargetAtTime(t.lp, n, .05); A.tEcho.gain.setTargetAtTime(t.e, n, .1); }
-toneBtn.addEventListener('click', () => { startAudioUI(); state.tone = ((state.tone | 0) + 1) % TONES.length; toneShow(); toneApply(); tipEl.textContent = TONES[state.tone].say; save(); if (A) chime([60 + state.tone * 2], .03); });
+toneBtn.addEventListener('click', () => { startAudioUI(); did('tone'); state.tone = ((state.tone | 0) + 1) % TONES.length; toneShow(); toneApply(); tipEl.textContent = TONES[state.tone].say; save(); if (A) chime([60 + state.tone * 2], .03); });
 toneShow();
 // the radio grows as the farm does: a Magic slot on page 3, a soft heartbeat ring on page 5, iron and brass from page 6
 let radioPage = -1;
@@ -3334,7 +3419,7 @@ function radioGrow(){
 }
 const allEl = document.getElementById('allSound');
 allEl.checked = state.all;
-allEl.addEventListener('change', () => { state.all = allEl.checked; if (A) A.master.gain.setTargetAtTime(state.all ? .9 : 0, A.ctx.currentTime, .08); tipEl.textContent = state.all ? 'Sound is back on, and the farm wakes up with it.' : 'All sound off. The farm goes quiet and still.'; save(); });
+allEl.addEventListener('change', () => { state.all = allEl.checked; if (A) A.master.gain.setTargetAtTime(state.all ? .9 : 0, A.ctx.currentTime, .08); tipEl.textContent = state.all ? 'Sound is back on, and the farm wakes up with it.' : 'All sound off. The farm goes quiet and still.'; save(); if (state.all) did('reboot'); });
 
 function startAudioUI(){
   const card = document.getElementById('start'), first = !card.hidden;
@@ -3368,10 +3453,31 @@ function devPickDir(){
   const [x, y] = reachXY(); if (x - y >= 2 * LAND_STEP) return 's'; if (y - x >= 2 * LAND_STEP) return 'e';
   return Math.random() < .5 ? 'e' : 's';
 }
+let devNew = [];
+// as if a player had chosen: each new building goes on clear ground, well away from the others
+function devAutoPlace(ids){
+  let placed = 0;
+  for (const id of ids){
+    if (!MOVABLE.has(id) || !state.upgrades[id]) continue;
+    buildMap(); const a = SITES0[id][0], others = [];
+    for (const o in SITES) if (o !== id && state.upgrades[o]) others.push(SITES[o][0]);
+    let best = null;
+    for (let i = 0; i < 500; i++){
+      const gx = 2 + Math.floor(Math.random() * Math.max(1, NX - 4)), gy = 2 + Math.floor(Math.random() * Math.max(1, NY - 4)), dx = gx - a[0], dy = gy - a[1];
+      if (Math.abs(dx) > 120 || Math.abs(dy) > 120 || !placeOK(id, dx, dy)) continue;
+      let d = 99; for (const [x, y] of others) d = Math.min(d, Math.hypot(x - gx, y - gy));
+      const sc = Math.min(d, 9) + Math.random() * 3;
+      if (!best || sc > best.sc) best = { sc, dx, dy };
+    }
+    if (best){ state.place[id] = [best.dx, best.dy]; applyPlaces(); placed++; }
+  }
+  buildMap(); return placed;
+}
 function devPlayPage(q){
   let n = 0, opened = 0;
   for (const x of pageBeats(q)) state.beats[x.id] = true;
-  for (const u of pageUps(q)){ state.told[u.id] = true; delete state.torn[u.id]; if (!state.upgrades[u.id]){ state.upgrades[u.id] = true; n++; } }
+  for (const e of pageErr(q)) state.errands[e.id] = true;
+  for (const u of pageUps(q)){ state.told[u.id] = true; delete state.torn[u.id]; if (!state.upgrades[u.id]){ state.upgrades[u.id] = true; n++; devNew.push(u.id); } }
   state.picks = Math.min(40, (state.picks | 0) + n);
   while (state.picks > 0 && pickDirs().length){ const d = devPickDir(); state.picks--; state.grow[d] += LAND_STEP; if (d === 'e') state.trail = (state.trail | 0) + LAND_STEP; opened++; }
   setReach(true); return { n, opened };
@@ -3391,26 +3497,28 @@ function devShowAll(){ cam.follow = null; cam.tx = 0; cam.ty = 0; cam.tz = ZFIT;
 function devJump(p){
   p = Math.max(0, Math.min(PAGES.length - 1, p | 0));
   if (p > state.page){
-    let builds = 0, opened = 0; const from = state.page;
+    let builds = 0, opened = 0; const from = state.page; devNew = [];
     while (state.page < p){ const r = devPlayPage(state.page); builds += r.n; opened += r.opened; devTurn(); }
     for (const x of BEATS) if (x.page >= p) delete state.beats[x.id];
+    for (const e of ERRANDS) if (e.page >= p) delete state.errands[e.id];
     for (const u of UPGRADES) if (u.page >= p) delete state.upgrades[u.id];
     for (let q = p; q < PAGES.length; q++) delete state.told['page' + q];
     delete state.told.ending; state.queued = []; viewPage = p;
-    const r = devSettle(); devRefresh(); devShowAll();
+    const r = devSettle(); devAutoPlace(devNew.filter(id => state.upgrades[id])); devNew = []; devRefresh(); devShowAll();
     toast(`Played ${p - from > 1 ? `pages ${from + 1} to ${p}` : `page ${p}`} for you: ${builds} builds, land opened ${opened} times, ${r.felled} trees felled, ${r.found} curiosities found. Now on page ${p + 1}: ${PAGES[p].name}.`);
     return;
   }
   // going back: pages before this one count as finished; this page and later start fresh
   for (const x of BEATS) if (x.page < p) state.beats[x.id] = true; else delete state.beats[x.id];
+  for (const e of ERRANDS) if (e.page < p) state.errands[e.id] = true; else delete state.errands[e.id];
   for (const u of UPGRADES){ delete state.torn[u.id]; if (u.page < p) state.upgrades[u.id] = true; else delete state.upgrades[u.id]; }
   for (let q = 0; q < PAGES.length; q++) if (q < p) state.told['page' + q] = true; else delete state.told['page' + q];
   delete state.told.ending; state.queued = []; state.page = p; viewPage = p; state.grow = { e: 0, s: 0 };
   devRefresh(); toast(`Jumped to page ${p + 1}: ${PAGES[p].name}.`);
 }
 function devFinish(){
-  const r = devPlayPage(state.page); state.queued = []; viewPage = state.page;
-  const q = devSettle(); devRefresh(); devShowAll(); checkPage();
+  devNew = []; const r = devPlayPage(state.page); state.queued = []; viewPage = state.page;
+  const q = devSettle(); devAutoPlace(devNew.filter(id => state.upgrades[id])); devNew = []; devRefresh(); devShowAll(); checkPage();
   toast(`Page ${state.page + 1} played out: ${r.n} builds, land opened ${r.opened} times, ${q.felled} trees felled` + (q.found ? `, ${q.found} curiosities found.` : '.'));
 }
 settingsEl.addEventListener('click', e => {
@@ -3692,7 +3800,7 @@ btnSettings.addEventListener('click', () => openPanel('settings'));
 document.getElementById('btnJump').addEventListener('click', () => { if (typeof v3jump === 'function') v3jump(); });
 btnMixer.addEventListener('click', () => openPanel('mixer'));
 btnJournal.addEventListener('click', () => openPanel('journal'));
-skyBtn.addEventListener('click', () => { dayTarget = night > .5 ? 0.02 : 0.5; });
+skyBtn.addEventListener('click', () => { const up = night > .5; dayTarget = up ? 0.02 : 0.5; if (up) did('sunrise'); });
 
 let toastT = 0;
 const toastQ = [], NEWS = []; let toastBusy = false, toastShownAt = 0;
@@ -3720,6 +3828,7 @@ function addGrain(n, x, y){
   for (let i = 0; i < n; i++) spawn({ kind:'text', x: x + i * 6, y: y - i * 3, vx: 0, vy: -10, life: 1.1, max: 1.1 });
 }
 function harvest(pl, who){
+  if (!who) did('harvest');
   const U = state.upgrades;
   let gain = (U.mill && eff('nature') >= .2 ? 2 : 1) + (U.barn && Math.random() < .25 ? 1 : 0) + (U.factory ? 1 : 0) + (U.steelworks ? 1 : 0);
   if (perk('luck')){ gain++; cult.perks.luck--; }
@@ -3736,7 +3845,7 @@ function checkPage(){
   setTimeout(() => toast('This page of the Journal is done! Open the Journal and turn the page.'), 2200);
 }
 function advancePage(){
-  if (state.page >= PAGES.length - 1 || !pageDone(state.page)) return;
+  if (coopGuest || state.page >= PAGES.length - 1 || !pageDone(state.page)) return;
   const px0 = NX, py0 = NY; state.page++; const nb = Math.max(PAGES[state.page].n, settledN()); state.grow = { e: Math.max(0, px0 - nb), s: Math.max(0, py0 - nb) };
   viewPage = state.page; save(); setEra(); buildMap(); resize(); syncActors();
   cam.follow = null; cam.tx = 0; cam.ty = 0; cam.tz = ZFIT; cam.rate = 1.5; setFollowBtn();
@@ -3766,15 +3875,25 @@ function renderJournal(){
   document.getElementById('pgStory').textContent = pg.story;
   document.getElementById('pgPrev').disabled = p <= 0; document.getElementById('pgNext').disabled = p >= state.page;
   bl.innerHTML = ''; ul.innerHTML = '';
-  for (const bt of pageBeats(p)){
-    const f = !!state.beats[bt.id], li = document.createElement('li'); li.className = 'jitem' + (f ? '' : ' hidden');
-    const lv = state.hints[bt.id] || 0;
+  const away = !!(coop.visiting && coop.mine), m = away ? coop.mine : state, bp = away ? m.page : p;
+  if (away){ const li = document.createElement('li'); li.className = 'jitem away'; li.innerHTML = `<p>You’re visiting. These beats and errands are from your own Journal, page ${bp + 1}. What you find here waits for you at home.</p>`; bl.appendChild(li); }
+  for (const bt of pageBeats(bp)){
+    const f = !!m.beats[bt.id], li = document.createElement('li'); li.className = 'jitem' + (f ? '' : ' hidden');
+    const lv = away ? 0 : state.hints[bt.id] || 0;
     li.innerHTML = `<div class="row"><b>${f ? bt.name : 'Undiscovered beat'}</b><span class="chip${f ? ' found' : ''}">${f ? 'Found' : 'Hidden'}</span></div>` +
       (f ? `<p>${bt.done}</p>` : `<p>${bt.hints[0]}</p>` + (lv >= 1 ? `<p class="h2">${bt.hints[1]}</p>` : '') + (lv >= 2 ? `<p class="h2 ob">${bt.obvious}</p>` : '') +
-        (lv < 2 ? '<div class="hintrow">' + (lv < 1 ? `<button class="hintbtn" type="button" data-hint="${bt.id}" data-lvl="1" data-cost="1" ${state.grain < 1 ? 'disabled' : ''}>Another hint · 1 grain</button>` : '') +
+        (lv < 2 && !away ? '<div class="hintrow">' + (lv < 1 ? `<button class="hintbtn" type="button" data-hint="${bt.id}" data-lvl="1" data-cost="1" ${state.grain < 1 ? 'disabled' : ''}>Another hint · 1 grain</button>` : '') +
           `<button class="hintbtn" type="button" data-hint="${bt.id}" data-lvl="2" data-cost="5" ${state.grain < 5 ? 'disabled' : ''}>Obvious hint · 5 grain</button></div>` : ''));
     bl.appendChild(li);
   }
+  const el = document.getElementById('errList'); el.innerHTML = '';
+  for (const e of pageErr(bp)){
+    const v = m.errands[e.id], f = v === true, li = document.createElement('li'); li.className = 'jitem';
+    const prog = !f && e.n > 1 ? ` (${v | 0} of ${e.n})` : '';
+    li.innerHTML = `<div class="row"><b>${e.name}</b><span class="chip${f ? ' found' : ''}">${f ? 'Done' : 'To do'}</span></div><p>${f ? e.done : e.desc + prog}</p>`;
+    el.appendChild(li);
+  }
+  renderTeam();
   for (const up of pageUps(p)){
     const built = !!state.upgrades[up.id], open = !up.needs || !!state.beats[up.needs];
     const li = document.createElement('li'); li.className = 'jitem';
@@ -3789,11 +3908,12 @@ function renderJournal(){
     ul.appendChild(li);
   }
   const turn = document.getElementById('turnBtn'), note = document.getElementById('doneNote'), done = pageDone(p);
-  turn.hidden = !(p === state.page && done && p < PAGES.length - 1);
+  turn.hidden = !(p === state.page && done && p < PAGES.length - 1) || coopGuest;
   note.hidden = !(done && (p < state.page || p === PAGES.length - 1));
   { const eb = document.getElementById('endBtn'); if (eb) eb.hidden = !(done && p === PAGES.length - 1); }
   note.textContent = p === PAGES.length - 1 ? 'You filled the whole Journal. The town keeps humming, and the radio is yours to play.' : 'This page is complete.';
-  if (!done && p === state.page){ const left = pageBeats(p).filter(x => !state.beats[x.id]).length + pageUps(p).filter(u => !state.upgrades[u.id]).length; note.hidden = false; note.textContent = `${left} left on this page before you can turn it.`; }
+  if (!done && p === state.page && !coopGuest){ const left = pageBeats(p).filter(x => !state.beats[x.id]).length + pageErr(p).filter(e => state.errands[e.id] !== true).length + pageUps(p).filter(u => !state.upgrades[u.id]).length; note.hidden = false; note.textContent = `${left} left on this page before you can turn it.`; }
+  if (coopGuest) note.hidden = true;
   bl.querySelectorAll('button[data-hint]').forEach(btn => btn.addEventListener('click', () => {
     const id = btn.dataset.hint, c = +btn.dataset.cost, l = +btn.dataset.lvl;
     if (state.grain < c || (state.hints[id] || 0) >= l) return;
@@ -3803,12 +3923,97 @@ function renderJournal(){
   ul.querySelectorAll('button[data-tear]').forEach(btn => btn.addEventListener('click', () => { const id = btn.dataset.tear, up = UPGRADES.find(u => u.id === id); if (up) ask(`Tear down “${up.name}”?`, 'It comes down and stops working until it is rebuilt. You can rebuild it from this page for half price, wherever you like.', [{ label:'Tear it down', fn: () => tearDown(id) }, { label:'Keep it', quiet: true }]); }));
   renderFinds();
 }
+function renderTeam(){
+  const th = document.getElementById('teamHead'), tl = document.getElementById('teamList'), on = teamOn();
+  th.hidden = tl.hidden = !on; tl.innerHTML = ''; if (!on) return;
+  for (const t of TEAM){
+    if (!teamAvail(t)) continue;
+    const r = (me().team || {})[t.id] || {}, li = document.createElement('li'); li.className = 'jitem';
+    const chip = r.done ? '<span class="chip found">Done</span>' : `<span class="chip">${r.me ? 'Your part done' : 'To do'}</span>`;
+    li.innerHTML = `<div class="row"><b>${t.name}</b>${chip}</div><p>${t.desc}</p>` + (r.done ? '' : `<p class="who">You: ${r.me ? 'done' : 'not yet'} · Your friend: ${r.them ? 'done' : 'not yet'}</p>`);
+    tl.appendChild(li);
+  }
+  if (!coop.met){ const li = document.createElement('li'); li.className = 'jitem'; li.innerHTML = '<p>More team checkpoints open up once your towns meet.</p>'; tl.appendChild(li); }
+}
 document.getElementById('pgPrev').addEventListener('click', () => { viewPage = Math.max(0, viewPage - 1); renderJournal(); });
 document.getElementById('pgNext').addEventListener('click', () => { viewPage = Math.min(state.page, viewPage + 1); renderJournal(); });
 document.getElementById('turnBtn').addEventListener('click', advancePage);
+const me = () => coop.visiting && coop.mine ? coop.mine : state;
+const eholds = {}, epumps = {};
+function myGrain(n){ if (coop.visiting && coop.mine) coop.mine.grain = (coop.mine.grain | 0) + n; else { state.grain += n; setGrain(); } }
+function errandDone(e){
+  const m = me(); if (m.errands[e.id] === true) return;
+  m.errands[e.id] = true; myGrain(1); save(); renderJournal(); addDot();
+  toast(`Errand done: ${e.name}. ${e.done} +1 grain.`); if (A) chime([76, 81], .07);
+  if (!coop.visiting) checkPage();
+}
+// something happened on the farm: count it for errands and team checkpoints
+function did(ev, n){
+  n = n || 1; const m = me();
+  for (const e of ERRANDS){
+    if (e.ev !== ev || e.page > m.page || m.errands[e.id] === true) continue;
+    const c = Math.min(e.n, (m.errands[e.id] | 0) + n);
+    if (c >= e.n) errandDone(e); else { m.errands[e.id] = c; save(); if (!journalEl.hidden) renderJournal(); }
+  }
+  for (const t of TEAM) if (t.ev === ev) teamPart(t);
+}
+function pumpStep(key, v, need){
+  const pm = epumps[key] || (epumps[key] = { low: false, n: 0, t0: 0 });
+  if (pm.n && T - pm.t0 > 12){ pm.n = 0; pm.low = false; }
+  if (v <= .2) pm.low = true;
+  else if (v >= .8 && pm.low){ pm.low = false; if (!pm.n) pm.t0 = T; pm.n++; if (pm.n >= need){ pm.n = 0; return true; } tipEl.textContent = 'One more swing…'; }
+  return false;
+}
+function holdStep(key, ok, dt, need){
+  if (ok){ eholds[key] = (eholds[key] || 0) + dt; if (eholds[key] >= need){ eholds[key] = 0; return true; } }
+  else eholds[key] = Math.max(0, (eholds[key] || 0) - dt * 2);
+  return false;
+}
+function jobTick(dt, L){
+  const m = me();
+  for (const e of ERRANDS){
+    if (e.page > m.page || m.errands[e.id] === true) continue;
+    if (e.hold){ if (holdStep(e.id, e.test(L), dt, e.hold)) errandDone(e); }
+    else if (e.pump){ if (pumpStep(e.id, L[e.dial], e.pump)) errandDone(e); }
+  }
+  for (const t of TEAM){
+    if (!t.hold || !teamAvail(t) || teamRec(t.id).me) continue;
+    if (holdStep(t.id, t.test(L), dt, t.hold)) teamPart(t);
+  }
+}
+function tapJobs(n){
+  const m = me();
+  for (const e of ERRANDS) if (e.taps && n >= e.taps && e.page <= m.page && m.errands[e.id] !== true) errandDone(e);
+  for (const t of TEAM) if (t.taps && n >= t.taps) teamPart(t);
+}
+/* team checkpoints */
+const teamLinked = () => !!(coop.link && coop.link.open && coop.friend);
+const teamOn = () => teamLinked() && (coop.met || coopGap() <= 6);
+const teamAvail = t => teamLinked() && (t.pre ? teamOn() : coop.met);
+function teamRec(id){ const m = me(); m.team = m.team || {}; return m.team[id] || (m.team[id] = { me: false, them: false, done: false }); }
+function teamPart(t){
+  if (!teamAvail(t)) return; const r = teamRec(t.id); if (r.me) return;
+  r.me = true; save(); coopStatus();
+  if (!r.them){ toast(`Team checkpoint “${t.name}”: your part is done. Now it’s up to your friend.`); if (A) chime([72, 79], .06); }
+  teamCheck(); renderJournal();
+}
+function teamCheck(){
+  for (const t of TEAM){
+    const m = me(), r = m.team && m.team[t.id]; if (!r || !r.me || !r.them || r.done) continue;
+    r.done = true; myGrain(6); save(); addDot();
+    toast(`Team checkpoint done: “${t.name}”! +6 grain for each of you.`);
+    if (A) chime([67, 72, 76, 79, 84], .1);
+    for (let i = 0; i < 30; i++) spawn({ kind:'spark', x: OX + rnd(-90, 90), y: OY + rnd(10, 110), vx: 0, vy: rnd(-12, -4), life: rnd(.6, 1.4), max: 1.4 });
+  }
+  renderJournal();
+}
 function discover(id){
-  if (state.beats[id]) return;
+  if (me().beats[id]) return;
   const bt = BEATS.find(x => x.id === id), up = UPGRADES.find(u => u.needs === id);
+  if (coop.visiting && coop.mine){ // found on a friend's farm: it goes in my own Journal back home
+    coop.mine.beats[id] = true; coop.mine.grain = (coop.mine.grain | 0) + 2; if (up) coop.mine.told[up.id] = true; renderJournal();
+    toast(`Beat found for your own Journal: ${bt.name}! +2 grain waiting for you at home.`); if (A) chime([72, 76, 79, 84], .11); startParty(); return;
+  }
   state.beats[id] = true; state.grain += 2; if (up) state.told[up.id] = true; save(); setGrain(); renderJournal();
   toast(up ? `Beat found: ${bt.name}! +2 grain, and you can build “${up.name}” in the Journal.` : `Beat found: ${bt.name}! +2 grain.`);
   checkPage();
@@ -3924,6 +4129,7 @@ function tearDown(id){
 function finishBuild(id){
   if (id.startsWith('rb_')){ finishRebuild(id.slice(3)); return; }
   state.upgrades[id] = true; state.queued = state.queued.filter(x => x !== id); setGrain(); save();
+  if (!coopGuest) did('build');
   if (id === 'clear'){
     for (let gy = 6; gy <= 9; gy++) for (let gx = 0; gx <= 2; gx++){ if (grid[gy][gx] !== 'b') continue; const [cx, cy] = ctr(gx, gy); for (let i = 0; i < 10; i++) spawn({ kind:'dust', x: cx + rnd(-8, 8), y: cy - rnd(0, 8), vx: rnd(-14, 14), vy: rnd(-26, -8), life: rnd(.6, 1.1), max: 1.1 }); }
     toast('The thicket is cleared. Six new plots are planted.');
@@ -4011,7 +4217,7 @@ function onTap(e, at){
   queueJob({ kind:'go', gx: tgt[0], gy: tgt[1] });
 }
 function pick(bx, by){ const dx = bx - OX, dy = by - OY, u = dy / 6, v = dx / 12; return [Math.floor((u + v) / 2), Math.floor((u - v) / 2)]; }
-function bellCue(){ return state.all && state.levels.music >= .15 && BEATS.some(x => x.taps && x.page === state.page && !state.beats[x.id]); }
+function bellCue(){ return state.all && state.levels.music >= .15 && BEATS.some(x => x.taps && x.page === me().page && !me().beats[x.id]); }
 function bellTick(t){ const g = A.ctx.createGain(); g.connect(A.ch.music.g); env(g, t, .05, .003, 1.1); osc('sine', 1046, t, 1.2, g); const g2 = A.ctx.createGain(); g2.connect(A.ch.music.g); env(g2, t, .02, .003, .6); osc('sine', 2637, t, .7, g2); }
 function puff(){ if (A){ const t = A.ctx.currentTime + .01; noiseHit(t, .18, 'lowpass', 500, .7, .35, A.ch.effects.g); } const f = state.upgrades.factory ? SITES.factory[0] : [2, 2]; const [cx, cy] = ctr(f[0], f[1]); for (let k = 0; k < 6; k++) spawn({ kind:'smoke', x: cx + rnd(-4, 4), y: cy - 20, vx: rnd(-4, 4), vy: rnd(-14, -8), life: 1.6, max: 1.6 }); }
 function rhythmTap(at){
@@ -4026,7 +4232,8 @@ function rhythmTap(at){
     rhy.miss = 0;
     if (now - rhy.last < SPB * .55) return true;
     if (now - rhy.last > SPB * 2.6) rhy.n = 0; rhy.n++; rhy.last = now;
-    const want = BEATS.filter(x => x.taps && !state.beats[x.id] && x.page <= state.page).sort((p, q) => p.taps - q.taps)[0];
+    const want = BEATS.filter(x => x.taps && !me().beats[x.id] && x.page <= me().page).sort((p, q) => p.taps - q.taps)[0];
+    tapJobs(rhy.n);
     if (want){ if (rhy.n >= want.taps) discover(want.id); else if (rhy.n === want.taps - 1) tipEl.textContent = 'That one landed right on the beat. One more…'; else if (rhy.n >= 2) tipEl.textContent = 'Right on the beat. Keep going…'; }
   }
   else if (ab > .38 && ++rhy.miss > 1){ rhy.n = 0; rhy.miss = 0; }
@@ -4082,7 +4289,7 @@ cv.addEventListener('wheel', e => { e.preventDefault(); if (!intro) zoomAt(e, Ma
 zIn.addEventListener('click', () => { cam.tz = Math.min(ZMAX, cam.tz * 1.5); cam.rate = 3; });
 zOut.addEventListener('click', () => { cam.tz = cam.tz / 1.5 < ZFIT * 1.08 ? ZFIT : cam.tz / 1.5; cam.rate = 3; });
 zFit.addEventListener('click', () => { cam.follow = null; cam.tx = 0; cam.ty = 0; cam.tz = ZFIT; cam.rate = 3; setFollowBtn(); });
-zFollow.addEventListener('click', () => { if (cam.follow){ cam.follow = null; setFollowBtn(); } else if (trav.on) followIt(trav); });
+zFollow.addEventListener('click', () => { if (cam.follow){ cam.follow = null; setFollowBtn(); } else if (trav.on){ followIt(trav); did('follow'); } });
 window.addEventListener('keydown', e => {
   if (intro || e.target.closest && e.target.closest('input,textarea,[role="slider"]')) return;
   if (placing && !askOn && (e.key === 'Escape' || e.key === 'Enter')){ placeDone(e.key === 'Enter'); e.preventDefault(); return; }
@@ -4120,7 +4327,7 @@ function pickHint(){
 }
 function pickLand(dir){
   if (!canPick() || !pickDirs().includes(dir)) return false;
-  state.picks--; state.grow[dir] += LAND_STEP; if (dir === 'e') state.trail = (state.trail | 0) + LAND_STEP; save();
+  state.picks--; state.grow[dir] += LAND_STEP; if (dir === 'e') state.trail = (state.trail | 0) + LAND_STEP; save(); if (dir === 'e') did('east');
   const oldX = NX, oldY = NY; setReach(true); buildMap(); resize(); syncActors(); openLand(oldX, oldY);
   pickIdle = 0; if (A) chime([72, 79], .07);
   coopStatus(); checkMet();
@@ -4255,7 +4462,6 @@ function placeSprite(f, found){
    or send gifts. Connection is browser to browser with PeerJS; two players per room. */
 const COOP_PAL = { host:{ shirt:'#4f8a4f', shirtD:'#3c6e3c', skin:'#e2b48c', hat:'#5a3a22', bag:true }, 0:{ shirt:'#b0565e', shirtD:'#8e434b', skin:'#e9c39b', hat:'#2f3a5a', bag:true } };
 const TRAIL_GAP = 24; // rows of cloud between the two towns (eight picks east between you)
-const coop = { role:null, peer:null, link:null, code:'', friend:null, met:false, visiting:false, hosting:false, awaitHi:false, backup:null, ghosts:{}, seq:0, sent:[], lastG:0, lastC:0, ack:0, dT:0, sT:0, pT:0, stT:0, smT:0, dirty:false, lastShared:'' };
 const coopEl = { host: document.getElementById('coopHost'), join: document.getElementById('coopJoin'), leave: document.getElementById('coopLeave'), visit: document.getElementById('coopVisit'), gift: document.getElementById('coopGift'), code: document.getElementById('coopCode'), st: document.getElementById('coopStatus'), hud: document.getElementById('coopHud'), n: document.getElementById('coopN'), word: document.getElementById('coopWord') };
 const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const coopId = c => 'meadow-mixer-farm-' + c.toLowerCase();
@@ -4281,7 +4487,24 @@ function coopUI(){
   else { coopEl.n.textContent = coopGap(); coopEl.word.textContent = 'rows apart'; }
 }
 function coopSend(m){ if (coop.link && coop.link.open) try { coop.link.send(m); } catch (e) {} }
-function coopStatus(){ coopSend({ t:'st', trail: coop.visiting ? coop.myTrail : (state.trail | 0), page: state.page }); coopUI(); }
+function coopStatus(){
+  const m = me(), tm = []; for (const id in (m.team || {})) if (m.team[id].me) tm.push(id);
+  coopSend({ t:'st', trail: coop.visiting ? coop.myTrail : (state.trail | 0), page: m.page, fl: m.flavor || 'a', lv: ALL4.map(k => +state.levels[k].toFixed(2)), tm }); coopUI();
+}
+// the two Journals get different tunes: if both have the same set, the friend who joined switches
+function coopFlavor(fl){
+  if (coop.role !== 'guest' || (fl !== 'a' && fl !== 'b')) return;
+  const m = me(); if ((m.flavor || 'a') !== fl) return;
+  const nf = fl === 'a' ? 'b' : 'a'; m.flavor = nf; state.flavor = nf;
+  for (const k in holds) delete holds[k]; for (const k in pumps) delete pumps[k];
+  applyFlavor(); save(); renderJournal(); coopStatus();
+  toast('Your Journal has its own tunes now, different from your friend’s. Same pages, new hidden beats to find.');
+}
+function teamWake(){
+  if (!teamOn()){ renderTeam(); return; }
+  if (!coop.teamTold){ coop.teamTold = true; addDot(); toast(coop.met ? 'Team checkpoints are in the Journal. Each one needs both of you to do your part.' : 'Your towns are close! Team checkpoints are in the Journal. Each one needs both of you to do your part.'); }
+  renderTeam();
+}
 function checkMet(){
   if (coop.met || !coop.friend || !coop.link) return;
   if (coopGap() > 0){ coopUI(); return; }
@@ -4305,14 +4528,14 @@ function mergeShared(s, who){
   const ups = s.upgrades && typeof s.upgrades === 'object' ? s.upgrades : {};
   for (const id in ups) if (ups[id] && !state.upgrades[id] && UPGRADES.some(u => u.id === id)){ state.upgrades[id] = true; state.queued = state.queued.filter(x => x !== id); if (trav.build && trav.build.id === id) trav.build = null; newUps.push(id); }
   takePlaces(s.place, newUps);
-  const bts = s.beats && typeof s.beats === 'object' ? s.beats : {};
+  const bts = who !== 'guest' && s.beats && typeof s.beats === 'object' ? s.beats : {};
   for (const id in bts) if (bts[id] && !state.beats[id] && BEATS.some(x => x.id === id)){ state.beats[id] = true; more = true; }
   const fds = s.finds && typeof s.finds === 'object' ? s.finds : {};
   for (const id in fds) if (fds[id] && !state.finds[id] && FINDS.some(f => f.id === id)){ state.finds[id] = true; more = true; }
   if (Array.isArray(s.chopped)) for (const k of s.chopped.slice(0, 2000)) if (typeof k === 'string' && /^\d{1,3},\d{1,3}$/.test(k) && !state.chopped.includes(k)){ state.chopped.push(k); more = true; }
   if (s.grow && typeof s.grow === 'object' && state.grow) for (const d of ['e', 's']){ const v = cInt(s.grow[d], 0, MAXN); if (v > state.grow[d]){ state.grow[d] = v; more = true; } }
   const pg = Math.max(0, Math.min(PAGES.length - 1, s.page | 0));
-  if (pg > state.page){ state.page = pg; viewPage = pg; setEra(); }
+  if (who !== 'guest' && pg > state.page){ state.page = pg; viewPage = pg; setEra(); }
   if (!newUps.length && !more && state.page === oldPage) return;
   if (who === 'guest') state.picks = (state.picks | 0) + newUps.length;
   coopRefresh(oldPage); save();
@@ -4371,7 +4594,13 @@ function coopTick(dt){
 function coopData(m){
   if (!m || typeof m !== 'object') return;
   const t = m.t;
-  if (t === 'st'){ coop.friend = { trail: cInt(m.trail, 0, 999), page: cInt(m.page, 0, 11) }; checkMet(); coopUI(); }
+  if (t === 'st'){
+    const lv = Array.isArray(m.lv) && m.lv.length === 4 ? m.lv.map(v => Math.max(0, Math.min(1, +v || 0))) : null;
+    coop.friend = { trail: cInt(m.trail, 0, 999), page: cInt(m.page, 0, 11), lv }; checkMet(); coopUI();
+    coopFlavor(m.fl);
+    if (Array.isArray(m.tm)){ let ch = false; for (const id of m.tm.slice(0, 20)) if (TEAM.some(x => x.id === id)){ const r = teamRec(id); if (!r.them){ r.them = true; ch = true; } } if (ch){ save(); teamCheck(); } }
+    teamWake();
+  }
   else if (t === 'p'){ const same = coop.visiting ? m.f === 'mine' : (coop.hosting && m.f === 'theirs'); if (same) coopPos(m); else delete coop.ghosts.friend; }
   else if (t === 'visit'){
     if (!coop.met || coop.visiting || coop.awaitHi){ coopSend({ t:'busy' }); return; }
@@ -4392,7 +4621,7 @@ function coopData(m){
   else if (t === 'gift'){
     if (!coop.met) return;
     const g = cInt(m.g, 0, 50);
-    if (coop.visiting && coop.backup){ const o = JSON.parse(coop.backup); o.grain = (o.grain | 0) + g; coop.backup = JSON.stringify(o); }
+    if (coop.visiting && coop.mine) coop.mine.grain = (coop.mine.grain | 0) + g;
     else { state.grain += g; save(); setGrain(); }
     toast(`Your friend sent you ${g} grain down the road.`); if (A) chime([76, 79], .06);
   }
@@ -4406,7 +4635,7 @@ function coopVisit(){
 }
 // arriving: take on the friend's farm as it stands, keeping my own farm safe to restore
 function coopAdopt(m){
-  coop.backup = JSON.stringify(state); coop.myTrail = state.trail | 0; clearTimeout(saveT); coopGuest = true; coop.visiting = true;
+  coop.mine = JSON.parse(JSON.stringify(state)); coop.myTrail = state.trail | 0; clearTimeout(saveT); coopGuest = true; coop.visiting = true;
   const s = m.s || {};
   state.upgrades = {}; for (const id in (s.upgrades || {})) if (UPGRADES.some(u => u.id === id)) state.upgrades[id] = true;
   state.beats = {}; for (const id in (s.beats || {})) if (BEATS.some(x => x.id === id)) state.beats[id] = true;
@@ -4419,12 +4648,13 @@ function coopAdopt(m){
   setEra(); NX = 0; NY = 0; coopRefresh(-1); travStart(); delete coop.ghosts.friend; coopUI();
   coopSay('Visiting your friend’s town. Head home from here or the signpost.');
   toast(`You walk down the road into your friend’s town, page ${state.page + 1}. What you grow here goes into their barn.`);
+  did('visit');
 }
 function coopHome(tell){
   if (!coop.visiting) return;
   if (tell) coopSend({ t:'home' });
-  const o = JSON.parse(coop.backup); for (const k in o) state[k] = o[k];
-  coop.visiting = false; coop.backup = null; coopGuest = false; coop.sent = []; delete coop.ghosts.friend;
+  const o = coop.mine; for (const k in o) state[k] = o[k];
+  coop.visiting = false; coop.mine = null; applyFlavor(); coopGuest = false; coop.sent = []; delete coop.ghosts.friend;
   viewPage = state.page; setEra(); NX = 0; NY = 0; coopRefresh(-1); travStart(); save(); coopUI();
   coopSay(coop.link && coop.link.open ? 'Home again. Your towns are neighbors now.' : 'Home again.');
   toast('Back home in your own town.');
@@ -4440,7 +4670,7 @@ function coopSnapIn(m){
 function coopGift(){
   if (!coop.met || coop.visiting || coop.hosting) return;
   if (state.grain < 5){ toast('You need 5 grain in the barn to send a gift.'); return; }
-  state.grain -= 5; save(); setGrain(); coopSend({ t:'gift', g: 5 }); toast('You send 5 grain down the road.');
+  state.grain -= 5; save(); setGrain(); coopSend({ t:'gift', g: 5 }); toast('You send 5 grain down the road.'); did('gift');
 }
 function coopLinked(c){
   coop.link = c; coop.friend = null; coop.met = false; coop.stT = 0;
@@ -4492,7 +4722,7 @@ async function coopJoin(){
 function coopLeave(){
   if (coop.visiting) coopHome(true);
   try { coop.peer && coop.peer.destroy(); } catch (e) {}
-  coop.role = null; coop.peer = null; coop.link = null; coop.friend = null; coop.met = false; coop.hosting = false; coop.ghosts = {};
+  coop.role = null; coop.peer = null; coop.link = null; coop.friend = null; coop.met = false; coop.hosting = false; coop.ghosts = {}; coop.teamTold = false; renderTeam();
   coopSay('Not connected.'); coopUI(); save();
 }
 coopEl.host.addEventListener('click', () => coopHost(0));
@@ -5339,7 +5569,7 @@ function v3drawMixer(p){ // the Farmhouse Radio, painted the same as the one on 
   const ti = (state.tone | 0) % TONES.length;
   knob(dx - 42, 262, (state.all ? 40 : -40) * Math.PI / 180, state.all ? 'Power on' : 'Power off', state.all);
   knob(dx + 42, 262, (-60 + ti * 30) * Math.PI / 180, TONES[ti].n, false);
-  p.hits.push({ x: dx - 66, y: 240, w: 48, h: 62, act: () => { state.all = !state.all; allEl.checked = state.all; if (A) A.master.gain.setTargetAtTime(state.all ? .9 : 0, A.ctx.currentTime, .08); save(); } });
+  p.hits.push({ x: dx - 66, y: 240, w: 48, h: 62, act: () => { state.all = !state.all; allEl.checked = state.all; if (A) A.master.gain.setTargetAtTime(state.all ? .9 : 0, A.ctx.currentTime, .08); save(); if (state.all) did('reboot'); } });
   p.hits.push({ x: dx + 18, y: 240, w: 48, h: 62, act: () => toneBtn.click() });
   g.textAlign = 'left'; g.textBaseline = 'top';
 }
@@ -5577,9 +5807,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 4.9, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 5.0, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 4.9' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 5.0' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
