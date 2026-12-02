@@ -28,7 +28,7 @@ Replace `index.html` in the repository with the new version. Saved farms keep wo
 
 Press **Step in** in the bottom bar to walk the farm as the traveler in 3D. Press **Map view** to go back.
 
-- **On a computer:** WASD or the arrow keys walk (Shift to hurry), drag to look, Esc leaves. Click the ground to walk there. Click a tree, crop, building, animal, find, land arrow or signpost to use it, the same as tapping it on the map. You are the traveler: when it walks off to do a job, you walk with it, and walking yourself cancels the walk.
+- **On a computer:** click the view once and the mouse looks around, no button needed. WASD or the arrow keys walk (Shift to hurry). Click to use what the dot in the middle is on (a tree, crop, building, animal, find, land arrow or signpost), or to walk to that spot. Hold J, M or O to pull up the Journal, Mixer or Settings and use them with the mouse; let go to go back to looking. A quick tap leaves the panel up until you click the view again. The first Esc frees the mouse, the second leaves Step in. On pages that block mouse-look, drag to look instead. You are the traveler: when it walks off to do a job, you walk with it, and walking yourself cancels the walk.
 - **Going inside:** click a house, barn or other building and you step into a small room with a window, a chair and one thing that fits the building (a bed, hay, a counter, a workbench). Click things to use them; click the door or walk into it to head back out.
 - Stepping in zooms the map down onto the traveler and lands you at eye level; Map view zooms back out.
 - **In a headset:** **Enter VR** appears next to Step in when the browser can see a headset. Use the GitHub Pages address (https), because VR does not start inside the Claude preview.

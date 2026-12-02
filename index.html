@@ -219,6 +219,27 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #newsList li{display:block;font-size:12.5px;line-height:1.4;padding:4px 6px;border-left:3px solid var(--amber);background:rgba(0,0,0,.12)}
 #newsList li.none{border-left-color:transparent;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.toggle span,.toggle span::after,.toast{transition:none}}
+/* SCROLLING: every panel and overlay scrolls by wheel, swipe, a draggable bar or the arrow buttons */
+.panel{max-height:calc(100% - 168px - env(safe-area-inset-bottom,0px));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#app.lay-side #mixer{max-height:none}
+#app.wide #settings{max-height:calc(100% - 112px)}
+.start{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;justify-content:flex-start}
+.start>.tlogo{margin-top:auto}.start>.credit{margin-bottom:auto}
+.start>.tart{position:fixed}
+#newsList{overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#a8885a rgba(0,0,0,.15);padding-right:4px}
+#newsList::-webkit-scrollbar{width:10px}#newsList::-webkit-scrollbar-thumb{background:#a8885a;border-radius:5px;border:2px solid transparent;background-clip:padding-box}
+.railed{padding-right:28px!important;scrollbar-width:none}.railed::-webkit-scrollbar{display:none}
+.srail{position:absolute;width:16px;display:none;flex-direction:column;gap:2px;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none}
+.srail button{flex:0 0 18px;width:16px;padding:0;margin:0;font:10px/1 var(--display);color:#2e1a0c;background:linear-gradient(180deg,#f3e7c6,#dccb9f);border:1px solid #2e1a0c;border-radius:3px;cursor:pointer;touch-action:none}
+.srail .strack{flex:1;position:relative;background:rgba(20,12,4,.28);border-radius:4px;cursor:pointer}
+.srail .sthumb{position:absolute;left:1px;right:1px;min-height:24px;background:#c9a467;border:1px solid #2e1a0c;border-radius:4px;cursor:grab;touch-action:none}
+.srail .sthumb:active,.srail.drag .sthumb{cursor:grabbing;background:#e0b86a}
+/* STEP IN mouse-look: crosshair, key hints, panel keys on the dock */
+.v3cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff8e0;box-shadow:0 0 0 2px rgba(0,0,0,.55);pointer-events:none;display:none;z-index:4}
+#app.v3mouse .v3cross{display:block}
+.v3hint{position:absolute;left:50%;bottom:calc(66px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-family:var(--label);font-size:10px;letter-spacing:.4px;text-transform:uppercase;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:4px;padding:5px 9px;pointer-events:none;display:none;z-index:4;white-space:nowrap;opacity:.92}
+.dock kbd{display:none;font:inherit;font-size:.75em;opacity:.75;margin-left:5px;border:1px solid currentColor;border-radius:3px;padding:0 3px}
+@media (pointer:fine){#app.v3keys .dock kbd{display:inline}}
 </style>
 
 <div id="app">
@@ -2637,6 +2658,82 @@ settingsEl.addEventListener('click', e => {
   else if (k === 'ending') showEnding();
 });
 /* ---------------- DEV MODE end ---------------- */
+/* ---------------- scrolling: a bar you can drag, arrow buttons, and swipe that always works ---------------- */
+const SCROLLERS = [];
+function railFor(el){
+  const r = document.createElement('div'); r.className = 'srail'; r.setAttribute('aria-hidden', 'true');
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt){ e.type = 'button'; e.tabIndex = -1; e.textContent = txt; } return e; };
+  const up = mk('button', '', '\u25B2'), track = mk('div', 'strack'), thumb = mk('div', 'sthumb'), dn = mk('button', '', '\u25BC');
+  track.appendChild(thumb); r.appendChild(up); r.appendChild(track); r.appendChild(dn); app.appendChild(r);
+  const o = { el, r, track, thumb, key: '', on: false };
+  const room = () => Math.max(1, track.clientHeight - thumb.offsetHeight);
+  // hold an arrow to keep scrolling
+  let hold = 0;
+  const step = d => { el.scrollTop += d * Math.max(40, el.clientHeight * .18); };
+  const stop = () => { clearInterval(hold); hold = 0; };
+  for (const [b, d] of [[up, -1], [dn, 1]]){
+    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); step(d); stop(); hold = setInterval(() => step(d), 110); });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
+    b.addEventListener('click', e => e.preventDefault());
+  }
+  // drag the handle
+  thumb.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation(); thumb.setPointerCapture(e.pointerId); r.classList.add('drag');
+    o.drag = { y: e.clientY, top: el.scrollTop };
+  });
+  thumb.addEventListener('pointermove', e => {
+    if (!o.drag) return;
+    el.scrollTop = o.drag.top + (e.clientY - o.drag.y) * (el.scrollHeight - el.clientHeight) / room();
+  });
+  const endDrag = () => { o.drag = null; r.classList.remove('drag'); };
+  thumb.addEventListener('pointerup', endDrag); thumb.addEventListener('pointercancel', endDrag);
+  // tap the track above or below the handle to jump a page
+  track.addEventListener('pointerdown', e => {
+    if (e.target === thumb) return; e.preventDefault();
+    const tr = thumb.getBoundingClientRect(), d = e.clientY < tr.top ? -1 : 1;
+    el.scrollTop += d * el.clientHeight * .85;
+  });
+  r.addEventListener('wheel', e => { e.preventDefault(); el.scrollTop += e.deltaY; }, { passive: false });
+  // swipe: if the browser doesn't pan the panel itself, drag the content by hand
+  let sw = null, swallow = false;
+  el.addEventListener('pointerdown', e => {
+    swallow = false;
+    if (e.pointerType === 'mouse' || e.target.closest('.fader,input,textarea,select,.srail')) { sw = null; return; }
+    sw = { id: e.pointerId, x: e.clientX, y: e.clientY, ly: e.clientY, live: false };
+  });
+  el.addEventListener('pointermove', e => {
+    if (!sw || e.pointerId !== sw.id) return;
+    const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+    if (!sw.live){ if (Math.abs(dy) < 14 || Math.abs(dy) < Math.abs(dx)) return; sw.live = true; swallow = true; }
+    const k = el.offsetHeight ? el.getBoundingClientRect().height / el.offsetHeight : 1;
+    el.scrollTop -= (e.clientY - sw.ly) / (k || 1); sw.ly = e.clientY;
+  });
+  const endSw = () => { sw = null; };
+  el.addEventListener('pointerup', endSw); el.addEventListener('pointercancel', () => { sw = null; swallow = false; });
+  el.addEventListener('click', e => { if (swallow){ swallow = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  el.addEventListener('scroll', () => railTick(o), { passive: true });
+  return o;
+}
+function railTick(o){
+  const el = o.el, r = o.r;
+  let show = !el.hidden && el.scrollHeight > el.clientHeight + 4;
+  let rc = null;
+  if (show){ rc = el.getBoundingClientRect(); if (rc.height < 60 || rc.width < 40 || getComputedStyle(el).display === 'none') show = false; }
+  if (show !== o.on){ o.on = show; r.style.display = show ? 'flex' : 'none'; el.classList.toggle('railed', show); }
+  if (!show) return;
+  const ar = app.getBoundingClientRect(), z = getComputedStyle(el).zIndex;
+  const left = Math.round(rc.right - ar.left - 19), top = Math.round(rc.top - ar.top + 5), h = Math.round(rc.height - 10);
+  const sh = el.scrollHeight, ch = el.clientHeight, th = Math.max(24, Math.round((h - 40) * ch / sh));
+  const tt = Math.round((h - 40 - th) * el.scrollTop / Math.max(1, sh - ch));
+  const key = left + ',' + top + ',' + h + ',' + th + ',' + tt + ',' + z;
+  if (key === o.key) return; o.key = key;
+  r.style.left = left + 'px'; r.style.top = top + 'px'; r.style.height = h + 'px';
+  r.style.zIndex = z === 'auto' ? 5 : (+z + 1);
+  o.thumb.style.height = th + 'px'; o.thumb.style.top = tt + 'px';
+}
+try { for (const el of [mixerEl, journalEl, settingsEl, document.getElementById('start'), document.getElementById('endCard')]) if (el) SCROLLERS.push(railFor(el)); } catch (e){ console.warn('scroll bars', e); }
+(function railLoop(){ for (const o of SCROLLERS){ try { railTick(o); } catch (e){} } requestAnimationFrame(railLoop); })();
+
 document.getElementById('startBtn').addEventListener('click', startAudioUI);
 
 /* ---------------- title and ending scenes ---------------- */
@@ -2760,6 +2857,8 @@ function openPanel(which){
   }
   if (which === 'journal' && show){ const d = btnJournal.querySelector('.dot'); if (d) d.remove(); viewPage = state.page; renderJournal(); }
   syncPressed(); resize();
+  // stepped in: a panel opened from the dock counts as popped up, so clicking back on the view puts it away
+  try { if (V3.on && !V3.xr){ V3.popped = el.hidden ? null : which; v3hud(); } } catch (e){}
 }
 btnSettings.addEventListener('click', () => openPanel('settings'));
 btnMixer.addEventListener('click', () => openPanel('mixer'));
@@ -3429,7 +3528,7 @@ function frame(now){
 // The 3D view reads the same farm the 2D map runs. While it is on, the 2D drawing is skipped; the game keeps ticking.
 const S3 = 2; // metres per map tile
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js';
-const V3 = { on:false, T3:null, ren:null, scene:null, cam:null, rig:null, cv:null, sig:'', cropSig:'', g:{}, mats:{}, tex:{}, yaw:0, pitch:-.08, keys:{}, goal:null,
+const V3 = { on:false, lockFails:0, popped:null, hold:null, T3:null, ren:null, scene:null, cam:null, rig:null, cv:null, sig:'', cropSig:'', g:{}, mats:{}, tex:{}, yaw:0, pitch:-.08, keys:{}, goal:null,
   sprites:new Map(), xr:null, ctl:[], snapArmed:true, aiming:false, aimHit:null, last:0, vig:0, smoke:[], mill:null, built:{}, drag:null };
 let lastStepAt = -1;
 async function v3Load(){ if (!V3.T3) V3.T3 = window.__three || await import(THREE_URL); return V3.T3; }
@@ -3797,12 +3896,34 @@ function v3init(){
   }
   ren.xr.addEventListener('sessionstart', () => { V3.xr = ren.xr.getSession(); V3.cam.position.set(0, 0, 0); v3btns(); });
   ren.xr.addEventListener('sessionend', () => { V3.xr = null; for (const k of ['mixer', 'journal']) if (V3P[k]) V3P[k].mesh.visible = false; V3.cam.position.set(0, 1.6, 0); V3.cam.rotation.set(V3.pitch, 0, 0); V3.arc.visible = V3.ring.visible = false; v3btns(); v3resize(); });
-  // desktop: drag to look, WASD or click to walk
-  cv.addEventListener('pointerdown', e => { V3.drag = { x: e.clientX, y: e.clientY, moved: 0 }; });
-  cv.addEventListener('pointermove', e => { const d = V3.drag; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; d.moved += Math.abs(dx) + Math.abs(dy); V3.yaw -= dx * .005; V3.pitch = Math.max(-1.2, Math.min(1.1, V3.pitch - dy * .004)); });
-  cv.addEventListener('pointerup', e => { const d = V3.drag; V3.drag = null; if (d && d.moved < 6) v3click(e); });
-  window.addEventListener('keydown', e => { if (!V3.on) return; V3.keys[e.key.toLowerCase()] = true; if (e.key === 'Escape' && !V3.xr) v3toggle(); });
-  window.addEventListener('keyup', e => { V3.keys[e.key.toLowerCase()] = false; });
+  // desktop: click the view once and the mouse looks around (pointer lock); touch and fallback: drag to look
+  cv.addEventListener('pointerdown', e => {
+    if (v3locked()){ const r = cv.getBoundingClientRect(); v3click({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }); return; }
+    V3.drag = { x: e.clientX, y: e.clientY, moved: 0, lock: e.pointerType === 'mouse' && v3canLock() };
+    if (V3.drag.lock) v3lock('click');
+  });
+  cv.addEventListener('pointermove', e => { const d = V3.drag; if (!d || v3locked()) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; d.moved += Math.abs(dx) + Math.abs(dy); V3.yaw -= dx * .005; V3.pitch = Math.max(-1.2, Math.min(1.1, V3.pitch - dy * .004)); });
+  cv.addEventListener('pointerup', e => { const d = V3.drag; V3.drag = null; if (d && d.lock && (v3locked() || V3.lockAsk)) return; if (d && d.moved < 6) v3click(e); });
+  document.addEventListener('mousemove', e => { if (!v3locked()) return; V3.yaw -= (e.movementX || 0) * .0025; V3.pitch = Math.max(-1.2, Math.min(1.1, V3.pitch - (e.movementY || 0) * .0022)); });
+  document.addEventListener('pointerlockchange', () => { V3.lockAsk = false; if (v3locked()) V3.lockFails = 0; else V3.unlockT = performance.now(); v3hud(); });
+  document.addEventListener('pointerlockerror', () => { const how = V3.lockAsk; V3.lockAsk = false; if (how === 'click' && ++V3.lockFails >= 2){ V3.noLock = true; toast('Mouse-look is blocked on this page, so drag to look. The GitHub Pages copy allows it.'); } v3hud(); });
+  window.addEventListener('keydown', e => {
+    if (!V3.on) return;
+    const k = e.key.toLowerCase(), typing = e.target && e.target.closest && e.target.closest('input,textarea,select,[role="slider"]');
+    if (!V3.xr && !typing && V3PK[k]){ e.preventDefault(); if (!e.repeat) v3popKey(V3PK[k]); return; }
+    V3.keys[k] = true;
+    if (e.key === 'Escape' && !V3.xr){
+      if (v3locked() || performance.now() - (V3.unlockT || 0) < 500) return; // that Esc only freed the mouse
+      if (V3.popped){ v3unpop(); return; }
+      v3toggle();
+    }
+  });
+  window.addEventListener('keyup', e => {
+    const k = e.key.toLowerCase(); V3.keys[k] = false;
+    const h = V3.hold; if (!h || V3PK[k] !== h.kind) return; V3.hold = null;
+    // held: letting go puts it away and goes back to looking; a quick tap leaves it open for the mouse
+    if (performance.now() - h.t > 300){ v3unpop(); v3lock('key'); }
+  });
   window.addEventListener('resize', v3resize);
 }
 function v3click(e){ // a click does what a tap does on the map: use the thing, or walk there
@@ -4021,10 +4142,47 @@ function v3frame(t, xf){
   } catch (e){ glitch('3d', e); }
   V3.ren.render(V3.scene, V3.cam);
 }
+/* Step in on a computer: mouse-look, and Mixer, Journal and Settings that pop up for the mouse */
+const V3PK = { j: 'journal', m: 'mixer', o: 'settings' };
+const v3panelEl = k => ({ mixer: mixerEl, journal: journalEl, settings: settingsEl })[k];
+function v3locked(){ return !!V3.cv && document.pointerLockElement === V3.cv; }
+function v3canLock(){ return !V3.noLock && !V3.xr && !!(V3.cv && V3.cv.requestPointerLock) && mqm('(pointer:fine)'); }
+function v3lock(how){
+  if (!V3.on || V3.xr || v3locked()) return;
+  if (V3.popped) v3unpop();
+  if (!v3canLock()) return;
+  V3.lockAsk = how;
+  try { const pr = V3.cv.requestPointerLock(); if (pr && pr.catch) pr.catch(() => {}); } catch (e){ V3.lockAsk = false; }
+}
+function v3unlock(){ if (v3locked() && document.exitPointerLock) document.exitPointerLock(); }
+function v3unpop(){ const k = V3.popped; V3.popped = null; const el = k && v3panelEl(k); if (el && !el.hidden) openPanel(k); v3hud(); }
+function v3popKey(kind){
+  const el = v3panelEl(kind);
+  if (!el.hidden && !v3locked()){ V3.popped = kind; v3unpop(); v3lock('key'); return; } // already up and in use: put it away
+  if (el.hidden) openPanel(kind);
+  V3.popped = kind; V3.hold = { kind, t: performance.now() }; v3unlock(); v3hud();
+}
+function v3how(){ return v3canLock() ? 'Click the view to look with the mouse, WASD to walk, click to use or walk. J, M and O pull up the Journal, Mixer and Settings.' : 'WASD or click to walk, drag to look.'; }
+function v3hud(){
+  const app = document.getElementById('app'), desk = V3.on && !V3.xr && mqm('(pointer:fine)');
+  if (app && app.classList){ app.classList.toggle('v3mouse', desk && v3locked()); app.classList.toggle('v3keys', !!(V3.on && !V3.xr)); }
+  let h = document.getElementById('v3hint');
+  if (!h){
+    h = document.createElement('div'); h.id = 'v3hint'; h.className = 'v3hint'; const c = document.createElement('div'); c.className = 'v3cross';
+    if (app && app.appendChild){ app.appendChild(h); app.appendChild(c); }
+    for (const [id, key] of [['btnMixer', 'M'], ['btnJournal', 'J'], ['btnSettings', 'O']]){ const b = document.getElementById(id), kb = document.createElement('kbd'); kb.textContent = key; if (b && b.appendChild) b.appendChild(kb); }
+  }
+  h.style.display = desk ? 'block' : 'none';
+  h.textContent = !v3canLock() ? 'Drag to look · J Journal · M Mixer · O Settings'
+    : v3locked() ? 'Esc frees the mouse · hold J, M or O for a panel'
+    : V3.popped ? 'Click the view to put it away and look around' : 'Click the view to look around · J Journal · M Mixer · O Settings';
+}
 function v3btns(){
   const b = document.getElementById('btnStep'), vr = document.getElementById('btnVR');
   b.textContent = V3.on ? 'Map view' : 'Step in'; b.setAttribute('aria-pressed', V3.on ? 'true' : 'false');
   vr.hidden = !(V3.on && V3.canVR); vr.textContent = V3.xr ? 'Exit VR' : 'Enter VR';
+  if (!V3.on || V3.xr){ v3unlock(); V3.popped = null; V3.hold = null; }
+  v3hud();
 }
 async function v3toggle(){
   if (V3.busy) return;
@@ -4056,10 +4214,11 @@ async function v3toggle(){
   // say why there is no Enter VR button, so it isn't a mystery
   let framed = false; try { framed = window.top !== window; } catch (e){ framed = true; }
   const why = V3.canVR ? '' : !window.isSecureContext ? ' No Enter VR here: VR needs the page on https, like the GitHub Pages copy.' : framed ? ' No Enter VR here: this page is inside another page, which blocks VR. Open the GitHub Pages copy in Chrome.' : !navigator.xr ? ' No Enter VR here: this browser has no WebXR. Use Chrome on the PC.' : ' No Enter VR yet: Chrome can’t see a headset. Start Meta Horizon Link, set it as the OpenXR runtime, then press Step in again.';
-  toast(V3.canVR ? 'You are the traveler now. WASD or click to walk, drag to look. Put on the headset and press Enter VR.' : 'You are the traveler now. WASD or click to walk, drag to look.' + why);
+  toast(V3.canVR ? 'You are the traveler now. ' + v3how() + ' Put on the headset and press Enter VR.' : 'You are the traveler now. ' + v3how() + why);
 }
 async function v3enterVR(){
   if (V3.xr){ V3.xr.end(); return; }
+  v3unlock();
   try {
     let s; try { s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] }); } catch (e){ toast('The headset didn’t start VR (' + (e && e.message || e) + ').'); return; }
     try { V3.ren.xr.setReferenceSpaceType('local-floor'); await V3.ren.xr.setSession(s); }
