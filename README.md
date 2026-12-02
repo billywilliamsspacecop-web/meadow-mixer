@@ -28,7 +28,7 @@ Replace `index.html` in the repository with the new version. Saved farms keep wo
 
 Press **Step in** in the bottom bar to walk the farm as the traveler in 3D. Press **Map view** to go back.
 
-- **On a computer:** click the view once and the mouse looks around, no button needed. WASD or the arrow keys walk (Shift to hurry). Click to use what the dot in the middle is on (a tree, crop, building, animal, find, land arrow or signpost), or to walk to that spot. Hold J, M or O to pull up the Journal, Mixer or Settings and use them with the mouse; let go to go back to looking. A quick tap leaves the panel up until you click the view again. The first Esc frees the mouse, the second leaves Step in. On pages that block mouse-look, drag to look instead. You are the traveler: when it walks off to do a job, you walk with it, and walking yourself cancels the walk.
+- **On a computer:** click the view once and the mouse looks around, no button needed. WASD or the arrow keys walk (Shift to hurry). Click to use what the dot in the middle is on (a tree, crop, building, animal, find, land arrow or signpost), or to walk to that spot. Hold J, M or O to pull up the Journal, Mixer or Settings and use them with the mouse; let go to go back to looking. A quick tap leaves the panel up until you click the view again. The first Esc frees the mouse, the second leaves Step in. On pages that block mouse-look, drag to look instead. Space jumps (the Jump button on a phone, A in VR). You are the traveler: when it walks off to do a job, you walk with it, and walking yourself cancels the walk.
 - **Going inside:** click a house, barn or other building and you step into a small room with a window, a chair and one thing that fits the building (a bed, hay, a counter, a workbench). Click things to use them; click the door or walk into it to head back out.
 - Stepping in zooms the map down onto the traveler and lands you at eye level; Map view zooms back out.
 - **In a headset:** **Enter VR** appears next to Step in when the browser can see a headset. Use the GitHub Pages address (https), because VR does not start inside the Claude preview.
@@ -62,3 +62,7 @@ PeerJS's free public matchmaking server. No account or setup is needed. Some sch
 strict home networks block browser-to-browser links; if Join keeps timing out, try another network.
 If that becomes a regular problem, the fix is a relay (TURN) server, which needs an account with a
 provider and its details added to the game.
+
+## Raids
+
+Now and then raiders come for the crops. A banner pops up, the raiders glow red, and your neighbors run while some raiders chase them. Right-click or middle-click shoots where you point (or tap a raider on a phone, R2 on a controller). In Step in you aim with the centre dot and can see every shot fly.

@@ -240,6 +240,14 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .v3hint{position:absolute;left:50%;bottom:calc(66px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-family:var(--label);font-size:10px;letter-spacing:.4px;text-transform:uppercase;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:4px;padding:5px 9px;pointer-events:none;display:none;z-index:4;white-space:nowrap;opacity:.92}
 .dock kbd{display:none;font:inherit;font-size:.75em;opacity:.75;margin-left:5px;border:1px solid currentColor;border-radius:3px;padding:0 3px}
 @media (pointer:fine){#app.v3keys .dock kbd{display:inline}}
+/* RAIDS: popup and counter */
+.raidpop{position:absolute;left:50%;top:96px;transform:translateX(-50%);z-index:7;pointer-events:none;text-align:center;background:linear-gradient(180deg,#5a1e16,#3a120c);color:#ffe9d0;border:2px solid #d06a5f;border-radius:6px;box-shadow:0 4px 0 #1a0805;padding:10px 18px;max-width:calc(100% - 32px)}
+.raidpop b{display:block;font-family:var(--display);font-size:26px;letter-spacing:1px;text-shadow:0 2px 0 #1a0805}
+.raidpop span{display:block;font-family:var(--label);font-size:10px;letter-spacing:.6px;text-transform:uppercase;margin-top:4px;opacity:.9}
+.raidpop.big{animation:raidin .35s ease-out}
+.raidpop.mini{padding:5px 10px}.raidpop.mini b{font-size:14px;display:inline}.raidpop.mini span{display:inline;margin:0 0 0 8px}
+@keyframes raidin{from{transform:translateX(-50%) scale(1.5);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+#btnJump[hidden]{display:none}@media (pointer:fine){#btnJump{display:none}}
 </style>
 
 <div id="app">
@@ -336,9 +344,11 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
     <button type="button" id="btnSettings" aria-pressed="false">Settings</button>
     <button type="button" id="btnStep" aria-pressed="false">Step in</button>
     <button type="button" id="btnVR" hidden>Enter VR</button>
+    <button type="button" id="btnJump" hidden>Jump</button>
   </nav>
 
   <div class="toast" id="toast" role="status" data-show="false"></div>
+  <div class="raidpop" id="raidPop" role="status" hidden><b id="raidPopT">Raiders!</b><span id="raidPopS"></span></div>
   <div class="mg" id="mg" hidden></div>
   <div class="padhint" id="padHint" hidden></div>
   <div class="caption" id="caption" data-show="false" aria-live="polite" hidden></div>
@@ -1284,7 +1294,17 @@ function folkFell(f){
   for (const [gx, gy] of list) if (routeTo(f, (x, y) => Math.abs(x - gx) + Math.abs(y - gy) === 1, 24)){ f.fell = { gx, gy }; return true; }
   return false;
 }
+function raidNear(a, R){ if (!raid) return null; let best = R, hit = null; for (const r of raid.raiders) if (r.st === 'come' && !(r.wait > 0)){ const d = Math.hypot(r.gx - a.gx, r.gy - a.gy); if (d < best){ best = d; hit = r; } } return hit; }
 function folkTick(f, dt){
+  if (raid && !f.helping && !f.ritual){
+    const r = raidNear(f, 6);
+    if (r){ // scared: drop what they are doing and run away from the nearest raider
+      f.scaredT = T + 1.5; f.chop = null; f.fell = null; if (f.goal){ f.goal.claim = null; f.goal = null; }
+      if (!f.route.length || !(f.runT > T)){ f.runT = T + 1.1; const rx = r.gx, ry = r.gy, d0 = Math.hypot(f.gx - rx, f.gy - ry); if (!routeTo(f, (x, y) => Math.hypot(x + .5 - rx, y + .5 - ry) > d0 + 3, 10)) f.route = []; }
+      if (f.route.length) stepAgent(f, dt, 1.45); else f.t += dt;
+      placeAgent(f); return;
+    }
+  }
   if (f.helping){
     if (f.route.length) stepAgent(f, dt, 1.6);
     else if (trav.build && trav.build.phase === 'work'){ f.build = trav.build; f.hdir = trav.build.x >= f.x ? 1 : -1; }
@@ -1404,7 +1424,7 @@ function update(dt){
   for (const pl of plots.values()) if (pl.p < 1) pl.p = Math.min(1, pl.p + dt * grow * (1 + 3 * mus) / 30);
   millA += dt * (.15 + nat * 2.6);
   travTick(dt); critterTick(dt, nat);
-  if (!intro){ cultTick(dt); raidTick(dt); } padTick(dt);
+  if (!intro){ cultTick(dt); raidTick(dt); raidHud(); } padTick(dt);
   for (const f of folks) folkTick(f, dt);
   for (const a of animals) animalTick(a, dt);
   trainTick(dt);
@@ -1655,6 +1675,11 @@ function walker(w){
     if (w === trav) for (let i = 0; i < 3; i++){ const a = T * 5 + i * 2.1; px(x + 5 + Math.cos(a) * 4, y - 7 + Math.sin(a) * 1.5, '#ffe27a'); }
     return;
   }
+  { // raiders glow a little red at the feet; scared neighbors get a "!"
+    const hx = Math.round(w.x), hy = Math.round(w.y);
+    if (w.kind === 'raider'){ const c = `rgba(235,70,50,${(.45 + .25 * Math.sin(T * 7)).toFixed(2)})`; rect(hx - 4, hy - 1, 9, 1, c); rect(hx - 4, hy + 1, 9, 1, c); px(hx - 5, hy, c); px(hx + 5, hy, c); rect(hx, hy - 20, 1, 3, '#ff6a4a'); }
+    else if (w.scaredT > T){ rect(hx, hy - 20, 1, 3, '#ffe27a'); px(hx, hy - 16, '#ffe27a'); }
+  }
   const x = Math.round(w.x), y = Math.round(w.y), lift = w.step ? 1 : 0, pl = w.pal || TRAV_PAL;
   rect(x - 3, y, 7, 1, 'rgba(8,20,10,.3)');
   const fl = y - 1 - lift, fr = y - 1 - (1 - lift);
@@ -1898,11 +1923,15 @@ function schedule(){
   const c = A.ctx;
   if (A.next < c.currentTime - .05) A.next = c.currentTime + .05;
   const stp = Math.max(STEP, GRID_MIN);
-  while (A.next < c.currentTime + .12){ const t = A.next + (A.step % 2 ? stp * SWING : 0); A.grid.push(t); if (A.grid.length > 12) A.grid.shift(); stepping = true; try { step(A.step, t); } finally { stepping = false; } A.next += stp; A.step++; }
+  let guard = 0;
+  while (A.next < c.currentTime + .12 && guard++ < 8){ const t = A.next + (A.step % 2 ? stp * SWING : 0); A.grid.push(t); if (A.grid.length > 12) A.grid.shift(); stepping = true; try { step(A.step, t); } finally { stepping = false; } A.next += stp; A.step++; }
 }
 function genMotif(){ const m = []; let d = 5; for (let s = 0; s < 16; s++){ if (Math.random() < (s % 2 ? .78 : .45)){ m.push(null); continue; } d += [-2,-1,-1,0,1,1,2][Math.random() * 7 | 0]; d = Math.max(2, Math.min(SCALE.length - 1, d)); m.push(d); } return m; }
 function step(i, t){
-  const bar = Math.floor(i / 8), st = i % 8, chord = PROG[bar % 4], U = state.upgrades, rock = state.page >= 4;
+  const bar = Math.floor(i / 8), st = i % 8, U = state.upgrades, rock = state.page >= 4;
+  RESOLVE = rock && state.page >= PAGES.length - 1 && bar > 0 && bar % 16 === 0;
+  const chord = RESOLVE ? PROG[2] : PROG[bar % 4];
+  if (RESOLVE && st === 0){ pad(chord.slice(1, 4).map(n => n + 12), t, STEP * 8); for (let k = 0; k < 3; k++) bell(chord[1 + k] + 24, t + k * STEP * .5, .03); }
   if (i % 4 === 0){ A.beats.push(t); if (A.beats.length > 16) A.beats.shift(); if (bellCue()) bellTick(t); }
   if (i % 64 === 0){ if (!A.motif) A.motif = genMotif(); else { const m = genMotif(); for (let k = 0; k < 5; k++){ const j = Math.random() * 16 | 0; A.motif[j] = m[j]; } } }
   if (rock){
@@ -2270,8 +2299,14 @@ function synthHum(m, t, dur){ const f = A.ctx.createBiquadFilter(); f.type = 'lo
 function buzz(m, t){ const f = A.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1700; f.connect(A.bus); const g = A.ctx.createGain(); g.connect(f); env(g, t, .02, .003, .18); osc('square', mtof(m), t, .2, g); }
 function organ(ch, t, dur){ for (const n of ch.slice(0, 3)) for (const k of [12, 24]){ const g = A.ctx.createGain(); g.connect(A.bus); env(g, t, .009, .06, dur); osc('sine', mtof(n + k), t, dur, g); } }
 function theremin(m, t, dur){ const c = A.ctx, g = c.createGain(); g.connect(A.bus); env(g, t, .025, .2, dur); const o = osc('sine', mtof(m), t, dur, g); const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 5.5; lg.gain.value = 6; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + .05); }
+let RESOLVE = false;
 function industryMusic(st, bar, chord, t){
   const U = state.upgrades;
+  if (RESOLVE){ // the resolving bar: only the warm voices play, then the clash comes back
+    if (U.bandstand && st === 0 && eff('music') >= .3) brass(chord, t, STEP * 6);
+    if (U.exhibition && st === 0) organ(chord.slice(1, 4), t, STEP * 8);
+    return;
+  }
   if (U.mine && st === 4 && bar % 2 === 1) clink(t, chord[0] + 48);
   if (U.canal && st === 0 && bar % 4 === 0) hornNote(chord[0] + 12, t, STEP * 3, .04);
   if (U.miners && st === 0 && bar % 2 === 0) drone(chord[0] + 12, t, STEP * 7);
@@ -2340,7 +2375,18 @@ function cultGlow(){ const r = cult.on; if (!r) return; const [x, y] = ctr(r.gx,
 
 /* ---------------- raiders: a slow little shootout ---------------- */
 const RAIDER_PAL = { shirt:'#3b3530', shirtD:'#2a2420', skin:'#c99a74', hat:'#2a1d14' };
-let raid = null, raidNext = 0;
+let raid = null, raidNext = 0, raidEnd = null, raidSig = '';
+function raidHow(){ return (typeof V3 !== 'undefined' && V3.on && V3.xr) ? 'Right trigger at a raider shoots' : gp.on ? 'R2 shoots the nearest raider' : mqm('(pointer:fine)') ? ((typeof V3 !== 'undefined' && V3.on) ? 'Aim with the dot, right-click or middle-click to shoot' : 'Right-click or middle-click to shoot, or click a raider') : 'Tap a raider to shoot'; }
+function raidHud(){
+  const el = document.getElementById('raidPop'); if (!el) return;
+  let mode = '', t = '', sub = '';
+  if (raid){ const n = raid.raiders.filter(r => r.st === 'come' || r.st === 'flee').length; if (T < raid.popUntil){ mode = 'big'; t = 'Raiders!'; sub = 'Protect your neighbors · ' + raidHow(); } else { mode = 'mini'; t = 'Raiders: ' + n; sub = raidHow(); } }
+  else if (raidEnd && T < raidEnd.until){ mode = 'big'; t = raidEnd.t; sub = raidEnd.s; }
+  const sig = mode + t + sub; if (sig === raidSig) return; raidSig = sig;
+  el.hidden = !mode; if (!mode) return;
+  if (el.dataset.mode !== mode){ el.classList.remove('big', 'mini'); el.classList.add(mode); el.dataset.mode = mode; }
+  document.getElementById('raidPopT').textContent = t; document.getElementById('raidPopS').textContent = sub;
+}
 function edgeTiles(){ const out = []; for (let gy = 0; gy < NY; gy++) if (walkable(NX - 1, gy)) out.push([NX - 1, gy]); for (let gx = 0; gx < NX; gx++) if (walkable(gx, NY - 1)) out.push([gx, NY - 1]); return out; }
 function raidTick(dt){
   if (intro || state.page < 3 || !trav.on) return;
@@ -2366,8 +2412,8 @@ function raidTick(dt){
   }
   R.raiders = R.raiders.filter(r => r.st !== 'gone');
   if (!R.raiders.length || T > R.until + 30){
-    raid = null;
-    toast(R.scared + R.killed ? `The raiders are gone. You drove off ${R.scared + R.killed} and earned ${R.scared + R.killed} grain.` : 'The raiders slipped away with what they took.');
+    raid = null; const n = R.scared + R.killed;
+    raidEnd = { t: n ? 'Raid over!' : 'They got away', s: n ? `You drove off ${n} and earned ${n} grain` : 'The raiders slipped off with what they took', until: T + 3.5 };
     return;
   }
   if (T > R.until) for (const r of R.raiders) if (r.st === 'come') raiderFlee(r);
@@ -2375,18 +2421,18 @@ function raidTick(dt){
 function startRaid(){
   const edges = edgeTiles(); if (!edges.length) return;
   const n = 3 + (Math.random() * (state.page >= 4 ? 4 : 2) | 0), raiders = [], e0 = Math.random() * edges.length | 0;
-  for (let i = 0; i < n; i++){ const [gx, gy] = edges[Math.max(0, Math.min(edges.length - 1, e0 + (i - (n >> 1)) * 2))]; raiders.push({ kind:'raider', gx: gx + .5, gy: gy + .5, route:[], st:'come', wait: i * .35, x:0, y:0, k:0, step:false, t: Math.random() * 3, pal: RAIDER_PAL, gun: true, shotAt: T + rnd(3, 6), loot: false }); }
-  raid = { raiders, bullets: [], until: T + 60, scared: 0, killed: 0 };
+  for (let i = 0; i < n; i++){ const [gx, gy] = edges[Math.max(0, Math.min(edges.length - 1, e0 + (i - (n >> 1)) * 2))]; raiders.push({ kind:'raider', gx: gx + .5, gy: gy + .5, route:[], st:'come', wait: i * .35, x:0, y:0, k:0, step:false, t: Math.random() * 3, pal: RAIDER_PAL, gun: true, shotAt: T + rnd(3, 6), loot: false, chaser: i % 2 === 0 }); }
+  raid = { raiders, bullets: [], until: T + 60, scared: 0, killed: 0, popUntil: T + 4 };
   if (trav.inside) leaveInside();
   if (A){ const t = A.ctx.currentTime + .02; for (let k = 0; k < 3; k++){ const g = A.ctx.createGain(); g.connect(A.ch.effects.g); env(g, t + k * SPB, .07, .01, .7); osc('triangle', k % 2 ? 523 : 659, t + k * SPB, .8, g); } }
-  toast(nudged.raidHelp ? 'Raiders are back for your crops!' : 'Raiders are coming for your crops! Tap a raider (or press R2) to shoot. Tap the ground to move and dodge their slow shots. Keep them away from your neighbors.');
-  nudged.raidHelp = true; padRumble(.5, 300);
+  nudged.raidHelp = true; padRumble(.5, 300); raidHud();
 }
 function raiderTick(r, dt){
   r.t += dt;
   if (r.st === 'dead'){ if (T > r.until) r.st = 'gone'; return; }
   if (r.wait > 0){ r.wait -= dt; placeAgent(r); return; }
-  if (r.st === 'come'){
+  if (r.st === 'come' && r.chaser && raiderChase(r, dt)){}
+  else if (r.st === 'come'){
     if (!r.route.length){
       const pl = r.goal && plots.get(r.goal);
       if (pl && Math.floor(r.gx) === pl.gx && Math.floor(r.gy) === pl.gy){ if (pl.p > .3){ pl.p = 0; r.loot = true; burst(r.x, r.y - 6, 6, 'dust'); if (A) thud(); if (!nudged.stole){ nudged.stole = true; toast('A raider grabbed a crop! Shoot him before he gets away with it.'); } } raiderFlee(r); }
@@ -2403,6 +2449,19 @@ function raiderTick(r, dt){
   }
   const ox = r.x, oy = r.y; placeAgent(r); if (dt > 0){ r.vx = (r.x - ox) / dt; r.vy = (r.y - oy) / dt; }
 }
+function raiderChase(r, dt){
+  let f = null, best = 7; for (const q of folks){ const d = Math.hypot(q.gx - r.gx, q.gy - r.gy); if (d < best){ best = d; f = q; } }
+  if (!f) return false;
+  if (best < .75){ // caught one: snatch a grain and run off with it
+    if (!r.loot){ r.loot = true; if (state.grain > 0){ state.grain--; save(); } burst(r.x, r.y - 6, 6, 'dust'); if (A) thud();
+      if (!nudged.snatch){ nudged.snatch = true; toast(`A raider snatched grain from ${f.name || 'a neighbor'}! Shoot him before he gets away to get it back.`); } }
+    f.scaredT = T + 3; raiderFlee(r); return true;
+  }
+  if (!r.route.length || !(r.chaseT > T)){ r.chaseT = T + .8; const fx = Math.floor(f.gx), fy = Math.floor(f.gy); if (!routeTo(r, (x, y) => x === fx && y === fy, 14)){ r.chaser = false; return false; } r.goal = null; }
+  if (r.route.length) stepAgent(r, dt, 1.05);
+  if (T >= r.shotAt){ r.shotAt = T + rnd(3.2, 5); raiderShoot(r); }
+  return true;
+}
 function raiderFlee(r){ r.st = 'flee'; const [sx, sy] = tileOf(r), ok = (x, y) => x === NX - 1 || y === NY - 1 || x === 0 || y === 0; if (!routeTo(r, ok)) r.route = []; }
 function raiderShoot(r){
   const targets = [trav.on && !trav.inside ? trav : null, ...folks].filter(Boolean).filter(a => Math.hypot(a.gx - r.gx, a.gy - r.gy) < 8);
@@ -2417,11 +2476,12 @@ function fireShot(x, y, tx, ty, sp, from){
   if (A){ const t = A.ctx.currentTime + .01; noiseHit(t, from === 'trav' ? .2 : .14, 'lowpass', from === 'trav' ? 1400 : 900, .7, .12, A.ch.effects.g); }
 }
 let travShotAt = 0;
-function travShoot(r){
+function travShoot(r, from){ return travShootAt(r.x, r.y - 6, r, from); }
+function travShootAt(tx, ty, r, from){
   if (!raid || !trav.on || trav.inside || trav.down > T || T < travShotAt) return false;
-  travShotAt = T + .55; trav.aim = { dir: r.x >= trav.x ? 1 : -1, until: T + .6 };
-  const sx = trav.x + 3 * trav.aim.dir, sy = trav.y - 7, lead = Math.hypot(r.x - sx, r.y - 6 - sy) / 60;
-  fireShot(sx, sy, r.x + (r.vx || 0) * lead, r.y - 6 + (r.vy || 0) * lead, 60, 'trav'); padRumble(.35, 90);
+  travShotAt = T + .45; trav.aim = { dir: tx >= trav.x ? 1 : -1, until: T + .6 };
+  const ox = from ? from[0] : trav.x, oy = from ? from[1] : trav.y, sx = ox + 3 * trav.aim.dir, sy = oy - 7, lead = r ? Math.hypot(tx - sx, ty - sy) / 60 : 0;
+  fireShot(sx, sy, tx + (r ? (r.vx || 0) * lead : 0), ty + (r ? (r.vy || 0) * lead : 0), 60, 'trav'); padRumble(.35, 90);
   return true;
 }
 function hitRaider(r){
@@ -2861,6 +2921,7 @@ function openPanel(which){
   try { if (V3.on && !V3.xr){ V3.popped = el.hidden ? null : which; v3hud(); } } catch (e){}
 }
 btnSettings.addEventListener('click', () => openPanel('settings'));
+document.getElementById('btnJump').addEventListener('click', () => { if (typeof v3jump === 'function') v3jump(); });
 btnMixer.addEventListener('click', () => openPanel('mixer'));
 btnJournal.addEventListener('click', () => openPanel('journal'));
 skyBtn.addEventListener('click', () => { dayTarget = night > .5 ? 0.02 : 0.5; });
@@ -3103,9 +3164,15 @@ function zoomAt(e, f){
   cam.z = cam.tz = nz; cam.rx = q.bx - q.sx / nz - ax + ax / nz; cam.ry = q.by - q.sy / nz - ay + ay / nz;
   [cam.rx, cam.ry] = camClamp(cam.rx, cam.ry, cam.z); cam.tx = cam.rx; cam.ty = cam.ry;
 }
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
 cv.addEventListener('pointerdown', e => {
   startAudioUI();
   if (intro) return;
+  if (e.button === 1 || e.button === 2){ // right or middle click: shoot where you point
+    e.preventDefault(); if (!raid) return; const q = toBuf(e), r = raiderAt(q.bx, q.by);
+    if (r) travShoot(r); else travShootAt(q.bx, q.by); return;
+  }
   try { cv.setPointerCapture(e.pointerId); } catch (err) {}
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (ptrs.size === 1){ drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, at: A ? A.ctx.currentTime : 0 }; pinch = null; }
@@ -3142,7 +3209,7 @@ window.addEventListener('keydown', e => {
   if (e.key === '+' || e.key === '='){ cam.tz = Math.min(ZMAX, cam.tz * 1.5); }
   else if (e.key === '-' || e.key === '_'){ cam.tz = cam.tz / 1.5 < ZFIT * 1.08 ? ZFIT : cam.tz / 1.5; }
 });
-['pointerup','touchend','click','keydown'].forEach(ev => window.addEventListener(ev, () => { if (A && A.ctx.state !== 'running' && !document.hidden) A.ctx.resume(); }, { passive: true }));
+['pointerup','touchend','click','keydown'].forEach(ev => window.addEventListener(ev, () => { if (A && A.ctx.state !== 'running' && !document.hidden) audioWake(); }, { passive: true }));
 
 /* ---------------- boot ---------------- */
 if (!state.grow){ const k = pageUps(state.page).filter(u => state.upgrades[u.id]).length; state.grow = { e: Math.ceil(k / 2), s: Math.floor(k / 2) }; }
@@ -3897,7 +3964,10 @@ function v3init(){
   ren.xr.addEventListener('sessionstart', () => { V3.xr = ren.xr.getSession(); V3.cam.position.set(0, 0, 0); v3btns(); });
   ren.xr.addEventListener('sessionend', () => { V3.xr = null; for (const k of ['mixer', 'journal']) if (V3P[k]) V3P[k].mesh.visible = false; V3.cam.position.set(0, 1.6, 0); V3.cam.rotation.set(V3.pitch, 0, 0); V3.arc.visible = V3.ring.visible = false; v3btns(); v3resize(); });
   // desktop: click the view once and the mouse looks around (pointer lock); touch and fallback: drag to look
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
   cv.addEventListener('pointerdown', e => {
+    if (e.button === 1 || e.button === 2){ e.preventDefault(); v3shoot(e); return; }
     if (v3locked()){ const r = cv.getBoundingClientRect(); v3click({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }); return; }
     V3.drag = { x: e.clientX, y: e.clientY, moved: 0, lock: e.pointerType === 'mouse' && v3canLock() };
     if (V3.drag.lock) v3lock('click');
@@ -3911,6 +3981,7 @@ function v3init(){
     if (!V3.on) return;
     const k = e.key.toLowerCase(), typing = e.target && e.target.closest && e.target.closest('input,textarea,select,[role="slider"]');
     if (!V3.xr && !typing && V3PK[k]){ e.preventDefault(); if (!e.repeat) v3popKey(V3PK[k]); return; }
+    if (!V3.xr && !typing && k === ' '){ e.preventDefault(); if (!e.repeat) v3jump(); return; }
     V3.keys[k] = true;
     if (e.key === 'Escape' && !V3.xr){
       if (v3locked() || performance.now() - (V3.unlockT || 0) < 500) return; // that Esc only freed the mouse
@@ -3995,6 +4066,7 @@ function v3pads(dt){ // headset controllers
   const Lb = (L && L.buttons) || [], Rb = (R && R.buttons) || [];
   if (v3edge('x', Lb[4])) v3togglePanel('mixer');
   if (v3edge('y', Lb[5])) v3togglePanel('journal');
+  if (v3edge('a', Rb[4])) v3jump();
   for (const c of V3.ctl) if (c.userData.ray) c.userData.ray.visible = c === Rc && !V3.aiming;
   if (Rc && !V3.aiming) v3point(Rc, !!(Rb[0] && Rb[0].pressed)); else V3P.down = false;
   v3panelsTick();
@@ -4131,6 +4203,9 @@ function v3frame(t, xf){
         V3.cam.position.set(0, 1.6 + q * q * 22, q * 13); V3.cam.rotation.set(V3.pitch + (-1.1 - V3.pitch) * Math.min(1, q * 1.3), 0, 0, 'YXZ');
         if (an.k === 'in' && p >= 1){ V3.anim = null; V3.cam.position.set(0, 1.6, 0); V3.cam.rotation.set(V3.pitch, 0, 0, 'YXZ'); } }
     }
+    if (V3.jumpV || V3.jumpH > 0){ V3.jumpH = (V3.jumpH || 0) + V3.jumpV * dt; V3.jumpV -= 13 * dt; if (V3.jumpH <= 0){ V3.jumpH = 0; V3.jumpV = 0; if (A) thud(); } }
+    if (V3.xr) V3.rig.position.y = V3.jumpH || 0; else if (!V3.anim) V3.cam.position.y = 1.6 + (V3.jumpH || 0);
+    v3raidFx();
     // you are the traveler: keep the farm's traveler on your spot unless it is off working
     const [px, pz] = v3where();
     v3roomTick();
@@ -4141,6 +4216,45 @@ function v3frame(t, xf){
     let pi = 0; for (const p of V3.puffs){ p.t += dt; const src = V3.smoke[pi++ % Math.max(1, V3.smoke.length)]; p.s.visible = !!src; if (!src) continue; const life = (p.t % 3) / 3; p.s.position.set(src[0] + life * 1.2, src[1] + life * 4, src[2] + Math.sin(p.t) * .3); const s = .6 + life * 1.8; p.s.scale.set(s, s, 1); p.s.material.opacity = (1 - life) * .7; }
   } catch (e){ glitch('3d', e); }
   V3.ren.render(V3.scene, V3.cam);
+}
+/* Step in: jumping, shooting raiders, and shots and raiders you can see */
+function v3jump(){
+  if (!V3.on || V3.anim || (V3.jumpH || 0) > .01 || V3.jumpV) return;
+  const ae = document.activeElement; if (ae && ae.blur && ae.tagName === 'BUTTON') ae.blur();
+  V3.jumpV = 4.6;
+}
+const isoToTile = (x, y) => { const u = (x - OX) / 12, v = (y + 6.5 - OY - 6) / 6 + 1; return [(u + v) / 2, (v - u) / 2]; };
+function v3shoot(e){
+  if (!V3.on || V3.anim) return; const T3 = V3.T3;
+  let v = new T3.Vector2(0, 0);
+  if (e && !v3locked()){ const r = V3.cv.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); }
+  V3.cam.updateMatrixWorld(); const rc = new T3.Raycaster(); rc.setFromCamera(v, V3.cam); return v3fire(rc.ray);
+}
+function v3fire(ray){
+  if (!raid){ if (!nudged.noRaid3){ nudged.noRaid3 = true; toast('Nothing to shoot. Save it for when raiders come.'); } return false; }
+  // the raider nearest your aim, with a little help at range
+  let best = null, bd = 1e9; const p = new V3.T3.Vector3();
+  for (const r of raid.raiders) if (r.st !== 'dead' && r.st !== 'gone'){ p.set(r.gx * S3, 1, r.gy * S3); const t = p.clone().sub(ray.origin).dot(ray.direction); if (t < .5 || t > 45) continue; const d = ray.distanceToPoint(p); if (d < .8 + t * .02 && d < bd){ bd = d; best = r; } }
+  const [hx, hz] = v3where(), me = ctr(hx / S3 - .5, hz / S3 - .5);
+  if (best) return travShoot(best, me);
+  // a miss still flies where you aimed
+  const end = ray.at(30, new V3.T3.Vector3()); if (ray.direction.y < -.02){ const g = ray.origin.y / -ray.direction.y; if (g < 30) ray.at(g, end); }
+  const [ex, ey] = ctr(end.x / S3 - .5, end.z / S3 - .5);
+  return travShootAt(ex, ey - 6, null, me);
+}
+function v3raidFx(){
+  const T3 = V3.T3, B = raid ? raid.bullets : [], R = raid ? raid.raiders.filter(r => r.st === 'come' || r.st === 'flee') : [];
+  if (!V3.fx){ V3.fx = { b: [], ring: [], mark: [] }; }
+  const F = V3.fx, need = (arr, n, make) => { while (arr.length < n){ const m = make(); V3.scene.add(m); arr.push(m); } arr.forEach((m, i) => { m.visible = i < n; }); };
+  // shots: glowing streaks, gold for yours and red for theirs
+  need(F.b, B.length, () => { const m = new T3.Mesh(new T3.BoxGeometry(.07, .07, .5), new T3.MeshBasicMaterial({ color: '#ffd36b', fog: false })); m.userData.skip = true; return m; });
+  B.forEach((sh, i) => { const m = F.b[i], [gx, gy] = isoToTile(sh.x, sh.y), [nx, ny] = isoToTile(sh.x + sh.vx * .05, sh.y + sh.vy * .05);
+    m.position.set(gx * S3, 1.05, gy * S3); m.lookAt(nx * S3, 1.05, ny * S3); m.material.color.set(sh.from === 'trav' ? '#ffd36b' : '#ff5a3a'); });
+  // raiders: a red ring at the feet and a marker over the head, so you can find them
+  need(F.ring, R.length, () => { const m = new T3.Mesh(new T3.RingGeometry(.42, .58, 20), new T3.MeshBasicMaterial({ color: '#e8452e', transparent: true, opacity: .65, depthWrite: false, fog: false })); m.rotation.x = -Math.PI / 2; m.userData.skip = true; return m; });
+  need(F.mark, R.length, () => { const m = new T3.Mesh(new T3.OctahedronGeometry(.13), new T3.MeshBasicMaterial({ color: '#ff5a3a', fog: false })); m.userData.skip = true; return m; });
+  const pulse = 1 + .12 * Math.sin(T * 7);
+  R.forEach((r, i) => { F.ring[i].position.set(r.gx * S3, .04, r.gy * S3); F.ring[i].scale.set(pulse, pulse, 1); F.mark[i].position.set(r.gx * S3, 2.15 + .08 * Math.sin(T * 4 + i), r.gy * S3); F.mark[i].rotation.y = T * 2; });
 }
 /* Step in on a computer: mouse-look, and Mixer, Journal and Settings that pop up for the mouse */
 const V3PK = { j: 'journal', m: 'mixer', o: 'settings' };
@@ -4181,6 +4295,7 @@ function v3btns(){
   const b = document.getElementById('btnStep'), vr = document.getElementById('btnVR');
   b.textContent = V3.on ? 'Map view' : 'Step in'; b.setAttribute('aria-pressed', V3.on ? 'true' : 'false');
   vr.hidden = !(V3.on && V3.canVR); vr.textContent = V3.xr ? 'Exit VR' : 'Enter VR';
+  const jb = document.getElementById('btnJump'); if (jb) jb.hidden = !(V3.on && !V3.xr);
   if (!V3.on || V3.xr){ v3unlock(); V3.popped = null; V3.hold = null; }
   v3hud();
 }
@@ -4231,6 +4346,14 @@ document.getElementById('btnStep').addEventListener('click', v3toggle);
 document.getElementById('btnVR').addEventListener('click', v3enterVR);
 
 requestAnimationFrame(frame);
-document.addEventListener('visibilitychange', () => { if (!A) return; if (document.hidden) A.ctx.suspend(); else A.ctx.resume(); });
+function audioSleep(){ if (!A) return; const c = A.ctx; try { A.master.gain.cancelScheduledValues(c.currentTime); A.master.gain.setTargetAtTime(0, c.currentTime, .02); } catch (e){} setTimeout(() => { if (A && document.hidden) A.ctx.suspend(); }, 120); }
+function audioWake(){
+  if (!A || document.hidden) return; const c = A.ctx;
+  const go = () => { const now = c.currentTime; A.next = now + .12; A.grid.length = 0; A.beats.length = 0;
+    try { A.master.gain.cancelScheduledValues(now); A.master.gain.setValueAtTime(0, now); A.master.gain.setTargetAtTime(state.all ? .9 : 0, now + .1, .3); } catch (e){} };
+  if (c.state !== 'running') c.resume().then(go, () => {}); else go();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) audioSleep(); else audioWake(); });
+window.addEventListener('pageshow', audioWake);
 })();
 </script>
