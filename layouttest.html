@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meadow Mixer layout bench</title>
+<style>
+body{margin:0;background:#1b2420;color:#eee;font:13px system-ui,sans-serif}
+header{padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+header button{font:inherit;padding:5px 10px;cursor:pointer}
+.grid{display:flex;flex-wrap:wrap;gap:14px;padding:12px;align-items:flex-start}
+.dev{display:flex;flex-direction:column;gap:4px}
+.dev b{font-weight:600}
+.box{overflow:hidden;border:2px solid #556;background:#000}
+.box iframe{border:0;transform-origin:0 0;display:block}
+</style></head><body>
+<header><b>Meadow Mixer layout bench</b>
+<button id="go">Start all (skip intro)</button><button data-p="btnMixer">Mixer</button><button data-p="btnJournal">Journal</button><button data-p="btnSettings">Settings</button><button id="ask">Show a choice card</button><button id="reload">Reload</button></header>
+<div class="grid" id="grid"></div>
+<script>
+const DEV = [['Phone', 390, 844], ['Fold cover', 344, 882], ['Fold open', 673, 841], ['Fold open, sideways', 841, 673], ['Phone sideways', 844, 390], ['Laptop', 1366, 768], ['PC', 1920, 1080]];
+const q = new URLSearchParams(location.search), sc = +(q.get('scale') || .42), src = q.get('src') || './';
+const grid = document.getElementById('grid'), frames = [];
+for (const [name, w, h] of DEV){
+  const s = w > 1000 ? sc * .62 : sc, d = document.createElement('div'); d.className = 'dev';
+  d.innerHTML = `<b>${name} ${w}x${h}</b>`;
+  const box = document.createElement('div'); box.className = 'box'; box.style.width = Math.round(w * s) + 'px'; box.style.height = Math.round(h * s) + 'px';
+  const f = document.createElement('iframe'); f.width = w; f.height = h; f.style.transform = `scale(${s})`; f.src = src; box.appendChild(f); d.appendChild(box); grid.appendChild(d); frames.push(f);
+}
+const each = fn => frames.forEach(f => { try { fn(f.contentDocument, f.contentWindow); } catch (e) { console.log(e); } });
+document.getElementById('go').onclick = () => { each(d => d.getElementById('startBtn') && d.getElementById('startBtn').click()); setTimeout(() => each(d => { const k = d.getElementById('skipBtn'); if (k && !k.hidden) k.click(); }), 1500); };
+document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => each(d => d.getElementById(b.dataset.p).click()));
+document.getElementById('ask').onclick = () => each(d => { const a = d.getElementById('askCard'); d.getElementById('askT').textContent = 'The barn'; d.getElementById('askP').textContent = 'The neighbors love a barn raising. Today it’s a practice frame beside the barn.'; d.getElementById('askB').innerHTML = '<button type="button">Call a barn raising</button><button type="button">Go inside</button><button type="button" class="quiet">Never mind</button>'; a.hidden = !a.hidden; });
+document.getElementById('reload').onclick = () => frames.forEach(f => f.contentWindow.location.reload());
+</script></body></html>
