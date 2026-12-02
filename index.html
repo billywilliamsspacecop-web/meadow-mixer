@@ -353,7 +353,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 36</p>
+    <p class="tver">Version 37</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -4759,9 +4759,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 36, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 37, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 36' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 37' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
@@ -4813,6 +4813,14 @@ function v3testScene(){ // just a lit cube and a floor, to tell our farm apart f
   const fl = new T3.Mesh(new T3.PlaneGeometry(10, 10), new T3.MeshLambertMaterial({ color: '#4c8a3a' })); fl.rotation.x = -Math.PI / 2; sc.add(fl);
   V3.test = { sc, cube, cam: new T3.PerspectiveCamera(70, 1, .05, 100) };
 }
+// three.js 0.162 (and 0.170) switch to WebXR "projection layers" whenever Chrome lists renderState.layers on the session.
+// On the Rift S through Chrome that path never gets a headset frame, while the older XRWebGLLayer path works
+// (VR test bench, Dec 2: bare XRWebGLLayer passes, three.js fails). Hiding layers makes three.js take the working path.
+function v3hideLayers(s){ try {
+  if (s.renderState.layers === undefined) return false;
+  const d = Object.getOwnPropertyDescriptor(XRSession.prototype, 'renderState'); if (!d || !d.get) return false;
+  Object.defineProperty(s, 'renderState', { configurable: true, get(){ const r = d.get.call(this); return { baseLayer: r.baseLayer, depthNear: r.depthNear, depthFar: r.depthFar, inlineVerticalFieldOfView: r.inlineVerticalFieldOfView, layers: undefined }; } });
+  return true; } catch (e){ return false; } }
 async function v3enterVR(){
   if (V3.xr){ V3.xr.end(); return; }
   v3unlock();
@@ -4825,6 +4833,7 @@ async function v3enterVR(){
     let space = 'local-floor'; try { await s.requestReferenceSpace('local-floor'); } catch (e){ space = 'local'; }
     vrlog('floor type: ' + space);
     V3.ren.xr.setReferenceSpaceType(space);
+    vrlog(v3hideLayers(s) ? 'using the classic headset layer (projection layers hidden)' : 'Chrome offers no projection layers, classic layer as is');
     const sp = V3.ren.xr.setSession(s); vrlog('hooking up the headset...');
     await Promise.race([sp, new Promise((_, no) => setTimeout(() => no(new Error('hook-up took over 8 s')), 8000))]);
     vrlog('hooked up, waiting for the first headset frame');

@@ -13,13 +13,15 @@ button:disabled{opacity:.45;cursor:default}button b{display:block;font-size:13px
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 </style></head><body>
 <h1>VR test bench</h1>
-<p>Five small tests, no game (bench version 2). Wait until the log says headset VR supported before pressing a test; Chrome can take about 10 seconds to start the headset after that. Press one, put the headset on, wait about 15 seconds, take it off, then press the next. Each test ends itself.</p>
+<p>Seven small tests, no game (bench version 3). Tests 6 and 7 are the new ones. Wait until the log says headset VR supported before pressing a test; Chrome can take about 10 seconds to start the headset after that. Press one, put the headset on, wait about 15 seconds, take it off, then press the next. Each test ends itself.</p>
 <div class="row">
   <button id="t1">1. Bare WebXR<b>copy of the official sample</b></button>
   <button id="t2">2. Bare WebXR, early context<b>set up like the game</b></button>
   <button id="t3">3. three.js 0.162<b>the game's version</b></button>
   <button id="t4">4. three.js 0.170<b>a newer version</b></button>
   <button id="t0">5. Session only<b>no drawing at all</b></button>
+  <button id="t6">6. three.js 0.162, fixed<b>hides the layers path from three.js</b></button>
+  <button id="t7">7. three.js 0.162, own context<b>made XR-ready before three.js</b></button>
 </div>
 <div class="row">
   <button id="dir">Pick log folder</button>
@@ -42,7 +44,7 @@ $('dir').onclick = async () => { if (!window.showDirectoryPicker){ log('this bro
   try { DIR = await showDirectoryPicker({ id: 'meadow-vr-log', mode: 'readwrite' }); log('saving to folder: ' + DIR.name + '/vr-test-log.txt'); } catch (e){ log('no folder picked'); } };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(LOG.join('\n')); log('log copied'); } catch (e){ log('copy failed: ' + e.message); } };
 $('clear').onclick = () => { LOG = []; t0 = performance.now(); draw(); save(); };
-const btns = ['t0','t1','t2','t3','t4'].map($); const lock = on => btns.forEach(b => b.disabled = on);
+const btns = ['t0','t1','t2','t3','t4','t6','t7'].map($); const lock = on => btns.forEach(b => b.disabled = on);
 
 function gpuName(gl){ try { const x = gl.getExtension('WEBGL_debug_renderer_info'); return x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (e){ return '?'; } }
 
@@ -114,10 +116,21 @@ function bare(early){ return async (s, onFrame) => {
 function makeEarly(){ if (earlyGL) return; const c = document.createElement('canvas'); c.width = 160; c.height = 90; c.style.cssText = 'display:block;margin-top:10px;border:1px solid #3a4858;border-radius:6px'; document.body.appendChild(c); earlyGL = c.getContext('webgl2', { xrCompatible: true }); if (earlyGL){ earlyGL.clearColor(.2,.3,.4,1); earlyGL.clear(earlyGL.COLOR_BUFFER_BIT); } log('made the early context in the page'); }
 
 // tests 3 and 4: a fresh three.js renderer and a cube, nothing else
-function threeTest(ver){ return async (s, onFrame) => {
+// three.js picks the newer "projection layer" path whenever Chrome lists renderState.layers.
+// The bare tests use the older XRWebGLLayer path, which works on this PC. This makes three.js take that path too.
+function hideLayers(s){ try {
+  if (s.renderState.layers === undefined) return false;
+  const d = Object.getOwnPropertyDescriptor(XRSession.prototype, 'renderState'); if (!d || !d.get) return false;
+  Object.defineProperty(s, 'renderState', { configurable: true, get(){ const r = d.get.call(this); return { baseLayer: r.baseLayer, depthNear: r.depthNear, depthFar: r.depthFar, inlineVerticalFieldOfView: r.inlineVerticalFieldOfView, layers: undefined }; } });
+  return true; } catch (e){ return false; } }
+function threeTest(ver, how){ return async (s, onFrame) => {
+  log('Chrome lists layers on this session: ' + (s.renderState.layers !== undefined ? 'yes, so three.js uses projection layers' : 'no'));
+  if (how === 'fix') log('layers path hidden from three.js: ' + hideLayers(s));
   log('loading three.js ' + ver);
   const T = await import('https://cdn.jsdelivr.net/npm/three@' + ver + '/build/three.module.js');
-  const ren = new T.WebGLRenderer({ antialias: true }); ren.xr.enabled = true;
+  let ctx = null;
+  if (how === 'ctx'){ const c = document.createElement('canvas'); ctx = c.getContext('webgl2', { xrCompatible: true, antialias: true }); await ctx.makeXRCompatible(); log('made an XR-ready context first'); }
+  const ren = new T.WebGLRenderer(ctx ? { antialias: true, canvas: ctx.canvas, context: ctx } : { antialias: true }); ren.xr.enabled = true;
   log('GPU: ' + gpuName(ren.getContext()) + ', xrCompatible: ' + ren.getContext().getContextAttributes().xrCompatible);
   const sc = new T.Scene(); sc.background = new T.Color('#3a6ea5'); sc.add(new T.HemisphereLight('#fff', '#446', 2));
   const cube = new T.Mesh(new T.BoxGeometry(.4, .4, .4), new T.MeshLambertMaterial({ color: '#ffb040' })); cube.position.set(0, 1.4, -1.5); sc.add(cube);
@@ -136,5 +149,7 @@ btns[1].onclick = () => runSession('test 1 bare', withOpts(bare(false), { opts: 
 btns[2].onclick = () => runSession('test 2 early context', withOpts(bare(true), { opts: LF, before: makeEarly }));
 btns[3].onclick = () => runSession('test 3 three 0.162', withOpts(threeTest('0.162.0'), { opts: LF }));
 btns[4].onclick = () => runSession('test 4 three 0.170', withOpts(threeTest('0.170.0'), { opts: LF }));
+btns[5].onclick = () => runSession('test 6 three 0.162 fixed', withOpts(threeTest('0.162.0', 'fix'), { opts: LF }));
+btns[6].onclick = () => runSession('test 7 three 0.162 own context', withOpts(threeTest('0.162.0', 'ctx'), { opts: LF }));
 </script>
 </body></html>
