@@ -353,7 +353,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 39</p>
+    <p class="tver">Version 40</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -3073,6 +3073,7 @@ function artFrame(cv, mode){
   if (!end){
     for (let i = 0; i < 6; i++){ const tw = .5 + .5 * Math.sin(artT * (1 + h2(i, 2)) + i * 3); if (tw > .85) R(h2(i, 17) * w, h2(19, i) * h * .12, 1, 1, '#f4e8ff'); }
     for (let i = 0; i < 10; i++){ const x = (h2(i, 23) * w + Math.sin(artT * .6 + i) * 6 + w) % w, y = fy - 6 + Math.sin(artT * .9 + i * 2) * 4 + h2(29, i) * 10; if (Math.sin(artT * 2 + i * 5) > -.2) R(x, y, 1, 1, '#f4e36a'); }
+    artTraveler(R, w, h, fy);
   } else {
     const cx = Math.round(w * .63), cy = fy + 2;
     for (let i = 0; i < 4; i++){ const p = ((artT * .25 + i * .25) % 1); g.globalAlpha = 1 - p; R(cx + 11 + p * 6, cy - 19 - p * 14, 2 + p * 3, 2, '#e8e8e8'); } g.globalAlpha = 1;
@@ -3086,6 +3087,30 @@ function artFrame(cv, mode){
       g.globalAlpha = 1;
     }
   }
+}
+let artTv = null;
+function artTraveler(R, w, h, fy){ // the traveler wandering along the meadow in front of the title
+  const tv = artTv || (artTv = { x: w * .12, d: 1, wait: 0, step: 0 });
+  const lo = w * .05, hi = w * .93; tv.x = Math.min(hi, Math.max(lo, tv.x));
+  if (tv.wait > 0) tv.wait--;
+  else {
+    tv.x += tv.d * .55; tv.step += .55;
+    if (tv.x >= hi){ tv.d = -1; tv.wait = 30; } else if (tv.x <= lo){ tv.d = 1; tv.wait = 30; }
+    else if (Math.random() < .005) tv.wait = 25 + Math.floor(Math.random() * 45);
+  }
+  const sunX = w * .74, d = tv.wait > 0 ? (tv.x < sunX ? 1 : -1) : tv.d, x = Math.round(tv.x);
+  const yb = fy + Math.max(4, Math.min(16, Math.round((h - fy) * .5))), walk = tv.wait <= 0, f = walk ? Math.floor(tv.step / 2.2) % 2 : 0, bob = walk && f ? 1 : 0;
+  const C = { hat:'#5a3622', hatD:'#3e2416', skin:'#c8906c', coat:'#46628a', coatD:'#33496a', leg:'#2c2434', pack:'#6a4528', stick:'#4a2e1a', rim:'#f2a654' }, top = yb - 12 + bob, bk = d > 0 ? -1 : 1;
+  R(x - 4, yb, 9, 1, '#1a130d'); // shadow
+  if (walk && !f){ R(x - 1, yb - 3, 1, 3, C.leg); R(x + 1, yb - 3, 1, 3, C.leg); } else { R(x, yb - 3, 1, 3, C.leg); R(x - bk * 0, yb - 3, 1, 3, C.leg); R(x + d, yb - 1, 1, 1, C.leg); }
+  R(x - 1, top + 4, 3, 6, C.coat); R(x + bk, top + 4, 1, 6, C.coatD); // coat, shaded on the back
+  R(x - 1, top + 2, 3, 2, C.skin); R(x + d, top + 3, 1, 1, '#8a5a40');  // face
+  R(x - 2, top + 1, 5, 1, C.hat); R(x - 1, top, 3, 1, C.hatD);          // hat
+  R(x + bk * 2 - (bk < 0 ? 1 : 0), top + 4, 2, 4, C.pack);              // pack
+  R(x + d * 3, top + 3 - bob, 1, yb - top - 3 + bob, C.stick);           // walking stick
+  R(x + d * 2, top + 6, 1, 1, C.skin);                                   // hand on the stick
+  const rs = tv.x < sunX ? 1 : -1;                                       // sunset edge light
+  R(x + rs, top + 2, 1, 1, C.rim); R(x + rs, top + 5, 1, 3, C.rim); R(x + rs * 2, top + 1, 1, 1, C.rim);
 }
 function artRun(){
   if (artTimer) clearInterval(artTimer); artTimer = 0;
@@ -4814,9 +4839,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 39, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 40, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 39' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 40' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
