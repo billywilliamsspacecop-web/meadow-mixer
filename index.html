@@ -170,6 +170,15 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .start .ttl{text-shadow:0 3px 0 #5a3a1c,0 6px 0 var(--shadow),0 0 18px rgba(0,0,0,.6)}
 .start p,.start .tsub{text-shadow:0 1px 0 #000,0 0 10px rgba(0,0,0,.8)}
 .start p{color:#d8dccb}
+.start>*{max-width:min(520px,92vw)}
+.start::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse 60% 48% at 50% 46%,rgba(18,10,20,.5),rgba(18,10,20,0) 72%);z-index:0;pointer-events:none}
+.start .ttl{font-size:clamp(42px,9vw,72px);-webkit-text-stroke:2px #2a160c;paint-order:stroke fill;text-shadow:0 4px 0 #2a160c,0 7px 0 rgba(0,0,0,.45),0 0 24px rgba(0,0,0,.55)}
+.start .tsub{font-size:clamp(13px,2.6vw,16px);letter-spacing:2.5px;color:#ffd36b}
+.start p{font-size:clamp(15px,2.9vw,18px);line-height:1.5;color:#fff6e4}
+.start .credit{font-size:clamp(12px,2.4vw,14px);color:#f2e6cc}
+.start .credit b{color:#fff}
+.start p,.start .tsub,.start .credit{text-shadow:-2px 0 0 #1a0e10,2px 0 0 #1a0e10,0 -2px 0 #1a0e10,0 2px 0 #1a0e10,-1px -1px 0 #1a0e10,1px -1px 0 #1a0e10,-1px 1px 0 #1a0e10,1px 1px 0 #1a0e10,0 0 12px rgba(0,0,0,.7)}
+.start button{font-size:20px;padding:11px 24px}
 .endstats{list-style:none;margin:2px 0 12px;padding:8px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-family:var(--display);font-size:14px;color:var(--ink);background:rgba(10,16,12,.55);border:2px solid var(--line);border-radius:5px;text-align:left}
 .endstats b{color:var(--amber);float:right;margin-left:8px}
 .endcard .thanks{font-family:var(--display);font-size:17px;color:var(--ink)}
@@ -794,6 +803,7 @@ function tree(cx, cy, seed, sway, forest){
 let cotLights = [], chimney = [0, 0];
 function cottage(night){
   const top = isoP(2,1), right = isoP(4,1), bottom = isoP(4,3), left = isoP(2,3), hh = 15;
+  if (capHook) capHook([top, right, bottom, left], hh, { rh:13, roof:'#93402f', roofD:'#6e2c24' });
   const up = (p, d) => [p[0], p[1] - d];
   const T_ = up(top, hh), R_ = up(right, hh), B_ = up(bottom, hh), L_ = up(left, hh);
   poly([[left[0]-3,left[1]+1],[bottom[0],bottom[1]+3],[bottom[0]+8,bottom[1]],[left[0]+6,left[1]-2]], 'rgba(8,20,10,.25)');
@@ -888,7 +898,7 @@ function mill(gx, gy){
   rect(hx - 1, hy - 1, 3, 3, '#4a3527');
 }
 /* buildings: footprint in tile coords, walls, and a hip or flat roof */
-let winGlow = [], factChim = null, otreeFull = {};
+let winGlow = [], factChim = null, otreeFull = {}, capHook = null, capturing = false;
 const INDUSTRY_IDS = new Set(['mine','canal','miners','textile','telegraph','clothier','gasworks','bandstand','steelworks','locoworks','powerstation','exhibition']);
 function facePatch(P, Q, f0, f1, z0, z1, c){ const a = lerp(P, Q, f0), c2 = lerp(P, Q, f1); poly([[a[0], a[1] - z0], [c2[0], c2[1] - z0], [c2[0], c2[1] - z1], [a[0], a[1] - z1]], c); }
 const B2D = {};
@@ -896,6 +906,7 @@ function building(gx, gy, o){
   B2D[Math.round(gx) + ',' + Math.round(gy)] = o;
   const i = o.inset === undefined ? .12 : o.inset, x0 = gx + i, y0 = gy + i, x1 = gx + 1 - i + (o.wx || 0), y1 = gy + 1 - i + (o.wy || 0), h = o.h;
   const P = [isoP(x0, y0), isoP(x1, y0), isoP(x1, y1), isoP(x0, y1)], up = p => [p[0], p[1] - h];
+  if (capHook) capHook(P, h, o);
   poly([[P[3][0] - 2, P[3][1] + 1], [P[2][0], P[2][1] + 3], [P[1][0] + 3, P[1][1] + 1], [P[1][0], P[1][1] - 1], [P[2][0], P[2][1] - 1]], 'rgba(8,20,10,.25)');
   poly([P[3], P[2], up(P[2]), up(P[3])], o.wl);
   poly([P[2], P[1], up(P[1]), up(P[2])], o.wr);
@@ -1418,7 +1429,7 @@ const parts = [], birds = [], flies = [];
 let playStart = 0; const holds = {};
 const nudged = {};
 const rhy = { n: 0, last: -9, off: 0 }, pumps = {};
-function spawn(o){ if (parts.length < 450) parts.push(o); }
+function spawn(o){ if (!capturing && parts.length < 450) parts.push(o); }
 const rnd = (a, c2) => a + Math.random() * (c2 - a);
 
 function update(dt){
@@ -2058,6 +2069,11 @@ function bongo(t, f, v){ const g = A.ctx.createGain(); g.connect(A.ch.music.g); 
 function bell(m, t, v){ for (const [r, a] of [[1, 1], [2.76, .4], [5.4, .15]]){ const g = A.ctx.createGain(); g.connect(A.bus); g.connect(A.melS); env(g, t, v * a, .003, 2.4 / r); osc('sine', mtof(m) * r, t, 2.4 / r, g); } }
 function strum(notes, t, vel){ notes.forEach((n, k) => { const st = t + k * .02, g = A.ctx.createGain(), f = A.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(3200, st); f.frequency.exponentialRampToValueAtTime(500, st + .9); f.connect(g); g.connect(A.bus); env(g, st, vel, .003, 1.1); osc('triangle', mtof(n), st, 1.1, f); osc('sawtooth', mtof(n), st, .4, f).detune.value = 6; }); }
 function flute(m, t, dur, v){ const c = A.ctx, g = c.createGain(); g.connect(A.bus); g.connect(A.melS); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .25); g.gain.setValueAtTime(v, t + dur - .3); g.gain.linearRampToValueAtTime(.0001, t + dur); const o = osc('sine', mtof(m), t, dur, g); const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5; lg.gain.value = 9; lfo.connect(lg); lg.connect(o.detune); lfo.start(t); lfo.stop(t + dur + .05); }
+function chant(m, t, dur, vol){ // a few low voices on "ooh": saws through two vowel filters
+  const c = A.ctx, out = c.createGain(); out.connect(A.bus); out.gain.setValueAtTime(.0001, t); out.gain.linearRampToValueAtTime(vol, t + .35); out.gain.setValueAtTime(vol, t + dur - .4); out.gain.linearRampToValueAtTime(.0001, t + dur);
+  const f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter(); f1.type = f2.type = 'bandpass'; f1.frequency.value = 450; f1.Q.value = 4; f2.frequency.value = 800; f2.Q.value = 6; f1.connect(out); f2.connect(out);
+  for (const dt of [-8, 0, 7]){ const o = osc('sawtooth', mtof(m), t, dur, f1); o.detune.value = dt; o.connect(f2); }
+}
 function drone(m, t, dur){ const g = A.ctx.createGain(), f = A.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 520; f.connect(g); g.connect(A.bus); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.022, t + 2); g.gain.setValueAtTime(.022, t + dur - 2); g.gain.linearRampToValueAtTime(.0001, t + dur); osc('sawtooth', mtof(m), t, dur, f); osc('sawtooth', mtof(m + 7), t, dur, f).detune.value = 8; }
 function accordion(notes, t, dur, v){ for (const n of notes){ const g = A.ctx.createGain(), f = A.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1400; f.connect(g); g.connect(A.bus); env(g, t, v, .01, dur); osc('square', mtof(n), t, dur, f); osc('square', mtof(n), t, dur, f).detune.value = 9; } }
 function panTo(g, dest, p){ const c = A.ctx; if (c.createStereoPanner){ const pn = c.createStereoPanner(); pn.pan.value = p; g.connect(pn); pn.connect(dest); } else g.connect(dest); }
@@ -2376,6 +2392,11 @@ function cultTick(dt){
   const r = cult.on, [x, y] = ctr(r.gx, r.gy);
   if (Math.random() < dt * 8) spawn({ kind:'spark', x: x + rnd(-14, 14), y: y - rnd(0, 6), vx: 0, vy: rnd(-16, -8), life: 1.2, max: 1.2, c: '#c89be8' });
   if (A && Math.random() < dt * 1.2) chime([PROG[0][0] + 12 + [0, 3, 7][Math.random() * 3 | 0]], .05);
+  if (A && T >= (r.chantAt || 0)){ // the Order hums its one tune; in Step in you hear it more the closer you stand
+    r.chantAt = T + 1.7; r.ci = (r.ci || 0) + 1;
+    let near = .45; if (V3.on){ const [hx, hz] = v3where(); near = Math.max(0, 1 - Math.hypot(hx - (r.gx + .5) * S3, hz - (r.gy + .5) * S3) / 16); }
+    if (near > .04) try { chant(PROG[0][0] + [0, 0, 3, -2][r.ci % 4], A.ctx.currentTime + .05, 1.6, .06 * near); } catch (e) {}
+  }
   if (T >= r.until){
     for (const f of r.who){ f.ritual = false; f.wait = rnd(1, 3); }
     cult.on = null; cult.next = T + rnd(70, 110);
@@ -2851,18 +2872,18 @@ function artPaintBG(w, h, end){
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext && c.getContext('2d'); if (!g) return c;
   const R = (x, y, ww, hh, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(ww)), Math.max(1, Math.round(hh))); };
   const disc = (x, y, r, col) => { for (let dy = -r; dy <= r; dy++){ const hw = Math.round(Math.sqrt(Math.max(0, r * r - dy * dy))); R(x - hw, y + dy, hw * 2 + 1, 1, col); } };
-  const sky = end ? ['#241d48','#3a2f62','#5e3c6e','#8f4f6a','#c86c5a','#e8935a','#f4bd6a','#f8dc92'] : ['#060b18','#091226','#0d1932','#12213f','#18294b','#1f3256','#273b5e','#2f4463'];
+  const sky = end ? ['#241d48','#3a2f62','#5e3c6e','#8f4f6a','#c86c5a','#e8935a','#f4bd6a','#f8dc92'] : ['#2a1c46','#4a2658','#76305e','#a8405c','#d05a4e','#ea7c42','#f6a84a','#fcd27a'];
   const hz = Math.round(h * .64), bh = hz / sky.length;
   R(0, 0, w, h, sky[sky.length - 1]);
   for (let i = 0; i < sky.length; i++) R(0, Math.floor(i * bh), w, Math.ceil(bh) + 1, sky[i]);
   for (let i = 1; i < sky.length; i++){ const y = Math.floor(i * bh); for (let x = 0; x < w; x += 2){ R(x, y - 1, 1, 1, sky[i]); R(x + 1, y, 1, 1, sky[i - 1]); } }
-  if (!end){ for (let i = 0; i < w * h / 90; i++){ const x = h2(i, 7) * w, y = h2(3, i) * hz * .9; R(x, y, 1, 1, h2(i, i) < .2 ? '#fff6d0' : '#8a98c4'); } disc(Math.round(w * .78), Math.round(h * .17), 5, '#f4ecc8'); disc(Math.round(w * .78) + 2, Math.round(h * .17) - 1, 4, sky[1]); }
+  if (!end){ for (let i = 0; i < w * h / 3000; i++){ const x = h2(i, 7) * w, y = h2(3, i) * hz * .14; R(x, y, 1, 1, '#d8c8f0'); } const sx = Math.round(w * .74); for (let r = 22; r > 12; r -= 3) disc(sx, hz + 1, r, r > 18 ? '#f6a04a' : r > 15 ? '#f8b85a' : '#fbcc6c'); disc(sx, hz + 1, 11, '#ffe39a'); disc(sx, hz + 1, 8, '#fff2c4'); for (let i = 0; i < 11; i++){ const y = 6 + h2(i, 4) * hz * .62, x = h2(9, i) * w, ww = 8 + h2(i, 2) * 16, cc = y < hz * .3 ? '#8a3e6a' : y < hz * .5 ? '#c45a62' : '#f09a62'; R(x, y, ww, 1, cc); R(x + 3, y - 1, ww * .5, 1, cc); R(x + 2, y + 1, ww * .7, 1, y < hz * .4 ? '#5a2a58' : '#d4705a'); } }
   else { const sx = Math.round(w * .3); for (let r = 16; r > 9; r -= 3) disc(sx, hz, r, r > 13 ? '#f8c878' : '#fbd88e'); disc(sx, hz, 8, '#ffefb0'); for (let i = 0; i < 9; i++){ const y = 8 + h2(i, 4) * hz * .5, x = h2(9, i) * w; R(x, y, 6 + h2(i, 2) * 10, 1, '#f4b87a'); R(x + 3, y - 1, 4, 1, '#f8cf96'); } }
   const ridge = (base, a1, f1, a2, f2, ph, col) => { for (let x = 0; x < w; x++){ const y = Math.round(base - a1 * Math.sin(x * f1 + ph) - a2 * Math.sin(x * f2 + ph * 2.3)); R(x, y, 1, h - y, col); } };
-  ridge(hz - 2, 5, .045, 3, .13, 1, end ? '#7a5a7c' : '#16243a');
-  ridge(hz + 7, 4, .06, 2, .19, 2.1, end ? '#4e7a46' : '#11281a');
+  ridge(hz - 2, 5, .045, 3, .13, 1, end ? '#7a5a7c' : '#5a2c50');
+  ridge(hz + 7, 4, .06, 2, .19, 2.1, end ? '#4e7a46' : '#2e1c30');
   // a row of round trees along the middle hills
-  for (let x = 2; x < w; x += 5 + Math.round(h2(x, 5) * 6)){ const y = Math.round(hz + 7 - 4 * Math.sin(x * .06 + 2.1) - 2 * Math.sin(x * .19 + 4.83)) - 1; if (end && x > w * .52 && x < w * .78) continue; disc(x, y - 3, 3, end ? '#2e5e2a' : '#0b1d12'); disc(x - 1, y - 4, 2, end ? '#3f7a34' : '#10261a'); }
+  for (let x = 2; x < w; x += 5 + Math.round(h2(x, 5) * 6)){ const y = Math.round(hz + 7 - 4 * Math.sin(x * .06 + 2.1) - 2 * Math.sin(x * .19 + 4.83)) - 1; if (end && x > w * .52 && x < w * .78) continue; disc(x, y - 3, 3, end ? '#2e5e2a' : '#22141e'); disc(x - 1, y - 4, 2, end ? '#3f7a34' : '#10261a'); }
   if (end){ // the town that grew: works with chimneys and the exhibition's glass dome
     const tx = Math.round(w * .55), ty = Math.round(hz + 6);
     R(tx, ty - 9, 9, 9, '#8a5a40'); R(tx + 2, ty - 16, 2, 7, '#6e4733'); R(tx + 11, ty - 7, 7, 7, '#c9c2b0'); R(tx + 13, ty - 14, 2, 7, '#a39c8a');
@@ -2871,9 +2892,9 @@ function artPaintBG(w, h, end){
   }
   // the meadow, in the farm's own grass colors
   const fy = Math.round(h * .8);
-  R(0, fy, w, h - fy, end ? PAL.grass[0] : '#142e18');
-  for (let i = 0; i < w * (h - fy) / 14; i++) R(h2(i, 11) * w, fy + h2(13, i) * (h - fy), 1, 1, end ? (i % 2 ? PAL.grass[1] : PAL.grass[2]) : (i % 2 ? '#10260f' : '#1d3d22'));
-  for (let x = 0; x < w; x++){ const y = fy - Math.round(2 * Math.sin(x * .09 + 1)); R(x, y, 1, fy - y + 1, end ? PAL.grass[0] : '#142e18'); }
+  R(0, fy, w, h - fy, end ? PAL.grass[0] : '#2a2418');
+  for (let i = 0; i < w * (h - fy) / 14; i++) R(h2(i, 11) * w, fy + h2(13, i) * (h - fy), 1, 1, end ? (i % 2 ? PAL.grass[1] : PAL.grass[2]) : (i % 2 ? '#201a12' : '#3a3020'));
+  for (let x = 0; x < w; x++){ const y = fy - Math.round(2 * Math.sin(x * .09 + 1)); R(x, y, 1, fy - y + 1, end ? PAL.grass[0] : '#2a2418'); }
   // a fence, the cottage and the windmill
   const fc = end ? '#8a6542' : '#2c2216';
   for (let x = 4; x < w * .5; x += 6) R(x, fy - 3, 1, 5, fc); R(4, fy - 2, Math.round(w * .5) - 4, 1, fc);
@@ -2902,7 +2923,7 @@ function artFrame(cv, mode){
   for (let k = 0; k < 4; k++){ const a = artT * .8 + k * Math.PI / 2; for (let d = 2; d < 10; d++) R(hub[0] + Math.cos(a) * d, hub[1] + Math.sin(a) * d, 1, 1, end ? '#efe6d0' : '#6a6454'); }
   R(hub[0], hub[1], 1, 1, end ? '#5a3a26' : '#2a1a10');
   if (!end){
-    for (let i = 0; i < 14; i++){ const tw = .5 + .5 * Math.sin(artT * (1 + h2(i, 2)) + i * 3); if (tw > .8) R(h2(i, 17) * w, h2(19, i) * h * .5, 1, 1, '#ffffff'); }
+    for (let i = 0; i < 6; i++){ const tw = .5 + .5 * Math.sin(artT * (1 + h2(i, 2)) + i * 3); if (tw > .85) R(h2(i, 17) * w, h2(19, i) * h * .12, 1, 1, '#f4e8ff'); }
     for (let i = 0; i < 10; i++){ const x = (h2(i, 23) * w + Math.sin(artT * .6 + i) * 6 + w) % w, y = fy - 6 + Math.sin(artT * .9 + i * 2) * 4 + h2(29, i) * 10; if (Math.sin(artT * 2 + i * 5) > -.2) R(x, y, 1, 1, '#f4e36a'); }
   } else {
     const cx = Math.round(w * .63), cy = fy + 2;
@@ -3730,6 +3751,100 @@ function v3textures(){
   X3.puff = v3pix(16, 16, P => { P.disc(8, 8, 6, '#d8d8d8'); P.disc(6, 7, 3, '#eeeeee'); });
   X3.find = v3pix(16, 16, P => { P.rect(4, 8, 8, 6, '#7a5634'); P.rect(4, 8, 8, 1, '#5a3a22'); P.set(7, 6, '#ffe38a'); P.set(8, 5, '#fff6d0'); P.set(9, 6, '#ffe38a'); });
 }
+
+/* ---- one look for both views: 3D borrows the very pixels the map draws ---- */
+const V3B = new Map(), V3PID = new WeakMap(); let v3pidN = 0;
+const v3pid = o => { if (!o) return 0; let n = V3PID.get(o); if (!n){ n = ++v3pidN; V3PID.set(o, n); } return n; };
+function v3canvasTex(c){
+  const T3 = V3.T3; let t;
+  try { const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, o = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) o.set(d.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); t = new T3.DataTexture(o, w, h); }
+  catch (e) { t = new T3.CanvasTexture(c); }
+  t.magFilter = T3.NearestFilter; t.minFilter = T3.NearestFilter; t.generateMipmaps = false; t.colorSpace = T3.SRGBColorSpace; t.needsUpdate = true; return t;
+}
+function v3solid(g, w, h){ // keep only solid pixels: no soft shadows, no half-see-through edges
+  try { const d = g.getImageData(0, 0, w, h), a = d.data; for (let i = 3; i < a.length; i += 4) a[i] = a[i] > 200 ? 255 : 0; g.putImageData(d, 0, 0); } catch (e) {}
+}
+function v3draw2D(w, h, fn){ // run a map drawing into a small canvas of its own
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext && c.getContext('2d'); if (!g) return c;
+  const sv = { X, OX, OY, night, winGlow, factChim, cotLights, chimney, ga: b.globalAlpha };
+  X = g; capturing = true;
+  try { fn(g); } catch (e) {}
+  X = sv.X; OX = sv.OX; OY = sv.OY; night = sv.night; winGlow = sv.winGlow; factChim = sv.factChim; cotLights = sv.cotLights; chimney = sv.chimney; b.globalAlpha = sv.ga; capturing = false;
+  return c;
+}
+function v3bake(key, w, h, fn){
+  let t = V3B.get(key); if (t) return t;
+  const c = v3draw2D(w, h, fn), g = c.getContext && c.getContext('2d'); if (g) v3solid(g, w, h);
+  t = v3canvasTex(c); t.userData = { w, h }; V3B.set(key, t); return t;
+}
+// people: the map's walker, drawn at x 7, feet on row 15 of a 14 x 17 canvas
+function v3walkTex(a, kind){
+  const pl = a.pal || (kind === 'raider' ? RAIDER_PAL : kind === 'friend' ? (COOP_PAL[0] || TRAV_PAL) : TRAV_PAL);
+  const robed = kind === 'neighbor' && cultActive(), key = 'wk' + v3pid(pl) + kind + (robed ? 'r' : '') + (robed && cult.on ? 'c' : '') + (state.upgrades.clothier ? 'k' : '') + (a.step ? 's' : '') + (a.loot ? 'l' : '');
+  return v3bake(key, 14, 17, () => walker({ x: 7, y: 16, step: !!a.step, pal: pl, kind: kind === 'neighbor' || kind === 'raider' ? kind : 'v3', route: [], gx: 0, gy: 0, st: 'ok', loot: a.loot }));
+}
+function v3animalTex(kind){
+  return kind === 'sheep' ? v3bake('sheep', 9, 6, () => animal({ x: 4, y: 5, dir: 1, kind: 'sheep', wait: 0, t: 0 }))
+                          : v3bake('chick', 6, 6, () => animal({ x: 3, y: 5, dir: 1, kind: 'chicken', wait: 0, t: 0 }));
+}
+function v3critterTex(c){
+  return c.kind === 'rabbit' ? v3bake('rabbit', 9, 8, () => critter({ kind: 'rabbit', x: 4, y: 7, dir: -1, hop: 0, t: 0, gy: 5 }))
+                             : v3bake('fox' + (Math.floor(T * 8) % 2), 13, 6, () => critter({ kind: 'fox', x: 6, y: 5, dir: -1, t: Math.floor(T * 8) % 2 / 8 + .01, gy: 5 }));
+}
+const v3graveTex = () => v3bake('grave', 8, 11, () => { OX = 4; OY = 4; graveSprite({ gx: 0, gy: 0 }); });
+const v3findTex = () => v3bake('find', 8, 12, () => { OX = 4; OY = 5; findSprite({ gx: 0, gy: 0 }); });
+// trees: the map's own tree, 28 x 35 with the trunk foot on row 34
+function v3treeTex(kind){
+  return v3bake('tree' + kind, 28, 35, () => {
+    if (kind === 'fruit'){ OX = 14; OY = 28; otree({ gx: 0, gy: 0, seed: .5 }, 0); }
+    else tree(14, 34, .5, 0, kind === 'forest');
+  });
+}
+// buildings: draw one on its own, then straighten its two visible walls into flat pictures
+function v3face(src, P, h, side){
+  const a = side === 'L' ? P[3] : P[2], z = side === 'L' ? P[2] : P[1], w = Math.max(2, Math.round(z[0] - a[0])), hh = Math.max(2, Math.round(h)), k = (z[1] - a[1]) / ((z[0] - a[0]) || 1);
+  const c = document.createElement('canvas'); c.width = w; c.height = hh; const g = c.getContext && c.getContext('2d'); if (!g) return c;
+  g.imageSmoothingEnabled = false;
+  try { g.setTransform(1, -k, 0, 1, -a[0], k * a[0] - a[1] + hh); g.drawImage(src, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0); } catch (e) {}
+  return c;
+}
+function v3glowMap(day, nite){ // what lights up at night: the windows the map paints yellow
+  try {
+    const w = day.width, h = day.height, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+    const A1 = day.getContext('2d').getImageData(0, 0, w, h).data, B1 = nite.getContext('2d').getImageData(0, 0, w, h), d = B1.data; let any = false;
+    for (let i = 0; i < d.length; i += 4){ const diff = Math.abs(d[i] - A1[i]) + Math.abs(d[i + 1] - A1[i + 1]) + Math.abs(d[i + 2] - A1[i + 2]); if (diff > 60 && d[i] > 180){ d[i + 3] = 255; any = true; } else { d[i] = d[i + 1] = d[i + 2] = 0; d[i + 3] = 255; } }
+    if (!any) return null; g.putImageData(B1, 0, 0); return c;
+  } catch (e) { return null; }
+}
+function v3capture(o){
+  const res = {};
+  for (const nt of [0, 1]){
+    let got = null, ox = 0, oy = 0;
+    const c = v3draw2D(300, 230, () => {
+      const [ax, ay] = o.type === 'cottage' ? [3, 2] : [o.gx, o.gy];
+      OX = ox = 150 - (ax - ay) * 12; OY = oy = 170 - (ax + ay) * 6 - 6; night = nt;
+      capHook = (P, h, opt) => { if (!got) got = { P: P.map(q => [q[0], q[1]]), h, opt }; };
+      try { if (o.type === 'cottage') cottage(nt); else struct(o); } finally { capHook = null; }
+    });
+    if (!got) return null;
+    res[nt] = c; res.P = got.P; res.h = got.h; res.opt = got.opt || {}; res.ox = ox; res.oy = oy;
+  }
+  const P = res.P, tile = q => [((q[0] - res.ox) / 12 + (q[1] - res.oy) / 6) / 2, ((q[1] - res.oy) / 6 - (q[0] - res.ox) / 12) / 2];
+  const [x0, y0] = tile(P[0]), [x1, y1] = tile(P[2]);
+  const L = v3face(res[0], P, res.h, 'L'), R = v3face(res[0], P, res.h, 'R'), Ln = v3face(res[1], P, res.h, 'L'), Rn = v3face(res[1], P, res.h, 'R');
+  return { x0, y0, x1, y1, h: res.h, opt: res.opt, L, R, Le: v3glowMap(L, Ln), Re: v3glowMap(R, Rn) };
+}
+// a hip roof like the map's: ridge along the longer side
+function v3hip(w, h, d){
+  const T3 = V3.T3, a = w / 2, b = d / 2, along = w >= d, r = along ? Math.max(0, a - b) : Math.max(0, b - a);
+  const R1 = along ? [-r, h, 0] : [0, h, -r], R2 = along ? [r, h, 0] : [0, h, r];
+  const c0 = [-a, 0, -b], c1 = [a, 0, -b], c2 = [a, 0, b], c3 = [-a, 0, b];
+  const tris = along ? [[c0, R1, c1], [c1, R1, R2], [c2, R2, c3], [c3, R2, R1], [c3, R1, c0], [c1, R2, c2]]
+                     : [[c0, R1, c1], [c1, R1, R2], [c1, R2, c2], [c2, R2, c3], [c3, R2, R1], [c3, R1, c0]];
+  const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(tris.flat(2), 3));
+  g.setAttribute('uv', new T3.Float32BufferAttribute(tris.flatMap(t => t.flatMap(v => [(v[0] + a) / (2 * a || 1) * 2, (v[2] + b) / (2 * b || 1) * 2])), 2)); g.computeVertexNormals(); return g;
+}
+const V3_CAP = new Set(['cottage', 'barn', 'coop', 'greenhouse', 'houses', 'rowhouses', 'factory', 'townhall', 'mine', 'miners', 'textile', 'telegraph', 'clothier', 'steelworks', 'locoworks', 'powerstation', 'exhibition']);
 function v3mat(map, o){ const T3 = V3.T3; return new T3.MeshLambertMaterial(Object.assign({ map, alphaTest: .5, side: T3.DoubleSide }, o || {})); }
 // a gable roof: ridge along x
 function v3gable(w, h, d){
@@ -3737,6 +3852,12 @@ function v3gable(w, h, d){
   const P = [[-a,0,-b],[a,0,-b],[a,h,0],  [-a,0,-b],[a,h,0],[-a,h,0],   [a,0,b],[-a,0,b],[-a,h,0],  [a,0,b],[-a,h,0],[a,h,0],   [-a,0,-b],[-a,h,0],[-a,0,b],   [a,0,b],[a,h,0],[a,0,-b]];
   const U = [[0,0],[1,0],[1,1], [0,0],[1,1],[0,1], [0,0],[1,0],[1,1], [0,0],[1,1],[0,1], [0,0],[.5,1],[1,0], [0,0],[.5,1],[1,0]];
   const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(P.flat(), 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(U.flat(), 2)); g.computeVertexNormals(); return g;
+}
+function v3star(w, h, n){ // n upright quads around one axis, for fuller cutouts
+  const T3 = V3.T3, P = [], U = [], N = [], I = [];
+  for (let k = 0; k < n; k++){ const a = k * Math.PI / n, cx = Math.cos(a) * w / 2, sz = Math.sin(a) * w / 2, o = P.length / 3;
+    P.push(-cx, 0, sz,  cx, 0, -sz,  cx, h, -sz,  -cx, h, sz); U.push(0, 0, 1, 0, 1, 1, 0, 1); for (let j = 0; j < 4; j++) N.push(0, 1, 0); I.push(o, o + 1, o + 2, o, o + 2, o + 3); }
+  const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(U, 2)); g.setAttribute('normal', new T3.Float32BufferAttribute(N, 3)); g.setIndex(I); return g;
 }
 function v3cross(w, h){ // two crossed quads standing on y = 0
   const T3 = V3.T3, a = new T3.PlaneGeometry(w, h), b = new T3.PlaneGeometry(w, h); a.translate(0, h / 2, 0); b.rotateY(Math.PI / 2); b.translate(0, h / 2, 0);
@@ -3780,8 +3901,8 @@ function v3buildStatic(){
     const gm = v3inst(plane, mat, lists[k], (o, [gx, gy]) => { o.position.set((gx + .5) * S3, k === 'water' ? -.12 : 0, (gy + .5) * S3); o.rotation.set(0, 0, 0); }); gm.userData.kind = 'ground'; G.add(gm);
   }
   if (lists.bridge.length){ const deck = new T3.BoxGeometry(S3 * 1.02, .12, S3 * .8); G.add(v3inst(deck, new T3.MeshLambertMaterial({ map: X3.planks }), lists.bridge, (o, [gx, gy]) => o.position.set((gx + .5) * S3, .06, (gy + .5) * S3))); }
-  const tg = v3cross(3.6, 7.2); tg.userData.keep = true;
-  const tmat = v3mat(X3.tree), pmat = v3mat(X3.pine), omat = v3mat(X3.otree), fmat = v3mat(X3.ftree);
+  const tg = V3.treeGeo || (V3.treeGeo = v3star(4.8, 6, 3)); tg.userData.keep = true;
+  const tmat = v3mat(v3treeTex('tree')), pmat = v3mat(v3treeTex('forest')), omat = v3mat(v3treeTex('fruit')), fmat = pmat;
   const place = (o, [gx, gy, h]) => { const s = .8 + h * .45; o.position.set((gx + .3 + h * .4) * S3, 0, (gy + .3 + (h * 7 % 1) * .4) * S3); o.rotation.set(0, h * 6.28, 0); o.scale.set(s, s, s); };
   const tagT = m => { m.userData.kind = 'tree'; G.add(m); };
   tagT(v3inst(tg, tmat, trees, place)); tagT(v3inst(tg, pmat, pines, place)); tagT(v3inst(tg, fmat, ftrees, place)); tagT(v3inst(tg, omat, otrees, (o, it) => { place(o, it); o.scale.multiplyScalar(.75); }));
@@ -3838,11 +3959,30 @@ function v3buildings(){
     else if (st.shape === 'band'){ cyl(g, 1.6, 1.6, .4, 8, plain('#e8dcc0'), 0, 0, 0); for (let i = 0; i < 8; i++){ const a = i / 8 * Math.PI * 2; box(g, .1, 2, .1, plain('#f4ecd8'), Math.cos(a) * 1.4, .4, Math.sin(a) * 1.4); } cyl(g, 0, 1.9, 1, 8, roofMat('green'), 0, 2.4, 0); }
     else if (st.shape === 'dome'){ box(g, W, 1.2, D, wallMat('brick'), 0, 0, 0); const d = new T3.Mesh(new T3.SphereGeometry(Math.min(W, D) * .48, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), wallMat('glass')); d.position.y = 1.2; g.add(d); }
   };
-  for (const id in SITES) if (U[id]){
+  const capMat = (c, e, key) => { const m = new T3.MeshLambertMaterial({ map: v3canvasTex(c), color: new T3.Color('#ffffff').multiplyScalar(1.12), emissiveMap: e ? v3canvasTex(e) : null, emissive: e ? new T3.Color('#ffc860') : new T3.Color(0), emissiveIntensity: 0 }); V3.mats['wcap' + key] = m; return m; };
+  for (const k in V3.mats) if (k.startsWith('wcap')){ const m = V3.mats[k]; if (m.map) m.map.dispose(); if (m.emissiveMap) m.emissiveMap.dispose(); m.dispose(); delete V3.mats[k]; }
+  const makeCap = (o, id) => {
+    const cp = v3capture(o); if (!cp) return false;
+    const st = V3_STY[id] || {}, px = S3 / 12, W = (cp.x1 - cp.x0) * S3, D = (cp.y1 - cp.y0) * S3, H = cp.h * px * 1.25, key = id + o.gx + ',' + o.gy;
+    const g = new T3.Group(); g.position.set((cp.x0 + cp.x1) / 2 * S3, 0, (cp.y0 + cp.y1) / 2 * S3); G.add(g); g.userData.tile = [Math.floor(o.gx || 2), Math.floor(o.gy || 1)]; g.userData.id = id;
+    const mL = capMat(cp.L, cp.Le, key + 'L'), mR = capMat(cp.R, cp.Re, key + 'R'), top = plain(cp.opt.roof || '#6a6a6a');
+    const bx = new T3.Mesh(new T3.BoxGeometry(W, H, D), [mR, mR, top, top, mL, mL]); bx.position.y = H / 2; g.add(bx);
+    if (cp.opt.flat) box(g, W + .1, .12, D + .1, plain(cp.opt.roof || '#6a6a6a'), 0, H, 0);
+    else { const e = .08 * S3 * 2, r = new T3.Mesh(v3hip(W + e, (cp.opt.rh || 6) * px * 1.25, D + e), new T3.MeshLambertMaterial({ color: cp.opt.roof || '#6a6a6a', side: T3.DoubleSide })); r.position.y = H - px; g.add(r); }
+    const rt = H + (cp.opt.flat ? 0 : (cp.opt.rh || 6) * px * 1.25 * .5);
+    if (st.chim){ box(g, .6, rt + 2, .6, plain('#6b3a2c'), W / 2 - .6, 0, -D / 2 + .6); V3.smoke.push([g.position.x + W / 2 - .6, rt + 2.2, g.position.z - D / 2 + .6]); }
+    if (id === 'cottage'){ box(g, .35, rt + 1.2, .35, plain('#7d736b'), -W * .25, 0, -D * .2); V3.smoke.push([g.position.x - W * .25, rt + 1.4, g.position.z - D * .2]); }
+    if (st.clock){ const y = rt + .2; box(g, 1.1, 2.2, 1.1, plain('#e4ddcf'), 0, y, 0); const c = new T3.Mesh(new T3.ConeGeometry(.85, 1.2, 4), plain('#3e5a6e')); c.position.y = y + 2.8; c.rotation.y = Math.PI / 4; g.add(c); box(g, .6, .6, 1.15, plain('#f4f0e6'), 0, y + 1.2, 0); }
+    if (id === 'mine'){ for (const pz of [-.5, .5]) box(g, .12, 4.4, .12, plain('#5b3f2a'), W / 2 + .4, 0, pz); const wh = new T3.Mesh(new T3.CylinderGeometry(.6, .6, .12, 10), plain('#3a3a40')); wh.rotation.x = Math.PI / 2; wh.position.set(W / 2 + .4, 4.5, 0); g.add(wh); }
+    if (id === 'telegraph'){ box(g, .1, 4.2, .1, plain('#6b4a30'), W / 2 + .3, 0, 0); box(g, .9, .08, .08, plain('#5b3f2a'), W / 2 + .3, 3.9, 0); }
+    return true;
+  };
+  for (const o of objects) if (o.type === 'struct' && U[o.id] && V3_CAP.has(o.id)){ if (o.gx >= NX || o.gy >= NY || !makeCap(o, o.id)) make(o.id, [[o.gx, o.gy]]); }
+  for (const id in SITES) if (U[id] && !V3_CAP.has(id)){
     if (SITES[id].length > 1 && !EXTRA_BLOCK[id]) for (const t of SITES[id]) make(id, [t]);
     else make(id, SITES[id].concat(EXTRA_BLOCK[id] || []));
   }
-  const H = []; for (let gy = 0; gy < NY; gy++) for (let gx = 0; gx < NX; gx++) if (tileAt(gx, gy) === 'H') H.push([gx, gy]); if (H.length) make('cottage', H);
+  const H = []; for (let gy = 0; gy < NY; gy++) for (let gx = 0; gx < NX; gx++) if (tileAt(gx, gy) === 'H') H.push([gx, gy]); if (H.length && !makeCap({ type: 'cottage', gx: 2, gy: 1 }, 'cottage')) make('cottage', H);
   if (U.mill){ const g = new T3.Group(); g.position.set((MILL[0] + .5) * S3, 0, (MILL[1] + .5) * S3); G.add(g); cyl(g, .8, 1.2, 4.2, 8, wallMat('plaster', '#d9cdb0'), 0, 0, 0); cyl(g, 0, 1, 1.2, 8, roofMat('thatch', '#8a4b32'), 0, 4.2, 0);
     const bl = new T3.Group(); bl.position.set(0, 3.9, 1.05); for (let i = 0; i < 4; i++){ const s = new T3.Mesh(new T3.BoxGeometry(.35, 2.6, .05), plain('#e8dcc0')); s.position.y = 1.3; const a = new T3.Group(); a.rotation.z = i * Math.PI / 2; a.add(s); bl.add(a); } g.add(bl); V3.mill = bl; }
   // lanterns and lamps: a post and a glow that lights at dusk
@@ -3857,24 +3997,26 @@ function v3crops(){
   const geo = V3.cropGeo || (V3.cropGeo = v3cross(.9, .9)); geo.userData.keep = true;
   for (const k in by){ const m = V3.mats['crop' + k] || (V3.mats['crop' + k] = v3mat(by[k].tex)); G.add(v3kind('crop', v3inst(geo, m, by[k].list.flatMap(pl => [[pl, .3, .3], [pl, .75, .3], [pl, .3, .75], [pl, .75, .75]]), (o, [pl, dx, dz]) => { o.position.set((pl.gx + dx) * S3, 0, (pl.gy + dz) * S3); o.rotation.set(0, (dx + dz) * 2, 0); const s = .8 + v3h(pl.gx * 3 + dx, pl.gy) * .5; o.scale.set(s, s, s); }))); }
 }
-function v3sprite(key, tex, w, h){
+function v3sprite(key, tex, w, h, foot){
   let s = V3.sprites.get(key);
-  if (!s){ const T3 = V3.T3; s = new T3.Sprite(new T3.SpriteMaterial({ map: tex, alphaTest: .5 })); s.center.set(.5, 0); s.scale.set(w, h, 1); V3.scene.add(s); V3.sprites.set(key, s); }
-  s.material.map = tex; s.userData.seen = V3.frameN; s.userData.key = key; return s;
+  if (!s){ const T3 = V3.T3; s = new T3.Sprite(new T3.SpriteMaterial({ map: tex, alphaTest: .5 })); s.center.set(.5, foot || 0); s.scale.set(w, h, 1); V3.scene.add(s); V3.sprites.set(key, s); }
+  if (s.material.map !== tex){ s.material.map = tex; s.material.needsUpdate = true; } s.userData.seen = V3.frameN; s.userData.key = key; return s;
 }
 function v3actors(){
   const X3 = V3.tex; V3.frameN = (V3.frameN | 0) + 1;
   const put = (s, a, hop) => { s.position.set(a.gx * S3, hop || 0, a.gy * S3); };
-  folks.forEach((f, i) => { const s = v3sprite(f, f.cult ? X3.folk[0] : X3.folk[FOLK_PALS.indexOf(f.pal) >= 0 ? FOLK_PALS.indexOf(f.pal) : i % X3.folk.length], .9, 1.8); put(s, f, f.step ? .05 : 0); });
-  for (const a of animals){ const s = v3sprite(a, a.kind === 'sheep' ? X3.sheep : X3.chicken, a.kind === 'sheep' ? .9 : .5, a.kind === 'sheep' ? .9 : .5); put(s, a); }
-  for (const c of critters){ const s = v3sprite(c, X3.critter, .5, .5); put(s, c); }
-  if (raid) for (const r of raid.raiders){ const s = v3sprite(r, X3.raider, .9, 1.8); put(s, r); }
-  for (const g of state.graves) if (g.gx < NX && g.gy < NY){ const s = v3sprite(g, X3.grave, .8, .8); s.position.set(g.gx * S3, 0, g.gy * S3); }
-  for (const g of coopGhosts()){ const s = v3sprite('friend', X3.friend, .9, 1.8); put(s, g); }
+  const PW = 1.8 * 14 / 17, PF = 1 / 17;
+  folks.forEach(f => { const s = v3sprite(f, v3walkTex(f, 'neighbor'), PW, 1.8, PF); put(s, f, f.step ? .05 : 0); });
+  for (const a of animals){ const sh = a.kind === 'sheep', s = v3sprite(a, v3animalTex(a.kind), sh ? .9 : .5, sh ? .6 : .5, 1 / 6); put(s, a); }
+  for (const c of critters){ const t = v3critterTex(c), s = v3sprite(c, t, c.kind === 'rabbit' ? .55 : .8, c.kind === 'rabbit' ? .49 : .37, c.kind === 'rabbit' ? 1 / 8 : 1 / 6); put(s, c); }
+  if (raid) for (const r of raid.raiders){ const s = v3sprite(r, v3walkTex(r, 'raider'), PW, 1.8, PF); put(s, r); }
+  for (const g of state.graves) if (g.gx < NX && g.gy < NY){ const s = v3sprite(g, v3graveTex(), .7, .96, 1 / 11); s.position.set(g.gx * S3, 0, g.gy * S3); }
+  for (const g of coopGhosts()){ const s = v3sprite('friend', v3walkTex(g, 'friend'), PW, 1.8, PF); put(s, g); }
+  v3cultFx();
   // the traveler: you, unless the farm sent them off to build or chop on their own
   const [px, pz] = v3where(), away = Math.hypot(trav.gx - px / S3, trav.gy - pz / S3) > .8;
-  if (trav.on && !trav.inside && away){ const s = v3sprite(trav, X3.me, .9, 1.8); put(s, trav, trav.step ? .05 : 0); }
-  for (const f of FINDS) if (!state.finds[f.id] && f.gx < NX && f.gy < NY && grid[f.gy][f.gx] === '.'){ const s = v3sprite('find' + f.id, X3.find, .6, .6); s.position.set((f.gx + .5) * S3, .1 + Math.sin(T * 3) * .05, (f.gy + .5) * S3); }
+  if (trav.on && !trav.inside && away){ const s = v3sprite(trav, v3walkTex(trav, 'me'), PW, 1.8, PF); put(s, trav, trav.step ? .05 : 0); }
+  for (const f of FINDS) if (!state.finds[f.id] && f.gx < NX && f.gy < NY && grid[f.gy][f.gx] === '.'){ const s = v3sprite('find' + f.id, v3findTex(), .6, .9, 1 / 12); s.position.set((f.gx + .5) * S3, .1 + Math.sin(T * 3) * .05, (f.gy + .5) * S3); }
   // land arrows and the friend's signpost, same spots as on the map
   if (canPick()) for (const d of pickDirs()){ const s = v3sprite('arrow' + d, X3.arrow, .9, .9), [gx, gy] = d === 'e' ? [NX - .2, NY * .5] : [NX * .5, NY - .2]; s.material.depthTest = false; s.renderOrder = 5; s.position.set(gx * S3, 1.1 + Math.sin(T * 4) * .15, gy * S3); }
   if (coop.met && !coop.visiting){ const s = v3sprite('sign', X3.sign, .9, 1.8); s.position.set((NX + .7) * S3, 0, Math.max(1, Math.floor(NY * .3)) * S3); }
@@ -3883,6 +4025,13 @@ function v3actors(){
   const T3 = V3.T3, tg = V3.g.train || (V3.g.train = new T3.Group()); if (!tg.parent) V3.scene.add(tg);
   while (tg.children.length < (train.on ? train.cars.length : 0)) tg.add(new T3.Mesh(new T3.BoxGeometry(1.7, 1.4, 1.1), new T3.MeshLambertMaterial({ color: tg.children.length ? '#7a3a2a' : '#2a2a32' })));
   tg.children.forEach((m, i) => { const c = train.on && train.cars[i]; m.visible = !!c; if (c) m.position.set((c.gx + .5) * S3, .8, 15.5 * S3); });
+}
+
+function v3cultFx(){
+  const T3 = V3.T3, r = cult.on; let s = V3.cultGlow;
+  if (!s){ s = V3.cultGlow = new T3.Sprite(new T3.SpriteMaterial({ map: V3.tex.glow, color: '#c89be8', transparent: true, depthWrite: false, blending: T3.AdditiveBlending, fog: false })); s.userData.skip = true; V3.scene.add(s); }
+  s.visible = !!r; if (!r) return;
+  const k = Math.min(1, (T - r.t0) / 2, (r.until - T) / 1.5); s.position.set((r.gx + .5) * S3, .6, (r.gy + .5) * S3); const z = 5 + Math.sin(T * 3) * .5; s.scale.set(z, z * .6, 1); s.material.opacity = .55 * Math.max(0, k);
 }
 function v3where(){ // where the player stands, in metres
   if (V3.xr){ const c = V3.ren.xr.getCamera(); const p = new V3.T3.Vector3(); c.getWorldPosition(p); return [p.x, p.z]; }
