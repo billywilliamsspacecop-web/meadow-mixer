@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meadow Mixer VR Test</title>
+<style>
+:root{--bg:#141a22;--fg:#e8ecef;--mut:#9aa6b2;--ok:#7fd67a;--bad:#ff8a7a;--btn:#24303d;--bd:#3a4858}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;padding:16px;max-width:900px}
+h1{font-size:20px;margin:0 0 4px}p{margin:4px 0 12px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{background:var(--btn);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}button b{display:block;font-size:13px;color:var(--mut);font-weight:400}
+#log{background:#0b0f14;border:1px solid var(--bd);border-radius:8px;padding:10px;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;min-height:220px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+</style></head><body>
+<h1>VR test bench</h1>
+<p>Four small tests, no game. Press one, put the headset on, wait about 15 seconds, take it off, then press the next. Each test ends itself.</p>
+<div class="row">
+  <button id="t1">1. Bare WebXR<b>copy of the official sample</b></button>
+  <button id="t2">2. Bare WebXR, early context<b>set up like the game</b></button>
+  <button id="t3">3. three.js 0.162<b>the game's version</b></button>
+  <button id="t4">4. three.js 0.170<b>a newer version</b></button>
+</div>
+<div class="row">
+  <button id="dir">Pick log folder</button>
+  <button id="copy">Copy log</button>
+  <button id="clear">Clear log</button>
+</div>
+<div id="log"></div>
+<script type="module">
+const $ = id => document.getElementById(id), logEl = $('log');
+let LOG = []; try { LOG = JSON.parse(localStorage.getItem('mm-vrtest') || '[]'); } catch (e){}
+let t0 = performance.now(), DIR = null, q = Promise.resolve(), busy = false;
+function draw(){ logEl.innerHTML = ''; for (const l of LOG){ const d = document.createElement('div'); d.textContent = l; if (/PASS/.test(l)) d.className = 'ok'; else if (/FAIL|error|refused/.test(l)) d.className = 'bad'; logEl.appendChild(d); } }
+function save(){ try { localStorage.setItem('mm-vrtest', JSON.stringify(LOG.slice(-300))); } catch (e){}
+  if (!DIR) return; const txt = LOG.join('\n') + '\n';
+  q = q.then(async () => { const f = await DIR.getFileHandle('vr-test-log.txt', { create: true }); const w = await f.createWritable(); await w.write(txt); await w.close(); }).catch(() => {}); }
+function log(m){ LOG.push(((performance.now() - t0) / 1000).toFixed(2).padStart(6) + 's  ' + m); if (LOG.length > 300) LOG.shift(); draw(); save(); }
+draw();
+$('dir').onclick = async () => { if (!window.showDirectoryPicker){ log('this browser can’t save to a folder; use Copy log'); return; }
+  try { DIR = await showDirectoryPicker({ id: 'meadow-vr-log', mode: 'readwrite' }); log('saving to folder: ' + DIR.name + '/vr-test-log.txt'); } catch (e){ log('no folder picked'); } };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(LOG.join('\n')); log('log copied'); } catch (e){ log('copy failed: ' + e.message); } };
+$('clear').onclick = () => { LOG = []; t0 = performance.now(); draw(); save(); };
+const btns = ['t1','t2','t3','t4'].map($); const lock = on => btns.forEach(b => b.disabled = on);
+
+function gpuName(gl){ try { const x = gl.getExtension('WEBGL_debug_renderer_info'); return x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (e){ return '?'; } }
+
+// page start facts
+(async () => {
+  log('--- page opened, Chrome ' + ((navigator.userAgent.match(/Chrome\/([\d.]+)/) || [])[1] || '?'));
+  if (!window.isSecureContext) log('FAIL: page is not on https');
+  if (!navigator.xr){ log('FAIL: no WebXR in this browser'); lock(true); return; }
+  try { log('headset VR supported: ' + await navigator.xr.isSessionSupported('immersive-vr')); } catch (e){ log('support check error: ' + e.message); }
+})();
+document.addEventListener('visibilitychange', () => log('page visibility: ' + document.visibilityState));
+
+// shared session wrapper: counts frames, ends itself after 15 s
+async function runSession(name, setup){
+  if (busy) return; busy = true; lock(true);
+  log('=== ' + name + ': button pressed');
+  let s, frames = 0, first = 0, tStart = 0, done = false;
+  const finish = why => { if (done) return; done = true;
+    log(frames ? 'PASS ' + name + ': ' + frames + ' headset frames (first after ' + first.toFixed(2) + ' s)' : 'FAIL ' + name + ': no headset frames (' + why + ')');
+    busy = false; lock(false); };
+  try {
+    s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
+    tStart = performance.now(); log('session started');
+    s.addEventListener('visibilitychange', () => log('headset visibility: ' + s.visibilityState));
+    s.addEventListener('end', () => { log('session ended'); finish('session ended'); });
+    const onFrame = () => { if (!frames) { first = (performance.now() - tStart) / 1000; log('first headset frame'); } frames++; };
+    await setup(s, onFrame);
+    log('set up done, waiting for frames');
+    for (const sec of [1, 3, 5, 10]) setTimeout(() => { if (!done) log('after ' + sec + ' s: ' + frames + ' frames'); }, sec * 1000);
+    setTimeout(() => { if (!done) { log('15 s up, ending the test'); s.end().catch(() => {}); } }, 15000);
+  } catch (e){ log('error: ' + (e && e.message || e)); try { s && s.end(); } catch (x){} finish('error'); }
+}
+
+// tests 1 and 2: bare WebXR, the same steps as the immersive-web barebones sample
+let earlyGL = null;
+function makeGL(){ const c = document.createElement('canvas'); const gl = c.getContext('webgl2', { xrCompatible: true }) || c.getContext('webgl', { xrCompatible: true }); return gl; }
+function bare(early){ return async (s, onFrame) => {
+  let gl;
+  if (early){ gl = earlyGL; log('context made before the session (like the game)'); }
+  else { gl = makeGL(); log('context made after the session started (like the sample)'); }
+  if (!gl) throw new Error('no WebGL context');
+  log('GPU: ' + gpuName(gl) + ', xrCompatible: ' + gl.getContextAttributes().xrCompatible);
+  try { await gl.makeXRCompatible(); log('makeXRCompatible ok'); } catch (e){ log('makeXRCompatible error: ' + e.message); }
+  s.updateRenderState({ baseLayer: new XRWebGLLayer(s, gl) }); log('layer attached');
+  const ref = await s.requestReferenceSpace('local'); log('space: local');
+  const loop = (t, f) => { s.requestAnimationFrame(loop); onFrame();
+    const pose = f.getViewerPose(ref), L = s.renderState.baseLayer;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, L.framebuffer);
+    const k = (Math.sin(t / 600) + 1) / 2; gl.clearColor(.15 + .3 * k, .45, .75 - .3 * k, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    if (pose) for (const v of pose.views){ const vp = L.getViewport(v); gl.enable(gl.SCISSOR_TEST); gl.scissor(vp.x + vp.width * .4, vp.y + vp.height * .4, vp.width * .2, vp.height * .2); gl.clearColor(1, .7, .25, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); } };
+  s.requestAnimationFrame(loop);
+}; }
+// the game makes its context on a canvas that sits in the page before VR starts, so test 2 does the same
+{ const c = document.createElement('canvas'); c.width = 160; c.height = 90; c.style.cssText = 'display:block;margin-top:10px;border:1px solid #3a4858;border-radius:6px'; document.body.appendChild(c); earlyGL = c.getContext('webgl2', { xrCompatible: true }); if (earlyGL){ earlyGL.clearColor(.2,.3,.4,1); earlyGL.clear(earlyGL.COLOR_BUFFER_BIT); } }
+
+// tests 3 and 4: a fresh three.js renderer and a cube, nothing else
+function threeTest(ver){ return async (s, onFrame) => {
+  log('loading three.js ' + ver);
+  const T = await import('https://cdn.jsdelivr.net/npm/three@' + ver + '/build/three.module.js');
+  const ren = new T.WebGLRenderer({ antialias: true }); ren.xr.enabled = true;
+  log('GPU: ' + gpuName(ren.getContext()) + ', xrCompatible: ' + ren.getContext().getContextAttributes().xrCompatible);
+  const sc = new T.Scene(); sc.background = new T.Color('#3a6ea5'); sc.add(new T.HemisphereLight('#fff', '#446', 2));
+  const cube = new T.Mesh(new T.BoxGeometry(.4, .4, .4), new T.MeshLambertMaterial({ color: '#ffb040' })); cube.position.set(0, 1.4, -1.5); sc.add(cube);
+  const fl = new T.Mesh(new T.PlaneGeometry(10, 10), new T.MeshLambertMaterial({ color: '#4c8a3a' })); fl.rotation.x = -Math.PI / 2; sc.add(fl);
+  const cam = new T.PerspectiveCamera(70, 1, .05, 100);
+  ren.setAnimationLoop((t, f) => { if (f) onFrame(); cube.rotation.y = t / 800; ren.render(sc, cam); });
+  ren.xr.setReferenceSpaceType('local');
+  s.addEventListener('end', () => { ren.setAnimationLoop(null); setTimeout(() => ren.dispose(), 100); });
+  await ren.xr.setSession(s); log('three.js hooked up the session');
+}; }
+
+btns[0].onclick = () => runSession('test 1 bare', bare(false));
+btns[1].onclick = () => runSession('test 2 early context', bare(true));
+btns[2].onclick = () => runSession('test 3 three 0.162', threeTest('0.162.0'));
+btns[3].onclick = () => runSession('test 4 three 0.170', threeTest('0.170.0'));
+</script>
+</body></html>
