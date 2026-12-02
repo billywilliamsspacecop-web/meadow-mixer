@@ -330,7 +330,7 @@ const frontC = document.createElement('canvas'), fctx = frontC.getContext('2d'),
 let edgeClouds = [];
 let X = b; // current draw target
 let W = 300, H = 200, S = 1, DPR = 1, OX = 150, OY = 40;
-let N = 10, NX = 10, NY = 10; const MAXN = 36;
+let N = 10, NX = 10, NY = 10; const MAXN = 48, LAND_STEP = 3; // each pick lifts three rows of cloud
 
 /* ---------------- state ---------------- */
 const LS = 'meadow-mixer-v1';
@@ -365,7 +365,7 @@ const PAGES = [
   { name:'Gaslight',         n:30, story:'The streets glow after dark now. There is a brass band, and it only knows four songs.' },
   { name:'Steel & Bridges',  n:32, story:'Iron is not enough anymore. Steel bends the rivers to its will, mostly.' },
   { name:'Electric Dawn',    n:34, story:'A humming station lights the whole town at the flip of a switch. The cows are suspicious.' },
-  { name:'The Grand Exhibition', n:36, story:'The whole world comes to see what your little meadow became. Every last cloud lifts.' },
+  { name:'The Grand Exhibition', n:48, story:'The whole world comes to see what your little meadow became. Every last cloud lifts.' },
 ];
 const BEATS = [
   { id:'duet',  obvious:'Set Music and Water to the same level, both above 40%, and hold for 2 seconds.', page:0, name:'Brook Duet', hold:2, test: L => L.music >= .4 && L.water >= .4 && Math.abs(L.music - L.water) <= .1, hints:['The brook gets lonely. It would love a song to sing along with.', 'Two of the dials want to be twins. Turn them both up past the middle, side by side, and wait a moment.'], done:'Music and Water in step.' },
@@ -3018,7 +3018,7 @@ function pickHint(){
 }
 function pickLand(dir){
   if (!canPick() || !pickDirs().includes(dir)) return false;
-  state.picks--; state.grow[dir]++; if (dir === 'e') state.trail = (state.trail | 0) + 1; save();
+  state.picks--; state.grow[dir] += LAND_STEP; if (dir === 'e') state.trail = (state.trail | 0) + LAND_STEP; save();
   const oldX = NX, oldY = NY; setReach(true); buildMap(); resize(); syncActors(); openLand(oldX, oldY);
   pickIdle = 0; if (A) chime([72, 79], .07);
   coopStatus(); checkMet();
@@ -3087,7 +3087,7 @@ function placeSprite(f){
    and either player can walk over to visit (the visitor helps on the other farm, using that farm's barn)
    or send gifts. Connection is browser to browser with PeerJS; two players per room. */
 const COOP_PAL = { host:{ shirt:'#4f8a4f', shirtD:'#3c6e3c', skin:'#e2b48c', hat:'#5a3a22', bag:true }, 0:{ shirt:'#b0565e', shirtD:'#8e434b', skin:'#e9c39b', hat:'#2f3a5a', bag:true } };
-const TRAIL_GAP = 8;
+const TRAIL_GAP = 24; // rows of cloud between the two towns (eight picks east between you)
 const coop = { role:null, peer:null, link:null, code:'', friend:null, met:false, visiting:false, hosting:false, awaitHi:false, backup:null, ghosts:{}, seq:0, sent:[], lastG:0, lastC:0, ack:0, dT:0, sT:0, pT:0, stT:0, smT:0, dirty:false, lastShared:'' };
 const coopEl = { host: document.getElementById('coopHost'), join: document.getElementById('coopJoin'), leave: document.getElementById('coopLeave'), visit: document.getElementById('coopVisit'), gift: document.getElementById('coopGift'), code: document.getElementById('coopCode'), st: document.getElementById('coopStatus'), hud: document.getElementById('coopHud'), n: document.getElementById('coopN'), word: document.getElementById('coopWord') };
 const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -3618,7 +3618,88 @@ function v3where(){ // where the player stands, in metres
   if (V3.xr){ const c = V3.ren.xr.getCamera(); const p = new V3.T3.Vector3(); c.getWorldPosition(p); return [p.x, p.z]; }
   return [V3.rig.position.x, V3.rig.position.z];
 }
-const v3ok = (x, z) => walkable(Math.floor(x / S3), Math.floor(z / S3));
+const v3ok = (x, z) => V3.room ? Math.abs(x - ROOM.x) < ROOM.w / 2 - .3 && Math.abs(z - ROOM.z) < ROOM.d / 2 - .3 : walkable(Math.floor(x / S3), Math.floor(z / S3));
+function v3follow(dt){ // you are the traveler: when it walks off on a job, you walk with it
+  const walking = trav.on && !trav.inside && trav.route && trav.route.length > 0;
+  if (!walking){ V3.letGo = false; return false; }
+  if (V3.letGo || V3.room || V3.anim) return false;
+  const [hx, hz] = v3where(), q = 1 - Math.exp(-dt * 10);
+  V3.rig.position.x += (trav.gx * S3 - hx) * q; V3.rig.position.z += (trav.gy * S3 - hz) * q;
+  if (V3.xr) V3.vig = Math.min(1, V3.vig + dt * 4);
+  return true;
+}
+function v3manual(){ // you took the wheel: drop the walk, or let a build carry on without you
+  if (!(trav.route && trav.route.length) && !trav.job && !jobs.length) return;
+  if (trav.build || trav.chop) V3.letGo = true; else { trav.route = []; trav.job = null; jobs.length = 0; }
+}
+// inside a building: one small room, far off the edge of the map
+const ROOM = { x: -300, z: -300, w: 5, d: 5, h: 2.8 };
+const ROOM_SAY = {
+  bed: 'You lie down for a minute. The radio hums on without you.',
+  chair: 'You sit a while and listen to the farm through the window.',
+  hay: 'Itchy. Very itchy.',
+  counter: 'Nobody is minding the counter. You leave a coin anyway.',
+  pots: 'You water the seedlings. They look grateful.',
+  desk: 'A stack of notices, all about the radio being too loud.',
+  bench: 'Tools everywhere. You put one back where it goes.',
+  window: 'Your farm, out there, still going.',
+};
+function v3roomKind(id){ return /cottage|houses|miners/.test(id) ? 'bed' : /barn|coop/.test(id) ? 'hay' : /market|clothier|telegraph/.test(id) ? 'counter' : id === 'greenhouse' ? 'pots' : /townhall|exhibition|bandstand/.test(id) ? 'desk' : 'bench'; }
+function v3roomBuild(id){
+  const T3 = V3.T3, g = new T3.Group(), kind = v3roomKind(id), wood = kind === 'hay' || kind === 'bench', W = ROOM.w, D = ROOM.d, H = ROOM.h;
+  const tx = (w, h, fn, rx, ry) => { const t = v3pix(w, h, fn, { wrap: true }); t.repeat.set(rx || 1, ry || 1); return t; };
+  const plank = (base, line) => P => { P.fill(base); for (let y = 3; y < 16; y += 4) P.rect(0, y, 16, 1, line); P.speck(10, [line]); };
+  const T = {
+    floor: tx(16, 16, plank('#9a6b3e', '#74502c'), 3, 3),
+    wall: wood ? tx(16, 16, P => { P.fill('#a8784a'); for (let x = 3; x < 16; x += 4) P.rect(x, 0, 1, 16, '#82582f'); P.speck(8, ['#8e6238']); }, 4, 2)
+               : tx(16, 16, P => { P.fill('#e6dcc2'); P.speck(14, ['#d6c9aa', '#efe6cf']); P.rect(0, 12, 16, 4, '#8a5a32'); P.rect(0, 12, 16, 1, '#6b4426'); }, 4, 1),
+    beams: tx(16, 16, plank('#6b4a2a', '#4e3420'), 2, 2),
+    door: tx(16, 32, P => { P.fill('#7a4e2a'); for (let x = 3; x < 16; x += 4) P.rect(x, 0, 1, 32, '#5e3a1e'); P.rect(1, 1, 14, 1, '#5e3a1e'); P.rect(1, 30, 14, 1, '#5e3a1e'); P.disc(12, 17, 1, '#d8a632'); }),
+    straw: tx(16, 16, P => { P.fill('#d8b85a'); P.speck(40, ['#b8963a', '#ead07a']); P.rect(0, 5, 16, 1, '#8a6a2a'); P.rect(0, 11, 16, 1, '#8a6a2a'); }),
+    cloth: tx(16, 16, P => { P.fill('#a8443a'); for (let y = 0; y < 16; y += 4) for (let x = 0; x < 16; x += 4) P.rect(x + ((y / 4) % 2) * 2, y, 2, 2, '#c9625a'); }),
+  };
+  const lam = (map, color) => new T3.MeshLambertMaterial(map ? { map } : { color });
+  const box = (w, h, d, x, y, z, m, parent) => { const o = new T3.Mesh(new T3.BoxGeometry(w, h, d), m); o.position.set(x, y, z); (parent || g).add(o); return o; };
+  const thing = (key, x, z) => { const o = new T3.Group(); o.position.set(x, 0, z); o.userData.key = key; g.add(o); return o; };
+  const woodM = lam(null, '#7a5030'), darkM = lam(null, '#5a3a20');
+  box(W, .1, D, 0, -.05, 0, lam(T.floor)); box(W, .1, D, 0, H + .05, 0, lam(T.beams));
+  const wm = lam(T.wall); box(W, H, .1, 0, H / 2, -D / 2, wm); box(.1, H, D, -W / 2, H / 2, 0, wm); box(.1, H, D, W / 2, H / 2, 0, wm); box(W, H, .1, 0, H / 2, D / 2, wm);
+  // the window, showing whatever the sky is doing outside
+  const win = thing('window', 0, -D / 2 + .07), glass = new T3.Mesh(new T3.PlaneGeometry(1.2, .9), new T3.MeshBasicMaterial({ color: '#8fc9f2', fog: false })); glass.position.y = 1.6; win.add(glass); V3.roomGlass = glass;
+  for (const [w, h, x, y] of [[1.36, .08, 0, 2.09], [1.36, .08, 0, 1.11], [.08, .98, -.64, 1.6], [.08, .98, .64, 1.6], [1.2, .04, 0, 1.6], [.04, .9, 0, 1.6]]) box(w, h, .06, x, y, .02, darkM, win);
+  box(1.4, .06, .2, 0, 1.06, .08, woodM, win);
+  // the way out
+  const door = thing('door', 0, D / 2 - .07); box(1, 2, .06, 0, 1, 0, lam(T.door), door);
+  // a chair, always
+  const ch = thing('chair', 1.4, -1.1); box(.46, .06, .46, 0, .45, 0, woodM, ch); box(.46, .52, .06, 0, .74, -.2, woodM, ch);
+  for (const [x, z] of [[-.19, -.19], [.19, -.19], [-.19, .19], [.19, .19]]) box(.05, .45, .05, x, .225, z, darkM, ch);
+  // and one thing that tells you what kind of building this is
+  if (kind === 'bed'){ const b = thing('bed', -1.55, -1.2); box(1, .32, 2, 0, .16, 0, woodM, b); box(.96, .14, 1.4, 0, .39, .28, lam(T.cloth), b); box(.7, .12, .34, 0, .38, -.7, lam(null, '#efe8d8'), b); box(1, .7, .08, 0, .35, -1.02, darkM, b); }
+  else if (kind === 'hay'){ const b = thing('hay', -1.4, -1.5); box(1.1, .6, .6, 0, .3, 0, lam(T.straw), b); box(1.1, .6, .6, .2, .3, .7, lam(T.straw), b); box(1.1, .6, .6, .1, .9, .3, lam(T.straw), b); }
+  else if (kind === 'counter'){ const b = thing('counter', -1, -1.6); box(2.2, .95, .6, 0, .475, 0, woodM, b); for (const [x, c] of [[-.7, '#c94a5a'], [-.2, '#d8a632'], [.4, '#4c8a3a']]) box(.3, .25, .3, x, 1.07, 0, lam(null, c), b); }
+  else if (kind === 'pots'){ const b = thing('pots', -1.3, -1.6); box(2, .7, .5, 0, .35, 0, woodM, b); for (const x of [-.6, 0, .6]){ box(.3, .3, .3, x, .85, 0, lam(null, '#a8583a'), b); box(.22, .25, .22, x, 1.12, 0, lam(null, '#4c8a3a'), b); } }
+  else if (kind === 'desk'){ const b = thing('desk', -1.2, -1.4); box(1.5, .75, .75, 0, .375, 0, woodM, b); box(.4, .02, .3, -.3, .76, 0, lam(null, '#f4efe2'), b); box(.3, .02, .25, .2, .77, .1, lam(null, '#f4efe2'), b); }
+  else { const b = thing('bench', -1.3, -1.6); box(1.8, .9, .7, 0, .45, 0, woodM, b); const gear = new T3.Mesh(new T3.CylinderGeometry(.32, .32, .08, 10), lam(null, '#6a6a6a')); gear.rotation.x = Math.PI / 2; gear.position.set(.3, 1.25, 0); b.add(gear); box(.5, .1, .1, -.4, .95, .1, lam(null, '#6a6a6a'), b); }
+  box(1.6, .02, 1.1, 0, .01, .4, lam(null, '#8a3a32'));
+  const lampM = new T3.MeshBasicMaterial({ color: '#ffe3a8' }); box(.25, .2, .25, 0, H - .1, 0, lampM);
+  const lamp = new T3.PointLight('#ffd9a0', 8, 9, 1); lamp.position.set(0, H - .4, 0); g.add(lamp);
+  g.position.set(ROOM.x, 0, ROOM.z); V3.scene.add(g); V3.room = { g, id, kind };
+}
+function v3roomDrop(){
+  const r = V3.room; if (!r) return; V3.room = null; V3.roomGlass = null; V3.scene.remove(r.g);
+  r.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material){ if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
+}
+function v3place(x, z, yaw){ const [hx, hz] = v3where(); V3.rig.position.x += x - hx; V3.rig.position.z += z - hz; V3.goal = null; if (yaw != null && !V3.xr) V3.yaw = yaw; }
+function v3roomTick(){
+  if (trav.inside && !V3.room && !V3.anim){
+    v3roomBuild(trav.inside.id); v3place(ROOM.x, ROOM.z + 1.5, 0);
+    if (!nudged.room){ nudged.room = true; toast(V3.xr ? 'You’re inside. Point at things and pull the trigger. The door takes you back out.' : 'You’re inside. Click things to use them, and click the door (or walk into it) to head back out.'); }
+  } else if (!trav.inside && V3.room){ v3roomDrop(); v3place(trav.gx * S3, trav.gy * S3, null); }
+  if (V3.room){
+    if (V3.roomGlass) V3.roomGlass.material.color.copy(V3.scene.background);
+    const [hx, hz] = v3where(); if (hz > ROOM.z + ROOM.d / 2 - .65 && Math.abs(hx - ROOM.x) < .6) leaveInside();
+  }
+}
 function v3move(dx, dz){ const r = V3.rig.position, [hx, hz] = v3where(), m = .25;
   if (v3ok(hx + dx + Math.sign(dx) * m, hz)) r.x += dx; if (v3ok(hx, hz + dz + Math.sign(dz) * m)) r.z += dz; }
 function v3sky(){
@@ -3678,25 +3759,29 @@ function v3ray(rc){
   rhythmTap();
   const hit = v3pick(rc); if (hit && v3use(hit)) return true;
   const p = new V3.T3.Vector3();
-  if (rc.ray.intersectPlane(new V3.T3.Plane(new V3.T3.Vector3(0, 1, 0), 0), p) && p.distanceTo(V3.rig.position) < 40){ V3.goal = [p.x, p.z]; V3.ride = false; return true; }
+  if (rc.ray.intersectPlane(new V3.T3.Plane(new V3.T3.Vector3(0, 1, 0), 0), p) && p.distanceTo(V3.rig.position) < 40){ V3.goal = [p.x, p.z]; V3.ride = false; v3manual(); return true; }
   return false;
 }
 function v3pick(rc){
   const skip = o => { for (let q = o; q; q = q.parent){ if (q.userData.skip || q.visible === false) return true; } return o.isPoints || o.isLine || o === V3.vigM || o === V3.ring || (o.isSprite && o.userData.key === undefined); };
-  for (const h of rc.intersectObjects(V3.scene.children, true)){
+  const hits = rc.intersectObjects(V3.scene.children, true);
+  // land arrows draw on top of everything, so they win the click too
+  for (const h of hits) if (h.distance <= 40 && h.object.isSprite && typeof h.object.userData.key === 'string' && h.object.userData.key.startsWith('arrow') && h.object.visible) return { key: h.object.userData.key };
+  for (const h of hits){
     if (h.distance > 40) break; const o = h.object; if (skip(o)) continue;
     if (o.isSprite) return { key: o.userData.key };
     if (o.isInstancedMesh && o.userData.items && h.instanceId !== undefined){ const it = o.userData.items[h.instanceId], k = o.userData.kind;
       if (k === 'crop') return { gx: it[0].gx, gy: it[0].gy };
       if (k === 'tree') return { gx: Math.floor(it[0]), gy: Math.floor(it[1]) };
       if (k === 'ground'){ const gx = Math.floor(h.point.x / S3), gy = Math.floor(h.point.z / S3); return plots.has(gx + ',' + gy) ? { gx, gy } : null; } }
-    for (let q = o; q; q = q.parent) if (q.userData.tile) return { gx: q.userData.tile[0], gy: q.userData.tile[1] };
+    for (let q = o; q; q = q.parent){ if (q.userData.key !== undefined) return { key: q.userData.key }; if (q.userData.tile) return { gx: q.userData.tile[0], gy: q.userData.tile[1] }; }
     return null;
   }
   return null;
 }
 function v3use(h){
   const k = h.key;
+  if (V3.room){ if (k === 'door') leaveInside(); else if (ROOM_SAY[k]){ toast(ROOM_SAY[k]); if (A) chime([72, 76], .04); } return true; }
   if (typeof k === 'string' && k.startsWith('arrow')){ pickLand(k.slice(5)); return true; }
   if (k === 'sign'){ const [x, y] = signAt(); landTap(x, y - 8); return true; }
   if (trav.inside){ leaveInside(); return true; }
@@ -3705,11 +3790,11 @@ function v3use(h){
   else if (k && typeof k === 'object'){
     if (raid && raid.raiders.includes(k)){ travShoot(k); return true; }
     if (k === trav) return true;
-    if (animals.includes(k) || critters.includes(k)){ queueJob({ kind:'pet', who: k, gx: Math.floor(k.gx), gy: Math.floor(k.gy) }); V3.ride = !V3.xr; V3.goal = null; return true; }
+    if (animals.includes(k) || critters.includes(k)){ queueJob({ kind:'pet', who: k, gx: Math.floor(k.gx), gy: Math.floor(k.gy) }); V3.letGo = false; V3.goal = null; return true; }
     if (k.gx === undefined) return false; gx = Math.floor(k.gx); gy = Math.floor(k.gy);
   }
   if (gx === undefined || !(gx >= 0 && gy >= 0 && gx < NX && gy < NY)) return false;
-  queueJob({ kind:'go', gx, gy }); V3.ride = !V3.xr; V3.goal = null; return true;
+  queueJob({ kind:'go', gx, gy }); V3.letGo = false; V3.goal = null; return true;
 }
 const v3wait = ms => window.__v3ctx ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
 const v3ease = p => p < 0 ? 0 : p > 1 ? 1 : p * p * (3 - 2 * p);
@@ -3722,14 +3807,14 @@ function v3pads(dt){ // headset controllers
   const [lx, ly] = stick(L), [rx, ry] = stick(R), cam = V3.ren.xr.getCamera();
   // smooth walk with the left stick, toward where you look
   if (Math.hypot(lx, ly) > .15){ const f = new T3.Vector3(); cam.getWorldDirection(f); f.y = 0; f.normalize(); const sd = new T3.Vector3(-f.z, 0, f.x), sp = 2.6 * dt;
-    v3move((f.x * -ly + sd.x * lx) * sp, (f.z * -ly + sd.z * lx) * sp); V3.vig = Math.min(1, V3.vig + dt * 4); } else V3.vig = Math.max(0, V3.vig - dt * 3);
+    v3manual(); v3move((f.x * -ly + sd.x * lx) * sp, (f.z * -ly + sd.z * lx) * sp); V3.vig = Math.min(1, V3.vig + dt * 4); } else V3.vig = Math.max(0, V3.vig - dt * 3);
   // snap turn on the right stick
   if (Math.abs(rx) > .7 && V3.snapArmed){ V3.snapArmed = false; const [hx, hz] = v3where(), a = rx > 0 ? -Math.PI / 4 : Math.PI / 4, r = V3.rig;
     const ox = r.position.x - hx, oz = r.position.z - hz, c = Math.cos(a), s = Math.sin(a); r.position.x = hx + ox * c + oz * s; r.position.z = hz - ox * s + oz * c; r.rotation.y += a; }
   if (Math.abs(rx) < .3) V3.snapArmed = true;
   // teleport: push the right stick forward, aim, let go
   if (ry < -.6 && Rc){ V3.aiming = true; v3aim(Rc); }
-  else if (V3.aiming && ry > -.3){ V3.aiming = false; V3.arc.visible = V3.ring.visible = false; if (V3.aimHit){ const [hx, hz] = v3where(); V3.rig.position.x += V3.aimHit[0] - hx; V3.rig.position.z += V3.aimHit[1] - hz; } }
+  else if (V3.aiming && ry > -.3){ V3.aiming = false; V3.arc.visible = V3.ring.visible = false; if (V3.aimHit){ v3manual(); const [hx, hz] = v3where(); V3.rig.position.x += V3.aimHit[0] - hx; V3.rig.position.z += V3.aimHit[1] - hz; } }
   V3.vigM.material.opacity = V3.vig * .85;
   const Lb = (L && L.buttons) || [], Rb = (R && R.buttons) || [];
   if (v3edge('x', Lb[4])) v3togglePanel('mixer');
@@ -3858,11 +3943,11 @@ function v3frame(t, xf){
     const sig = [NX, NY, Object.keys(state.upgrades).length, state.chopped.length, state.page, coop.visiting].join(',');
     if (sig !== V3.sig){ V3.sig = sig; v3buildStatic(); V3.cropSig = ''; }
     let cs = ''; for (const [k, pl] of plots) cs += k + (pl.p >= 1 ? 2 : pl.p >= .45 ? 1 : 0); if (cs !== V3.cropSig){ V3.cropSig = cs; v3crops(); }
-    if (V3.xr) v3pads(dt);
+    if (V3.xr){ v3pads(dt); if (v3follow(dt)) V3.vigM.material.opacity = V3.vig * .85; }
     else {
       const k = V3.keys, f = (k.w || k.arrowup ? 1 : 0) - (k.s || k.arrowdown ? 1 : 0), sd = (k.d || k.arrowright ? 1 : 0) - (k.a || k.arrowleft ? 1 : 0), sp = (k.shift ? 5 : 3) * dt, cy = Math.cos(V3.yaw), sy = Math.sin(V3.yaw);
-      if (f || sd){ V3.goal = null; V3.ride = false; v3move((-sy * f + cy * sd) * sp, (-cy * f - sy * sd) * sp); }
-      else if (V3.ride){ if (!(trav.job || jobs.length || (trav.route && trav.route.length)) || trav.inside) V3.ride = false; else { const r = V3.rig.position, q = 1 - Math.exp(-dt * 10); r.x += (trav.gx * S3 - r.x) * q; r.z += (trav.gy * S3 - r.z) * q; } }
+      if (f || sd){ V3.goal = null; V3.ride = false; v3manual(); v3move((-sy * f + cy * sd) * sp, (-cy * f - sy * sd) * sp); }
+      else if (v3follow(dt)){}
       else if (V3.goal){ const r = V3.rig.position, dx = V3.goal[0] - r.x, dz = V3.goal[1] - r.z, d = Math.hypot(dx, dz); if (d < .1) V3.goal = null; else { const s = Math.min(d, 3 * dt), bx = r.x, bz = r.z; v3move(dx / d * s, dz / d * s); if (Math.hypot(r.x - bx, r.z - bz) < s * .2) V3.goal = null; } }
       V3.rig.rotation.y = V3.yaw; V3.cam.rotation.set(V3.pitch, 0, 0, 'YXZ');
       // the zoom from the map down to your eyes, and back up
@@ -3872,7 +3957,8 @@ function v3frame(t, xf){
     }
     // you are the traveler: keep the farm's traveler on your spot unless it is off working
     const [px, pz] = v3where();
-    if (trav.on && !V3.ride && !trav.build && !trav.chop && !trav.inside && !trav.job && !jobs.length){ trav.gx = px / S3; trav.gy = pz / S3; trav.route = []; trav.wait = Math.max(trav.wait, 5); }
+    v3roomTick();
+    if (trav.on && !(trav.route && trav.route.length) && !trav.build && !trav.chop && !trav.inside && !trav.job && !jobs.length){ trav.gx = px / S3; trav.gy = pz / S3; trav.route = []; trav.wait = Math.max(trav.wait, 5); }
     v3actors(); v3sky();
     V3.mats.water && (V3.tex.water.offset.x = (T * .04) % 1, V3.tex.water.offset.y = (T * .015) % 1);
     if (V3.mill) V3.mill.rotation.z = -(T * (.6 + eff('nature') * 1.5)) % (Math.PI * 2);
@@ -3891,7 +3977,7 @@ async function v3toggle(){
     try {
       if (xr) await V3.xr.end().catch(() => {});
       else if (!RM){ V3.anim = { k:'out', t0:null, dur:700 }; await v3wait(380); v3fade(true); await v3wait(320); }
-      V3.on = false; V3.anim = null; V3.ride = false; V3.ren.setAnimationLoop(null); V3.cv.style.display = 'none'; document.getElementById('scene').style.display = ''; trav.wait = 2; v3btns(); resize();
+      V3.on = false; V3.anim = null; V3.ride = false; v3roomDrop(); V3.ren.setAnimationLoop(null); V3.cv.style.display = 'none'; document.getElementById('scene').style.display = ''; trav.wait = 2; v3btns(); resize();
       if (!RM && !xr){ cam.follow = trav; cam.z = cam.tz = ZMAX; cam.rate = 3; await v3wait(60); v3fade(false); cam.follow = null; cam.tx = 0; cam.ty = 0; cam.tz = ZFIT; cam.rate = 1.4; setFollowBtn(); }
       else v3fade(false);
     } finally { V3.busy = false; }

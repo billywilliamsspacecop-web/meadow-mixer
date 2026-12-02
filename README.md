@@ -28,13 +28,14 @@ Replace `index.html` in the repository with the new version. Saved farms keep wo
 
 Press **Step in** in the bottom bar to walk the farm as the traveler in 3D. Press **Map view** to go back.
 
-- **On a computer:** WASD or the arrow keys walk (Shift to hurry), drag to look, Esc leaves. Click the ground to walk there. Click a tree, crop, building, animal, find, land arrow or signpost to use it, the same as tapping it on the map; you ride along with the traveler while it works.
+- **On a computer:** WASD or the arrow keys walk (Shift to hurry), drag to look, Esc leaves. Click the ground to walk there. Click a tree, crop, building, animal, find, land arrow or signpost to use it, the same as tapping it on the map. You are the traveler: when it walks off to do a job, you walk with it, and walking yourself cancels the walk.
+- **Going inside:** click a house, barn or other building and you step into a small room with a window, a chair and one thing that fits the building (a bed, hay, a counter, a workbench). Click things to use them; click the door or walk into it to head back out.
 - Stepping in zooms the map down onto the traveler and lands you at eye level; Map view zooms back out.
 - **In a headset:** **Enter VR** appears next to Step in when the browser can see a headset. Use the GitHub Pages address (https), because VR does not start inside the Claude preview.
   - Left stick walks toward where you look, with a dark ring at the edges to ease motion sickness.
   - Right stick left/right turns 45 degrees.
   - Right stick forward aims a teleport arc; let go to jump. It turns red where you can't land.
-  - Point the right hand and pull the **trigger** to use what you point at: trees, crops, buildings, animals, finds, land arrows, the signpost. The ray turns gold over anything usable.
+  - Point the right hand and pull the **trigger** to use what you point at: trees, crops, buildings, animals, finds, land arrows, the signpost. The ray turns gold over anything usable. You are the traveler here too: you glide along while it walks to the job (the dark ring eases the motion), and touching the stick takes over. Inside a building, the door takes you back out.
   - **X** pulls up the radio (Mixer) in front of you; trigger a slider to set it. Its lamp blinks on the beat. **Y** pulls up the Journal: turn pages, buy hints and build from it. Press the same button again to put it away.
 - The 3D view uses three.js 0.162.0 from cdn.jsdelivr.net, loaded only when you press Step in.
 - Not in VR yet: audio that comes from where things are, and wrist-mounted boards (they float in front of you for now).
@@ -49,8 +50,8 @@ Two farmers, two towns, one road between them.
 
 Each player keeps their own farm and save. Your friend's town lies east, past the fog.
 
-- **Picking land:** every finished build earns a pick. Glowing arrows appear at the east and south edges; tap one to open land that way. Untouched picks get used on their own after a while.
-- **Finding each other:** the towns start 8 rows apart. Every row either player opens to the east closes the gap, and the HUD pill shows how far is left. Chimney smoke beyond the east fog shows where your friend is.
+- **Picking land:** every finished build earns a pick. Glowing arrows appear at the east and south edges; tap one to lift three rows of cloud that way. The map now reaches 48 rows each way. Untouched picks get used on their own after a while.
+- **Finding each other:** the towns start 24 rows apart. Every row either player opens to the east closes the gap, and the HUD pill shows how far is left. Chimney smoke beyond the east fog shows where your friend is.
 - **Places in the fog:** a ruined tower, a hermit's hut, a quarry, an old camp, a chapel and a keeper's hut sit out in the fog, waiting for whoever builds toward them.
 - **Once you meet:** a signpost and road appear at the east edge. Tap it (or press **Visit** in Settings) to walk over to your friend's town. What you grow there goes into their barn, and **Head home** brings your own farm back. **Send 5 grain** sends a gift down the road.
 
