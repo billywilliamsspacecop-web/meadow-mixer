@@ -190,6 +190,8 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .start button{font-family:var(--display);font-size:17px;background:var(--amber);color:#2a1e08;border:0;border-radius:4px;padding:9px 18px;box-shadow:0 3px 0 #9a6f22;cursor:pointer}
 .toast{position:absolute;left:50%;top:var(--tt,58px);transform:translateX(-50%);width:max-content;max-width:var(--tw,calc(100% - 32px));text-wrap:balance;background:var(--panel-hi);border:2px solid var(--amber);border-radius:4px;box-shadow:0 3px 0 var(--shadow);padding:8px 12px;font-size:13px;line-height:1.4;text-align:center;pointer-events:none;transition:opacity .25s}
 .toast[data-show="false"]{opacity:0}
+.placebar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:7;width:min(340px,calc(100% - 24px));background:#efe2c0;color:#3a2814;border:2px solid #a8885a;border-radius:5px;box-shadow:0 4px 0 var(--shadow);padding:8px 10px;font-family:Georgia,'Times New Roman',serif;text-align:center;font-size:14px}
+.placebar .pbb{display:flex;gap:8px;justify-content:center;margin-top:6px}.placebar button{font:inherit;padding:6px 14px;border-radius:4px;cursor:pointer}.placebar .quiet{background:transparent;border:1px solid #a8885a;color:#3a2814}.placebar button:disabled{opacity:.5;cursor:default}
 .askcard{position:absolute;left:50%;top:var(--ct,96px);max-height:calc(100% - var(--ct,96px) - 16px);overflow-y:auto;transform:translateX(-50%);z-index:8;width:min(340px,calc(100% - 32px));background:#efe2c0;color:#3a2814;border:2px solid #a8885a;border-radius:5px;box-shadow:0 4px 0 var(--shadow);padding:10px 12px 12px;font-family:Georgia,'Times New Roman',serif;text-align:center;animation:askin .2s ease-out}
 .askcard b{display:block;font-family:var(--display);font-size:18px;margin-bottom:4px;color:#3a2814}
 .askcard p{margin:0 0 10px;font-size:13px;line-height:1.4}
@@ -364,7 +366,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 4.7</p>
+    <p class="tver">Version 4.8</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -449,6 +451,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
   </nav>
 
   <div class="toast" id="toast" role="status" data-show="false"></div>
+  <div class="placebar" id="placeBar" hidden><span id="placeTxt"></span><div class="pbb"><button class="buy" type="button" id="placeGo">Build here</button><button class="quiet" type="button" id="placeNo">Cancel</button></div></div>
   <div class="askcard" id="askCard" role="dialog" aria-labelledby="askT" hidden><b id="askT"></b><p id="askP"></p><div class="askb" id="askB"></div></div>
   <div class="raidpop" id="raidPop" role="status" hidden><b id="raidPopT">Raiders!</b><span id="raidPopS"></span></div>
   <div class="mg" id="mg" hidden></div>
@@ -473,7 +476,7 @@ let N = 10, NX = 10, NY = 10; const MAXN = 112, LAND_STEP = 3; // each pick lift
 
 /* ---------------- state ---------------- */
 const LS = 'meadow-mixer-v1';
-const state = { levels:{music:.55, nature:.35, water:.3, effects:.4, magic:.55}, tone:0, all:true, grain:0, beats:{}, upgrades:{}, introSeen:false, hints:{}, told:{}, page:0, chopped:[], queued:[], graves:[], dead:0, coal:0, finds:{}, grow:null, picks:0, trail:0, backCut:0, rebuilt:{}, lampOff:{} };
+const state = { levels:{music:.55, nature:.35, water:.3, effects:.4, magic:.55}, tone:0, all:true, grain:0, beats:{}, upgrades:{}, introSeen:false, hints:{}, told:{}, page:0, chopped:[], queued:[], graves:[], dead:0, coal:0, finds:{}, grow:null, picks:0, trail:0, backCut:0, rebuilt:{}, lampOff:{}, place:{}, torn:{} };
 try {
   const s = JSON.parse(localStorage.getItem(LS) || 'null');
   if (s) {
@@ -484,6 +487,8 @@ try {
     state.backCut = Math.max(0, Math.min(10, s.backCut | 0));
     state.lampOff = {}; if (s.lampOff && typeof s.lampOff === 'object') for (const k in s.lampOff) if (/^\d{1,3},\d{1,3}$/.test(k) && s.lampOff[k] === true) state.lampOff[k] = true;
     state.rebuilt = {}; if (s.rebuilt && typeof s.rebuilt === 'object') for (const k in s.rebuilt) if (s.rebuilt[k] === true) state.rebuilt[k] = true;
+    state.place = {}; if (s.place && typeof s.place === 'object') for (const k in s.place){ const v = s.place[k]; if (Array.isArray(v) && v.length === 2 && v.every(n => Number.isInteger(n) && Math.abs(n) <= 120)) state.place[k] = [v[0], v[1]]; }
+    state.torn = {}; if (s.torn && typeof s.torn === 'object') for (const k in s.torn) if (s.torn[k] === true) state.torn[k] = true;
     if (Array.isArray(s.queued)) for (const id of s.queued) if (typeof id === 'string'){ if (id.startsWith('rb_')) state.rebuilt[id.slice(3)] = true; else state.upgrades[id] = true; }
   }
 } catch (e) {}
@@ -628,6 +633,17 @@ const CLEAR_FOR = { barn:[[11,10]] };
 const ORCHARD = [[9,11],[10,12],[11,11],[12,12]], LAMPS = [[3,16],[5,16],[3,20],[5,20]], BRIDGE = [8,5], BRIDGE_PLOTS = [[10,2],[11,2],[10,3],[11,3]];
 const PEN = [0, 10, 3, 12];
 const SHOW = { clear:[1,7.5], lanterns:[3.5,5], grove:[6,8.5], river:[8,4], mill:[1,4], barn:[10.5,10.5], coop:[6.5,11], bridge:[9.5,3.5], sheep:[1.5,11], orchard:[10.5,11.5], hives:[6,12.5], greenhouse:[12,3.5], houses:[5,17.5], market:[5.5,17], well:[3.5,18], factory:[19,11.5], railway:[8,15], lamps:[4,18], watertower:[21,3], townhall:[6.5,21], rowhouses:[10.5,21], mine:[24,3], canal:[23,8], miners:[22,17], textile:[25,20.5], telegraph:[7,24], clothier:[12,25], gasworks:[27,12], gaslamps:[12,20], bandstand:[9,28], steelworks:[29,18.5], ironbridge:[27,7], locoworks:[15.5,17], powerstation:[30.5,25], elights:[14,18], tram:[4,24], exhibition:[19.5,31.5], airship:[16,16], fireworks:[14,22] };
+// buildings the player places: each keeps its shape and is moved as a whole from its first spot
+const SITES0 = JSON.parse(JSON.stringify(SITES)), EXTRA0 = JSON.parse(JSON.stringify(EXTRA_BLOCK)), SHOW0 = JSON.parse(JSON.stringify(SHOW)), CLEAR0 = JSON.parse(JSON.stringify(CLEAR_FOR));
+const MOVABLE = new Set(Object.keys(SITES).filter(id => id !== 'canal')); // the wharf has to sit on the brook
+function placeOff(id){ const v = state.place && state.place[id]; return Array.isArray(v) ? v : [0, 0]; }
+function applyPlaces(){
+  for (const id of MOVABLE){
+    const [dx, dy] = placeOff(id), sh = ([x, y]) => [x + dx, y + dy];
+    SITES[id] = SITES0[id].map(sh); if (EXTRA0[id]) EXTRA_BLOCK[id] = EXTRA0[id].map(sh); if (SHOW0[id]) SHOW[id] = sh(SHOW0[id]); if (CLEAR0[id]) CLEAR_FOR[id] = CLEAR0[id].map(sh);
+  }
+}
+applyPlaces();
 const TPOLES = [[[5,17],[5,21],[5,25],[5,29],[5,33]], [[17,6],[21,6],[25,6],[29,6],[33,6]]];
 const GLAMPS = [[3,23],[3,26],[3,29],[17,8],[21,8],[25,9]], ELIGHTS = [[8,16],[12,16],[8,20],[14,20],[20,16],[24,16],[28,16],[6,26],[10,30]];
 const IBRIDGE = [27,7];
@@ -692,8 +708,8 @@ function rebuiltTick(){
 const WILD_P = .36, NO_WILD = new Set();
 (function(){
   const add = (gx, gy) => NO_WILD.add(gx + ',' + gy);
-  for (const id in SITES) for (const [gx, gy] of SITES[id]){ add(gx, gy); add(gx + 1, gy); add(gx - 1, gy); add(gx, gy + 1); add(gx, gy - 1); }
-  for (const id in EXTRA_BLOCK) for (const [gx, gy] of EXTRA_BLOCK[id]) add(gx, gy);
+  for (const id in SITES0) for (const [gx, gy] of SITES0[id]){ add(gx, gy); add(gx + 1, gy); add(gx - 1, gy); add(gx, gy + 1); add(gx, gy - 1); }
+  for (const id in EXTRA0) for (const [gx, gy] of EXTRA0[id]) add(gx, gy);
   for (const [gx, gy] of [...ORCHARD, ...LAMPS, ...BRIDGE_PLOTS, ...WIDEN, ...LANTERNS, ...GROVE_PLOTS, BRIDGE, MILL, ...TPOLES.flat(), ...GLAMPS, ...ELIGHTS, IBRIDGE]) add(gx, gy);
   for (const f of FINDS){ add(f.gx, f.gy); add(f.gx + 1, f.gy); add(f.gx, f.gy + 1); }
   for (let gy = PEN[1]; gy <= PEN[3]; gy++) for (let gx = PEN[0]; gx <= PEN[2]; gx++) add(gx, gy);
@@ -954,6 +970,7 @@ function buildObjects(){
   }
   const U = state.upgrades;
   for (const id in SITES) if (U[id]) SITES[id].forEach(([gx, gy], n) => objects.push({ k: gx + gy + .45 + (id === 'factory' || id === 'rowhouses' ? .5 : 0), type:'struct', id, gx, gy, n }));
+  for (const id of state.queued) if (SITES[id] && !U[id]) for (const [gx, gy] of SITES[id]) if (gx < NX && gy < NY) objects.push({ k: gx + gy + .45, type:'csite', id, gx, gy });
   if (U.lamps) for (const [gx, gy] of LAMPS) objects.push({ k: gx + gy + .2, type:'lamp', gx, gy });
   const inMap = (gx, gy) => gx < NX && gy < NY;
   if (U.telegraph) for (const ch of TPOLES) for (const [gx, gy] of ch) if (inMap(gx, gy)) objects.push({ k: gx + gy + .2, type:'pole', kind:'tpole', gx, gy });
@@ -1588,7 +1605,7 @@ function syncActors(){
     folks.push({ kind:'neighbor', gx: sx + .5, gy: sy + .5, route:[], wait: rnd(1, 4), x:0, y:0, k:0, step:false, t: Math.random() * 3, pal: FOLK_PALS[(folks.length + (state.dead || 0)) % FOLK_PALS.length], name: FOLK_NAMES[(folks.length + (state.dead || 0)) % FOLK_NAMES.length], goal:null });
   }
   const add = (kind, n, box, sp) => { for (let i = 0; i < n; i++){ const a = { kind, gx: rnd(box[0], box[1]), gy: rnd(box[2], box[3]), tx:0, ty:0, wait: rnd(0, 3), sp, box, t: Math.random() * 5, dir: 1, x:0, y:0, k:0 }; a.tx = a.gx; a.ty = a.gy; animals.push(a); } };
-  if (U.coop && !animals.some(a => a.kind === 'chicken')) add('chicken', 4, [5.15, 7.85, 10.15, 10.9], .7);
+  if (U.coop && !animals.some(a => a.kind === 'chicken')){ const [dx, dy] = placeOff('coop'); add('chicken', 4, [5.15 + dx, 7.85 + dx, 10.15 + dy, 10.9 + dy], .7); }
   if (U.sheep && !animals.some(a => a.kind === 'sheep')) add('sheep', 4, [PEN[0] + .5, PEN[2] - .4, PEN[1] + .5, PEN[3] - .3], .35);
 }
 function folkFell(f){
@@ -1732,7 +1749,7 @@ function update(dt){
   for (const f of folks) folkTick(f, dt);
   for (const a of animals) animalTick(a, dt);
   trainTick(dt);
-  if (!intro && U.coop){ if (!eggAt) eggAt = T + 40; if (T >= eggAt){ eggAt = T + 40; const [cx, cy] = ctr(6, 11); addGrain(1, cx, cy - 12); if (A) chime([79, 84], .06); } }
+  if (!intro && U.coop){ if (!eggAt) eggAt = T + 40; if (T >= eggAt){ eggAt = T + 40; const [cx, cy] = ctr(SITES.coop[0][0], SITES.coop[0][1]); addGrain(1, cx, cy - 12); if (A) chime([79, 84], .06); } }
   if (!intro && U.market){ const mk = 30 / (U.textile ? 2 : 1) / (U.powerstation ? 1.5 : 1); if (!marketAt) marketAt = T + mk; if (T >= marketAt){ marketAt = T + mk; const [cx, cy] = ctr(SITES.market[0][0], SITES.market[0][1]); addGrain(1, cx, cy - 18); } }
   if (!intro) industryTick(dt);
   coopTick(dt); landTick(dt);
@@ -1876,6 +1893,7 @@ function draw(){
     else if (o.type === 'lantern') lanternPost(o.gx, o.gy, lampOn(o.gx, o.gy) ? night : 0);
     else if (o.type === 'mill') mill(o.gx, o.gy);
     else if (o.type === 'struct') struct(o);
+    else if (o.type === 'csite') csiteDraw(o);
     else if (o.type === 'otree') otree(o, sway(o.seed));
     else if (o.type === 'lamp') lampPost(o.gx, o.gy);
     else if (o.type === 'raise') raiseFrame();
@@ -1893,7 +1911,7 @@ function draw(){
   while (ai < acts.length) drawActor(acts[ai++]);
   bulletsDraw();
   blit(frontC);
-  insideIcon(); buildBar();
+  insideIcon(); buildBar(); placeGhost();
   blit(edgeC);
   for (const c of edgeClouds){
     const x = c.x + Math.sin(T * .07 + c.s * 6.3) * 10, y = c.y + Math.sin(T * .05 + c.s * 4) * 3;
@@ -3339,7 +3357,7 @@ if (devHead) devHead.addEventListener('click', () => {
   if (devTaps.length >= 5){ devTaps = []; const on = devRow.hidden; devOn(on); toast(on ? 'Developer mode on. It’s at the bottom of Settings.' : 'Developer mode hidden.'); }
 });
 function devRefresh(){
-  trav.build = null; trav.route = []; trav.job = null; jobs.length = 0; if (trav.inside) leaveInside();
+  trav.build = null; trav.route = []; trav.job = null; jobs.length = 0; if (trav.inside) leaveInside(); placing = null; placeUI();
   setEra(); NX = 0; NY = 0; coopRefresh(-1); save();
 }
 // Skipping forward plays the skipped pages out as a player would: every build done, each land pick spent
@@ -3353,7 +3371,7 @@ function devPickDir(){
 function devPlayPage(q){
   let n = 0, opened = 0;
   for (const x of pageBeats(q)) state.beats[x.id] = true;
-  for (const u of pageUps(q)){ state.told[u.id] = true; if (!state.upgrades[u.id]){ state.upgrades[u.id] = true; n++; } }
+  for (const u of pageUps(q)){ state.told[u.id] = true; delete state.torn[u.id]; if (!state.upgrades[u.id]){ state.upgrades[u.id] = true; n++; } }
   state.picks = Math.min(40, (state.picks | 0) + n);
   while (state.picks > 0 && pickDirs().length){ const d = devPickDir(); state.picks--; state.grow[d] += LAND_STEP; if (d === 'e') state.trail = (state.trail | 0) + LAND_STEP; opened++; }
   setReach(true); return { n, opened };
@@ -3385,7 +3403,7 @@ function devJump(p){
   }
   // going back: pages before this one count as finished; this page and later start fresh
   for (const x of BEATS) if (x.page < p) state.beats[x.id] = true; else delete state.beats[x.id];
-  for (const u of UPGRADES) if (u.page < p) state.upgrades[u.id] = true; else delete state.upgrades[u.id];
+  for (const u of UPGRADES){ delete state.torn[u.id]; if (u.page < p) state.upgrades[u.id] = true; else delete state.upgrades[u.id]; }
   for (let q = 0; q < PAGES.length; q++) if (q < p) state.told['page' + q] = true; else delete state.told['page' + q];
   delete state.told.ending; state.queued = []; state.page = p; viewPage = p; state.grow = { e: 0, s: 0 };
   devRefresh(); toast(`Jumped to page ${p + 1}: ${PAGES[p].name}.`);
@@ -3764,9 +3782,10 @@ function renderJournal(){
     if (built) btn = '<span class="chip found">Built</span>';
     else if (state.queued.includes(up.id)) btn = '<span class="chip">Building…</span>';
     else if (!open) btn = '<button class="buy" disabled>Locked</button>';
-    else btn = `<button class="buy" data-up="${up.id}" ${state.grain < up.cost || state.coal < (up.coal || 0) ? 'disabled' : ''}>Build · ${up.cost} grain${up.coal ? ' · ' + up.coal + ' coal' : ''}</button>`;
-    const short = !built && open && (state.grain < up.cost || state.coal < (up.coal || 0));
-    li.innerHTML = `<div class="row"><b>${up.name}</b>${btn}</div><p>${up.desc}${!built && !open ? ' Find a hidden beat to unlock it.' : ''}${short ? ` Needs ${up.cost} grain${up.coal ? ' and ' + up.coal + ' coal' : ''}.` : ''}</p>`;
+    else { const c = upCost(up); btn = `<button class="buy" data-up="${up.id}" ${state.grain < c.g || state.coal < c.c ? 'disabled' : ''}>${state.torn[up.id] ? 'Rebuild' : 'Build'} · ${c.g} grain${c.c ? ' · ' + c.c + ' coal' : ''}</button>`; }
+    const c = upCost(up), short = !built && open && (state.grain < c.g || state.coal < c.c), torn = !built && state.torn[up.id] && !state.queued.includes(up.id);
+    const tear = built && MOVABLE.has(up.id) && !coopGuest ? `<div class="hintrow"><button class="hintbtn" type="button" data-tear="${up.id}">Tear down</button></div>` : '';
+    li.innerHTML = `<div class="row"><b>${up.name}</b>${btn}</div><p>${torn ? 'Torn down. Rebuild it anywhere you like. ' : ''}${up.desc}${!built && !open ? ' Find a hidden beat to unlock it.' : ''}${short ? ` Needs ${c.g} grain${c.c ? ' and ' + c.c + ' coal' : ''}.` : ''}</p>${tear}`;
     ul.appendChild(li);
   }
   const turn = document.getElementById('turnBtn'), note = document.getElementById('doneNote'), done = pageDone(p);
@@ -3781,6 +3800,7 @@ function renderJournal(){
     state.grain -= c; state.hints[id] = l; save(); setGrain(); renderJournal();
   }));
   ul.querySelectorAll('button[data-up]').forEach(btn => btn.addEventListener('click', () => buy(btn.dataset.up)));
+  ul.querySelectorAll('button[data-tear]').forEach(btn => btn.addEventListener('click', () => { const id = btn.dataset.tear, up = UPGRADES.find(u => u.id === id); if (up) ask(`Tear down “${up.name}”?`, 'It comes down and stops working until it is rebuilt. You can rebuild it from this page for half price, wherever you like.', [{ label:'Tear it down', fn: () => tearDown(id) }, { label:'Keep it', quiet: true }]); }));
   renderFinds();
 }
 document.getElementById('pgPrev').addEventListener('click', () => { viewPage = Math.max(0, viewPage - 1); renderJournal(); });
@@ -3797,12 +3817,109 @@ function discover(id){
   startParty();
   addDot();
 }
-function buy(id){
-  const up = UPGRADES.find(u => u.id === id); if (!up || up.page > state.page || state.upgrades[id] || state.queued.includes(id) || (up.needs && !state.beats[up.needs]) || state.grain < up.cost || state.coal < (up.coal || 0)) return;
-  state.grain -= up.cost; state.coal -= up.coal || 0; setCoal(); state.queued.push(id); setGrain(); save(); renderJournal();
-  const ahead = state.queued.length - 1;
-  toast(ahead ? `“${up.name}” is next in line. The traveler will build it after the job in hand.` : `The traveler heads off to build “${up.name}”.${folks.length ? ' The neighbors pitch in, so it goes quicker.' : ''}`);
+function upCost(up){ return state.torn[up.id] ? { g: Math.ceil(up.cost / 2), c: Math.ceil((up.coal || 0) / 2) } : { g: up.cost, c: up.coal || 0 }; }
+function buy(id, here){
+  const up = UPGRADES.find(u => u.id === id); if (!up || up.page > state.page || state.upgrades[id] || state.queued.includes(id) || (up.needs && !state.beats[up.needs])) return;
+  const c = upCost(up); if (state.grain < c.g || state.coal < c.c) return;
+  if (!here && MOVABLE.has(id) && !coopGuest && !(typeof V3 !== 'undefined' && V3.on && V3.xr)){ startPlacing(id); return; }
+  state.grain -= c.g; state.coal -= c.c; setCoal(); state.queued.push(id); setGrain(); save(); renderJournal(); buildObjects();
+  const ahead = state.queued.length - 1, nm = (state.torn[id] ? 'Rebuild ' : '') + `“${up.name}”`;
+  toast(ahead ? `${nm} is next in line. The traveler will build it after the job in hand.` : `The traveler heads off to build ${state.torn[id] ? 'it again' : nm}.${folks.length ? ' The neighbors pitch in, so it goes quicker.' : ''}`);
   if (A) chime([67, 72], .06);
+}
+/* ---------------- placing a building ----------------
+   Buying a building puts a construction site on the map. Tap the map or drag the site to move it, then press Build here. */
+let placing = null;
+const placeBar = document.getElementById('placeBar'), placeTxt = document.getElementById('placeTxt'), placeGo = document.getElementById('placeGo');
+function placeTiles(id, dx, dy){ const sh = ([x, y]) => [x + dx, y + dy]; return SITES0[id].map(sh).concat((EXTRA0[id] || []).map(sh)); }
+function placeOK(id, dx, dy){
+  const taken = new Set();
+  for (const o in SITES) if (o !== id && (state.upgrades[o] || state.queued.includes(o))) for (const [x, y] of SITES[o].concat(EXTRA_BLOCK[o] || [])) taken.add(x + ',' + y);
+  const home = dx === 0 && dy === 0;
+  for (const [x, y] of placeTiles(id, dx, dy)){
+    if (x < 0 || y < 0 || x >= NX || y >= NY) return false;
+    const k = x + ',' + y; if (taken.has(k)) return false;
+    if (home) continue; // the building's own first spot is always kept clear for it
+    const t = grid[y][x]; if (t !== '.' && t !== 'f' && t !== 'C') return false;
+    if (x <= 4 && y <= 3) return false; // the cottage yard
+    if (placeKeep().has(k) || plots.has(k) || FINDS.some(f => f.gx === x && f.gy === y)) return false;
+    if (blocked.has(k)) return false;
+  }
+  return true;
+}
+let keepSet = null; // ground kept for things that always go in the same place: the orchard, the pen, bridges, lamps, rails and the wharf
+function placeKeep(){
+  if (keepSet) return keepSet; keepSet = new Set(); const add = (x, y) => keepSet.add(x + ',' + y);
+  for (const [x, y] of [...ORCHARD, ...LAMPS, ...BRIDGE_PLOTS, ...WIDEN, ...LANTERNS, ...GROVE_PLOTS, ...GROVE_FELL, BRIDGE, MILL, ...TPOLES.flat(), ...GLAMPS, ...ELIGHTS, IBRIDGE, ...SITES0.canal, ...(EXTRA0.canal || [])]) add(x, y);
+  for (let y = PEN[1]; y <= PEN[3]; y++) for (let x = PEN[0]; x <= PEN[2]; x++) add(x, y);
+  for (let x = 0; x < MAXN; x++) add(x, 15); // the railway
+  return keepSet;
+}
+function placeSet(gx, gy){
+  if (!placing) return; const a = SITES0[placing.id][0];
+  placing.dx = gx - a[0]; placing.dy = gy - a[1]; placing.ok = placeOK(placing.id, placing.dx, placing.dy); placeUI();
+}
+function placeUI(){
+  if (!placing){ placeBar.hidden = true; return; }
+  const up = UPGRADES.find(u => u.id === placing.id);
+  placeBar.hidden = false; placeGo.disabled = !placing.ok;
+  placeTxt.textContent = placing.ok ? `${up.name}: a good spot.` : `${up.name}: something is in the way.`;
+}
+function startPlacing(id){
+  const [dx0, dy0] = placeOff(id); let best = null;
+  // start where it stood before, or at its first spot, or the nearest clear ground to that
+  for (const [dx, dy] of [[dx0, dy0], [0, 0]]) if (!best && placeOK(id, dx, dy)) best = [dx, dy];
+  if (!best) for (let r = 1; r < 30 && !best; r++) for (let ox = -r; ox <= r && !best; ox++) for (const oy of [-r, r]) if (!best && placeOK(id, dx0 + ox, dy0 + oy)) best = [dx0 + ox, dy0 + oy];
+  if (!best) best = [dx0, dy0];
+  placing = { id, dx: best[0], dy: best[1] }; placing.ok = placeOK(id, placing.dx, placing.dy);
+  for (const e of [journalEl, settingsEl]) e.hidden = true; if (!pairOK()) mixerEl.hidden = true; resize();
+  const a = SITES0[id][0], [cx, cy] = ctr(a[0] + placing.dx, a[1] + placing.dy);
+  showFocus = { x: cx, y: cy, focus: true }; cam.follow = showFocus; cam.tz = Math.max(cam.z, 2); cam.rate = 2; showUntil = T + 2.5; setFollowBtn();
+  placeUI(); if (!state.told.placing){ state.told.placing = true; save(); toast('Tap the map, or drag the construction site, to choose where it goes. Then press Build here.'); }
+}
+function placeDone(go){
+  const p = placing; if (!p) return;
+  if (go){
+    if (!placeOK(p.id, p.dx, p.dy)){ toast('Something is in the way there. Try another spot.'); return; }
+    placing = null; placeUI(); state.place[p.id] = [p.dx, p.dy]; applyPlaces(); buy(p.id, true);
+  } else { placing = null; placeUI(); toast('Nothing built. It is still waiting in the Journal.'); }
+}
+placeGo.addEventListener('click', () => placeDone(true));
+document.getElementById('placeNo').addEventListener('click', () => placeDone(false));
+function placeGhost(){
+  if (!placing) return; const id = placing.id, ok = placing.ok, a = SITES0[id][0];
+  b.globalAlpha = .45 + .15 * Math.sin(T * 5);
+  const col = ok ? '#b8ff7a' : '#ff6a4a', tiles = placeTiles(id, placing.dx, placing.dy);
+  for (const [x, y] of tiles){ const [sx, sy] = isoP(x, y); diamond(sx, sy, col); }
+  b.globalAlpha = 1;
+  for (const [x, y] of tiles){ const [sx, sy] = isoP(x, y), t = [sx, sy], r = [sx + 12, sy + 6], d = [sx, sy + 12], l = [sx - 12, sy + 6]; line(t, r, col); line(r, d, col); line(d, l, col); line(l, t, col); }
+  scaffold(...ctr(a[0] + placing.dx, a[1] + placing.dy), 8, ok);
+}
+function scaffold(cx, cy, h, ok){
+  const w = '#7a5232', d = '#5a3d26';
+  rect(cx - 9, cy - h - 2, 1, h + 2, d); rect(cx + 8, cy - h - 2, 1, h + 2, d); rect(cx - 1, cy - h - 6, 1, h + 3, w); rect(cx, cy - h + 1, 1, h + 3, w);
+  line([cx - 9, cy - h - 2], [cx - 1, cy - h - 6], w); line([cx + 8, cy - h - 2], [cx - 1, cy - h - 6], w); line([cx - 9, cy - 3], [cx + 8, cy - h], d);
+  rect(cx - 5, cy - 1, 10, 2, '#c49a62'); rect(cx - 4, cy - 3, 8, 2, '#d9b27a');
+  rect(cx + 8, cy - h - 8, 4, 3, ok === false ? '#e0604a' : '#f2c84a'); rect(cx + 8, cy - h - 8, 1, 6, d);
+}
+function csiteDraw(o){
+  const w = trav.build && trav.build.id === o.id && trav.build.phase === 'work' ? trav.build.p : 0, [cx, cy] = ctr(o.gx, o.gy), [sx, sy] = isoP(o.gx, o.gy);
+  b.globalAlpha = .6; diamond(sx, sy, '#8a6a48'); b.globalAlpha = 1;
+  scaffold(cx, cy, 6 + Math.round(14 * w));
+}
+function siteDragHit(bx, by){ if (!placing) return false; const a = SITES0[placing.id][0], [cx, cy] = ctr(a[0] + placing.dx, a[1] + placing.dy); return Math.hypot(bx - cx, by - (cy - 6)) < 18; }
+function csiteAt(gx, gy){ for (const id of state.queued) if (SITES[id] && !state.upgrades[id] && SITES[id].some(([x, y]) => x === gx && y === gy)) return id; return null; }
+/* tearing a building down: it stops working, and can be rebuilt for half price anywhere from its Journal page */
+function tearDown(id){
+  const up = UPGRADES.find(u => u.id === id); if (!up || !state.upgrades[id] || !MOVABLE.has(id) || coopGuest || state.queued.includes(id)) return;
+  if (trav.inside && trav.inside.id === id) leaveInside();
+  for (const [x, y] of SITES[id]){ const [cx, cy] = ctr(x, y); for (let i = 0; i < 22; i++) spawn({ kind:'dust', x: cx + rnd(-12, 12), y: cy - rnd(0, 20), vx: rnd(-18, 18), vy: rnd(-28, -8), life: rnd(.7, 1.3), max: 1.3 }); for (let i = 0; i < 8; i++) spawn({ kind:'chip', x: cx + rnd(-6, 6), y: cy - rnd(4, 14), vx: rnd(-24, 24), vy: rnd(-32, -12), life: .8, max: .8, c: '#8a5a32' }); }
+  delete state.upgrades[id]; state.torn[id] = true;
+  const U = state.upgrades, homes = (U.houses ? SITES.houses.length : 0) + (U.rowhouses ? 3 : 0) + (U.miners ? SITES.miners.length : 0), left = Math.max(0, homes - (state.dead || 0));
+  let moved = 0; while (folks.length > left){ const f = folks.pop(); moved++; if (cam.follow === f){ cam.follow = null; setFollowBtn(); } }
+  if (!U.coop) for (let i = animals.length - 1; i >= 0; i--) if (animals[i].kind === 'chicken') animals.splice(i, 1);
+  save(); buildMap(); renderStatic(); buildObjects(); syncActors(); setGrain(); setCoal(); renderJournal(); if (A) thud();
+  toast(`“${up.name}” is down.${moved ? ` ${moved > 1 ? moved + ' neighbors' : 'A neighbor'} moved out with it.` : ''} Rebuild it from page ${up.page + 1} of the Journal, anywhere you like, for half price.`);
 }
 function finishBuild(id){
   if (id.startsWith('rb_')){ finishRebuild(id.slice(3)); return; }
@@ -3825,7 +3942,8 @@ function finishBuild(id){
     toast(MSG[id] || 'Built!');
     const sp = SHOW[id]; if (sp){ const [cx, cy] = ctr(sp[0], sp[1]); for (let i = 0; i < 18; i++) spawn({ kind:'dust', x: cx + rnd(-10, 10), y: cy - rnd(0, 16), vx: rnd(-14, 14), vy: rnd(-26, -8), life: rnd(.6, 1.1), max: 1.1 }); }
   }
-  if (!coopGuest) state.picks = (state.picks | 0) + 1; save(); pickHint();
+  const again = !!state.torn[id]; delete state.torn[id];
+  if (!coopGuest && !again) state.picks = (state.picks | 0) + 1; save(); pickHint();
   const oldX = NX, oldY = NY; setReach(true); const grew = NX !== oldX || NY !== oldY;
   buildMap(); if (grew) resize(); else renderStatic(); renderJournal(); syncActors();
   if (grew) openLand(oldX, oldY);
@@ -3869,6 +3987,7 @@ function onTap(e, at){
   if (intro) return;
   if (askOn){ askClose(); return; }
   const q = toBuf(e), bx = q.bx, by = q.by;
+  if (placing){ const [gx, gy] = pick(bx, by); placeSet(gx, gy); return; }
   const onBeat = rhythmTap(at);
   spawn({ kind:'ring', x: bx, y: by, vx: 0, vy: 0, life: .5, max: .5, c: onBeat ? '#ffd36b' : 'rgba(240,235,220,.7)' });
   if (landTap(bx, by)) return;
@@ -3886,6 +4005,7 @@ function onTap(e, at){
   let tgt = postAt(bx, by);
   if (!tgt) for (const off of [2, 7, -1]){ const [gx, gy] = pick(bx, by + off); if (plots.has(gx + ',' + gy)){ tgt = [gx, gy]; break; } }
   if (!tgt) tgt = tallAt(bx, by);
+  if (!tgt){ const [gx, gy] = pick(bx, by); if (csiteAt(gx, gy)){ toast('Still a building site. The traveler gets to it in turn.'); return; } }
   if (!tgt){ const [gx, gy] = pick(bx, by); if (gx >= 0 && gy >= 0 && gx < NX && gy < NY) tgt = [gx, gy]; }
   if (!tgt){ const [gx, gy] = pick(bx, by); if (gx >= 0 && gy >= 0 && gx < MAXN && gy < MAXN) toast('That land is still under the clouds. Keep building and the farm will grow into it.'); if (A) thud(); return; }
   queueJob({ kind:'go', gx: tgt[0], gy: tgt[1] });
@@ -3933,7 +4053,7 @@ cv.addEventListener('pointerdown', e => {
   }
   try { cv.setPointerCapture(e.pointerId); } catch (err) {}
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (ptrs.size === 1){ drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, at: A ? A.ctx.currentTime : 0 }; pinch = null; }
+  if (ptrs.size === 1){ drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, at: A ? A.ctx.currentTime : 0 }; pinch = null; if (placing){ const q = toBuf(e); drag.site = siteDragHit(q.bx, q.by); } }
   else if (ptrs.size === 2){ drag = null; cv.classList.remove('drag'); const [p1, p2] = [...ptrs.values()]; pinch = { d: Math.max(20, Math.hypot(p1.x - p2.x, p1.y - p2.y)), z: cam.z }; }
 });
 cv.addEventListener('pointermove', e => {
@@ -3945,7 +4065,8 @@ cv.addEventListener('pointermove', e => {
   }
   if (drag && drag.id === e.pointerId){
     if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6){ drag.moved = true; cv.classList.add('drag'); cam.follow = null; setFollowBtn(); }
-    if (drag.moved){
+    if (drag.moved && drag.site && placing){ const q = toBuf(e), [gx, gy] = pick(q.bx, q.by + 6); if (gx !== placing.dx + SITES0[placing.id][0][0] || gy !== placing.dy + SITES0[placing.id][0][1]) placeSet(gx, gy); }
+    else if (drag.moved){
       const k = DPR / (S * cam.z); cam.rx -= (e.clientX - prev.x) * k; cam.ry -= (e.clientY - prev.y) * k;
       [cam.rx, cam.ry] = camClamp(cam.rx, cam.ry, cam.z); cam.tx = cam.rx; cam.ty = cam.ry; cam.tz = cam.z;
     }
@@ -3964,6 +4085,7 @@ zFit.addEventListener('click', () => { cam.follow = null; cam.tx = 0; cam.ty = 0
 zFollow.addEventListener('click', () => { if (cam.follow){ cam.follow = null; setFollowBtn(); } else if (trav.on) followIt(trav); });
 window.addEventListener('keydown', e => {
   if (intro || e.target.closest && e.target.closest('input,textarea,[role="slider"]')) return;
+  if (placing && !askOn && (e.key === 'Escape' || e.key === 'Enter')){ placeDone(e.key === 'Enter'); e.preventDefault(); return; }
   if (askOn){ if (e.key === 'Escape'){ askClose(); e.preventDefault(); } else if (/^[1-3]$/.test(e.key)){ askPick(+e.key - 1); e.preventDefault(); } return; }
   if (e.key === '+' || e.key === '='){ cam.tz = Math.min(ZMAX, cam.tz * 1.5); }
   else if (e.key === '-' || e.key === '_'){ cam.tz = cam.tz / 1.5 < ZFIT * 1.08 ? ZFIT : cam.tz / 1.5; }
@@ -4169,7 +4291,8 @@ function checkMet(){
   addGrain(5, x, y - 14);
   toast('Your towns have met! A road runs east to your friend’s town. Tap the signpost at the east edge to visit, or send gifts from Settings.');
 }
-function sharedPart(){ return { upgrades: state.upgrades, beats: state.beats, finds: state.finds, chopped: state.chopped, page: state.page, grow: state.grow }; }
+function sharedPart(){ return { upgrades: state.upgrades, beats: state.beats, finds: state.finds, chopped: state.chopped, page: state.page, grow: state.grow, place: state.place }; }
+function takePlaces(pl, ids){ if (!pl || typeof pl !== 'object') return; for (const id of ids) if (MOVABLE.has(id) && Array.isArray(pl[id]) && pl[id].length === 2) state.place[id] = [cInt(pl[id][0], -120, 120), cInt(pl[id][1], -120, 120)]; applyPlaces(); }
 function coopRefresh(oldPage){
   const ox = NX, oy = NY; setReach(true); buildMap();
   if (NX !== ox || NY !== oy || state.page !== oldPage) resize(); else renderStatic();
@@ -4181,6 +4304,7 @@ function mergeShared(s, who){
   const newUps = [], oldPage = state.page; let more = false;
   const ups = s.upgrades && typeof s.upgrades === 'object' ? s.upgrades : {};
   for (const id in ups) if (ups[id] && !state.upgrades[id] && UPGRADES.some(u => u.id === id)){ state.upgrades[id] = true; state.queued = state.queued.filter(x => x !== id); if (trav.build && trav.build.id === id) trav.build = null; newUps.push(id); }
+  takePlaces(s.place, newUps);
   const bts = s.beats && typeof s.beats === 'object' ? s.beats : {};
   for (const id in bts) if (bts[id] && !state.beats[id] && BEATS.some(x => x.id === id)){ state.beats[id] = true; more = true; }
   const fds = s.finds && typeof s.finds === 'object' ? s.finds : {};
@@ -4289,7 +4413,7 @@ function coopAdopt(m){
   state.finds = {}; for (const id in (s.finds || {})) if (FINDS.some(f => f.id === id)) state.finds[id] = true;
   state.chopped = Array.isArray(s.chopped) ? s.chopped.filter(k => typeof k === 'string' && /^\d{1,3},\d{1,3}$/.test(k)).slice(0, 2000) : [];
   state.grow = { e: cInt(s.grow && s.grow.e, 0, MAXN), s: cInt(s.grow && s.grow.s, 0, MAXN) }; state.picks = 0;
-  state.page = Math.max(0, Math.min(PAGES.length - 1, s.page | 0)); viewPage = state.page; state.queued = [];
+  state.page = Math.max(0, Math.min(PAGES.length - 1, s.page | 0)); viewPage = state.page; state.queued = []; state.place = {}; state.torn = {}; takePlaces(s.place, Object.keys(state.upgrades));
   state.grain = Math.max(0, m.g | 0); state.coal = Math.max(0, m.c | 0); coop.lastG = state.grain; coop.lastC = state.coal; coop.sent = []; coop.lastShared = JSON.stringify(sharedPart());
   for (const id in state.upgrades) state.told[id] = true;
   setEra(); NX = 0; NY = 0; coopRefresh(-1); travStart(); delete coop.ghosts.friend; coopUI();
@@ -4787,6 +4911,12 @@ function v3buildings(){
     if (SITES[id].length > 1 && !EXTRA_BLOCK[id]) for (const t of SITES[id]) make(id, [t]);
     else make(id, SITES[id].concat(EXTRA_BLOCK[id] || []));
   }
+  for (const o of objects) if (o.type === 'csite'){ // a building site: four posts, two beams and a stack of planks
+    const x = (o.gx + .5) * S3, z = (o.gy + .5) * S3, q = S3 * .35;
+    for (const [ax, az] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(G, .15, 2.2, .15, plain('#6b4a30'), x + ax * q, 0, z + az * q).userData.tile = [o.gx, o.gy];
+    for (const az of [-1, 1]) box(G, q * 2.2, .12, .15, plain('#7a5232'), x, 2.1, z + az * q);
+    box(G, S3 * .5, .3, S3 * .3, plain('#c49a62'), x, 0, z);
+  }
   const H = []; for (let gy = 0; gy < NY; gy++) for (let gx = 0; gx < NX; gx++) if (tileAt(gx, gy) === 'H') H.push([gx, gy]); if (H.length && !makeCap({ type: 'cottage', gx: 2, gy: 1 }, 'cottage')) make('cottage', H);
   if (U.mill){ const g = new T3.Group(); g.position.set((MILL[0] + .5) * S3, 0, (MILL[1] + .5) * S3); g.userData.tile = MILL.slice(); G.add(g); cyl(g, .8, 1.2, 4.2, 8, wallMat('plaster', '#d9cdb0'), 0, 0, 0); cyl(g, 0, 1, 1.2, 8, roofMat('thatch', '#8a4b32'), 0, 4.2, 0);
     const bl = new T3.Group(); bl.position.set(0, 3.9, 1.05); for (let i = 0; i < 4; i++){ const s = new T3.Mesh(new T3.BoxGeometry(.35, 2.6, .05), plain('#e8dcc0')); s.position.y = 1.3; const a = new T3.Group(); a.rotation.z = i * Math.PI / 2; a.add(s); bl.add(a); } g.add(bl); V3.mill = bl; }
@@ -5035,7 +5165,21 @@ function v3click(e){ // a click does what a tap does on the map: use the thing, 
   const T3 = V3.T3, r = V3.cv.getBoundingClientRect(), v = new T3.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   const rc = new T3.Raycaster(); rc.setFromCamera(v, V3.cam); v3ray(rc);
 }
+function v3ghost(){ // the building site being placed, drawn as glowing tiles
+  const T3 = V3.T3; if (!T3 || !V3.scene) return;
+  if (!placing){ if (V3.ghost) V3.ghost.visible = false; return; }
+  if (!V3.ghost){ V3.ghost = new T3.Group(); V3.ghost.userData.skip = true; V3.scene.add(V3.ghost); }
+  const g = V3.ghost, key = placing.id + placing.dx + ',' + placing.dy + placing.ok;
+  if (g.userData.key !== key){
+    g.userData.key = key; while (g.children.length){ const c = g.children.pop(); c.geometry.dispose(); c.material.dispose(); }
+    const col = placing.ok ? '#8fe07a' : '#e0604a';
+    for (const [x, y] of placeTiles(placing.id, placing.dx, placing.dy)){ const m = new T3.Mesh(new T3.BoxGeometry(S3 * .94, .2, S3 * .94), new T3.MeshBasicMaterial({ color: col, transparent: true, opacity: .5, depthWrite: false })); m.position.set((x + .5) * S3, .1, (y + .5) * S3); g.add(m); }
+    const a = SITES0[placing.id][0], m = new T3.Mesh(new T3.BoxGeometry(.2, 2.6, .2), new T3.MeshBasicMaterial({ color: col })); m.position.set((a[0] + placing.dx + .5) * S3, 1.3, (a[1] + placing.dy + .5) * S3); g.add(m);
+  }
+  g.visible = true;
+}
 function v3ray(rc){
+  if (placing){ const p = new V3.T3.Vector3(); if (rc.ray.intersectPlane(new V3.T3.Plane(new V3.T3.Vector3(0, 1, 0), 0), p)) placeSet(Math.floor(p.x / S3), Math.floor(p.z / S3)); return true; }
   rhythmTap();
   const hit = v3pick(rc); if (hit && v3use(hit)) return true;
   const p = new V3.T3.Vector3();
@@ -5283,7 +5427,8 @@ function v3frameBody(t, xf){
   stepGame(t);
   const dt = Math.min(.05, Math.max(0, (t - (V3.last || t)) / 1000)); V3.last = t;
   try {
-    const sig = [NX, NY, Object.keys(state.upgrades).length, state.chopped.length, state.page, coop.visiting, ROT, state.backCut, backGone.size >> 3].join(',');
+    const sig = [NX, NY, Object.keys(state.upgrades).join(), state.chopped.length, state.page, coop.visiting, ROT, state.backCut, backGone.size >> 3, state.queued.join(), JSON.stringify(state.place)].join(',');
+    v3ghost();
     if (sig !== V3.sig){ V3.sig = sig; v3buildStatic(); V3.cropSig = ''; }
     let cs = ''; for (const [k, pl] of plots) cs += k + (pl.p >= 1 ? 2 : pl.p >= .45 ? 1 : 0); if (cs !== V3.cropSig){ V3.cropSig = cs; v3crops(); }
     if (V3.xr){ v3pads(dt); if (v3follow(dt)) V3.vigM.material.opacity = V3.vig * .85; }
@@ -5432,9 +5577,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 4.7, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 4.8, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 4.7' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 4.8' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
