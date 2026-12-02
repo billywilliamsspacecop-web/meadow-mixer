@@ -190,6 +190,14 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .start button{font-family:var(--display);font-size:17px;background:var(--amber);color:#2a1e08;border:0;border-radius:4px;padding:9px 18px;box-shadow:0 3px 0 #9a6f22;cursor:pointer}
 .toast{position:absolute;left:50%;top:58px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--panel-hi);border:2px solid var(--amber);border-radius:4px;box-shadow:0 3px 0 var(--shadow);padding:8px 12px;font-size:13px;line-height:1.4;text-align:center;pointer-events:none;transition:opacity .25s}
 .toast[data-show="false"]{opacity:0}
+.askcard{position:absolute;left:50%;top:96px;transform:translateX(-50%);z-index:8;width:min(340px,calc(100% - 32px));background:#efe2c0;color:#3a2814;border:2px solid #a8885a;border-radius:5px;box-shadow:0 4px 0 var(--shadow);padding:10px 12px 12px;font-family:Georgia,'Times New Roman',serif;text-align:center;animation:askin .2s ease-out}
+.askcard b{display:block;font-family:var(--display);font-size:18px;margin-bottom:4px;color:#3a2814}
+.askcard p{margin:0 0 10px;font-size:13px;line-height:1.4}
+.askb{display:flex;flex-direction:column;gap:6px}
+.askb button{font:inherit;font-size:13px;background:#f8efd6;color:#3a2814;border:2px solid #a8885a;border-radius:4px;padding:7px 10px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.askb button:hover,.askb button:focus-visible{background:#fff7e0;outline:2px solid #a8641c;outline-offset:0}
+.askb button.quiet{background:transparent;box-shadow:none;border-color:transparent;text-decoration:underline;padding:4px}
+@keyframes askin{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
 #app.intro .panel,#app.intro .dock{display:none}
 #app.intro .grain{visibility:hidden}
 .hud-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
@@ -353,7 +361,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 4.4</p>
+    <p class="tver">Version 4.5</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -438,6 +446,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
   </nav>
 
   <div class="toast" id="toast" role="status" data-show="false"></div>
+  <div class="askcard" id="askCard" role="dialog" aria-labelledby="askT" hidden><b id="askT"></b><p id="askP"></p><div class="askb" id="askB"></div></div>
   <div class="raidpop" id="raidPop" role="status" hidden><b id="raidPopT">Raiders!</b><span id="raidPopS"></span></div>
   <div class="mg" id="mg" hidden></div>
   <div class="padhint" id="padHint" hidden></div>
@@ -461,7 +470,7 @@ let N = 10, NX = 10, NY = 10; const MAXN = 112, LAND_STEP = 3; // each pick lift
 
 /* ---------------- state ---------------- */
 const LS = 'meadow-mixer-v1';
-const state = { levels:{music:.55, nature:.35, water:.3, effects:.4, magic:.55}, tone:0, all:true, grain:0, beats:{}, upgrades:{}, introSeen:false, hints:{}, told:{}, page:0, chopped:[], queued:[], graves:[], dead:0, coal:0, finds:{}, grow:null, picks:0, trail:0, backCut:0, rebuilt:{} };
+const state = { levels:{music:.55, nature:.35, water:.3, effects:.4, magic:.55}, tone:0, all:true, grain:0, beats:{}, upgrades:{}, introSeen:false, hints:{}, told:{}, page:0, chopped:[], queued:[], graves:[], dead:0, coal:0, finds:{}, grow:null, picks:0, trail:0, backCut:0, rebuilt:{}, lampOff:{} };
 try {
   const s = JSON.parse(localStorage.getItem(LS) || 'null');
   if (s) {
@@ -470,6 +479,7 @@ try {
     state.beats = s.beats || {}; state.upgrades = s.upgrades || {}; state.introSeen = !!s.introSeen; state.hints = s.hints || {}; state.told = s.told || {}; state.page = Math.max(0, Math.min(11, s.page|0)); state.coal = Math.max(0, s.coal|0); state.finds = s.finds && typeof s.finds === 'object' ? s.finds : {}; state.grow = s.grow && typeof s.grow.e === 'number' ? { e: Math.max(0, s.grow.e | 0), s: Math.max(0, s.grow.s | 0) } : null; state.picks = Math.max(0, Math.min(40, s.picks | 0)); state.trail = Math.max(0, s.trail | 0); state.chopped = Array.isArray(s.chopped) ? s.chopped.filter(k => typeof k === 'string') : []; state.graves = Array.isArray(s.graves) ? s.graves.filter(g => g && Number.isFinite(g.gx) && Number.isFinite(g.gy)).map(g => ({ gx: g.gx | 0, gy: g.gy | 0, n: String(g.n || 'A neighbor').slice(0, 20) })) : []; state.dead = Math.max(0, s.dead | 0); state.tilt = s.tilt !== false;
     // a build that was under way when the page closed is finished when it opens again
     state.backCut = Math.max(0, Math.min(10, s.backCut | 0));
+    state.lampOff = {}; if (s.lampOff && typeof s.lampOff === 'object') for (const k in s.lampOff) if (/^\d{1,3},\d{1,3}$/.test(k) && s.lampOff[k] === true) state.lampOff[k] = true;
     state.rebuilt = {}; if (s.rebuilt && typeof s.rebuilt === 'object') for (const k in s.rebuilt) if (s.rebuilt[k] === true) state.rebuilt[k] = true;
     if (Array.isArray(s.queued)) for (const id of s.queued) if (typeof id === 'string'){ if (id.startsWith('rb_')) state.rebuilt[id.slice(3)] = true; else state.upgrades[id] = true; }
   }
@@ -963,6 +973,7 @@ function buildObjects(){
     objects.push({ k: gx + gy + (kind === 'dry' ? -.6 : .1), type:'junk', kind, gx, gy, s: h2(gy, gx * 17) });
   }
   if (state.upgrades.lanterns) for (const [gx, gy] of LANTERNS) objects.push({ k: gx + gy + .2, type:'lantern', gx, gy });
+  if (raise) objects.push({ k: raise.gx + raise.gy + .5, type:'raise' });
   if (state.upgrades.mill) objects.push({ k: 5.6, type:'mill', gx: MILL[0], gy: MILL[1] });
   objects.sort((a, c2) => a.k - c2.k);
 }
@@ -1228,7 +1239,7 @@ function otree(o, sway){
 }
 function lampPost(gx, gy){
   const [cx, cy] = ctr(gx, gy); rect(cx - 1, cy, 3, 1, 'rgba(8,20,10,.3)');
-  rect(cx, cy - 17, 1, 17, '#2c2c30'); rect(cx - 1, cy - 2, 3, 2, '#2c2c30'); rect(cx - 2, cy - 21, 5, 4, night > .3 ? '#ffe9a0' : '#5b5a54'); rect(cx - 2, cy - 22, 5, 1, '#2c2c30');
+  rect(cx, cy - 17, 1, 17, '#2c2c30'); rect(cx - 1, cy - 2, 3, 2, '#2c2c30'); rect(cx - 2, cy - 21, 5, 4, night > .3 && lampOn(gx, gy) ? '#ffe9a0' : '#5b5a54'); rect(cx - 2, cy - 22, 5, 1, '#2c2c30');
 }
 function fence(back){
   const [x0, y0, x1, y1] = PEN, edges = back ? [[[x0, y0], [x1, y0]], [[x0, y0], [x0, y1]]] : [[[x0, y1], [x1, y1]], [[x1, y0], [x1, y1]]];
@@ -1385,6 +1396,8 @@ function doJob(j){
     if (near && a.kind){ a.wait = 2; } if (A) chime([84, 88], .07);
     return;
   }
+  if (postKind(j.gx, j.gy)){ toggleLamp(j.gx, j.gy); return; }
+  if (state.upgrades.mill && j.gx === MILL[0] && j.gy === MILL[1]){ millRun(); return; }
   const pl = plots.get(j.gx + ',' + j.gy);
   if (pl){
     if (pl.p >= 1) harvest(pl);
@@ -1402,11 +1415,12 @@ function doJob(j){
   if (t === 'w' || t === 'o' || t === 'B'){ for (let i = 0; i < 3; i++) spawn({ kind:'ripple', x: cx + rnd(-5, 5), y: cy + rnd(-2, 2), vx: 0, vy: 0, life: 1.3, max: 1.3 }); if (A){ drop(A.ctx.currentTime + .02); drop(A.ctx.currentTime + .14); } return; }
   if (t === 'f'){ burst(cx, cy, 8, 'spark'); if (A) celesta(SCALE[7] + 12, A.ctx.currentTime + .02, .05); return; }
   const fd = findAt(j.gx, j.gy); if (fd){ claimFind(fd); return; }
-  const plc = placeAt(j.gx, j.gy); if (plc){ const R = REBUILD[plc.id]; burst(cx, cy - 10, 6, 'spark'); if (A) chime([72, 76], .06);
+  const plc = placeAt(j.gx, j.gy); if (plc && plc.id === 'chapel' && state.rebuilt.chapel){ serviceAsk(); return; } if (plc){ const R = REBUILD[plc.id]; burst(cx, cy - 10, 6, 'spark'); if (A) chime([72, 76], .06);
     toast(state.rebuilt[plc.id] ? R.visit : state.queued.includes('rb_' + plc.id) ? `The traveler is getting to ${plc.name.charAt(0).toLowerCase() + plc.name.slice(1)}.` : `${plc.name}. It could be put back to use: “${R.name}” is in the Journal under Curiosities, for ${R.cost} grain.`); return; }
   if (t === 'H' || t === 'X'){
     const id = t === 'H' ? 'cottage' : siteAt(j.gx, j.gy);
     if (id === 'mine'){ trav.chop = { gx: j.gx, gy: j.gy, t0: T, until: T + 2.6, hits: 0, dir: ctr(j.gx, j.gy)[0] >= trav.x ? 1 : -1, dig: true }; return; }
+    if (id === 'barn'){ barnAsk(j.gx, j.gy); return; }
     if (VISIT[id]){ goInside(id, j.gx, j.gy); return; }
     burst(cx, cy - 6, 6, 'spark'); if (A) chime([72, 79], .08); return;
   }
@@ -1548,6 +1562,9 @@ function travTick(dt){
   if (trav.inside){ if (state.queued.length) leaveInside(); else { insideTick(); return; } }
   if (trav.chop){ chopTick(); placeAgent(trav); return; }
   if (trav.build){ buildTick(dt); placeAgent(trav); return; }
+  if (askOn && !trav.job && !jobs.length && !state.queued.length){ trav.route = []; placeAgent(trav); return; }
+  if (jam){ if (trav.job || jobs.length || state.queued.length) endJam(false); else { trav.route = []; placeAgent(trav); return; } }
+  if (raise && raise.phase !== 'up' && !trav.job && !jobs.length && !state.queued.length && !trav.route.length){ placeAgent(trav); return; }
   if (state.queued.length && !trav.job && !intro){ startBuild(); if (trav.build){ placeAgent(trav); return; } }
   if (!trav.route.length){
     if (trav.job){ const j = trav.job; trav.job = null; doJob(j); trav.wait = 1.4; }
@@ -1587,6 +1604,8 @@ function folkTick(f, dt){
       placeAgent(f); return;
     }
   }
+  if (f.raise){ if (f.route.length) stepAgent(f, dt, 1.6); else if (raise && Math.hypot(f.gx - raise.gx - .5, f.gy - raise.gy - .5) > 3.5){ f.raise = false; f.build = null; f.wait = 1; } else if (raise && raise.phase === 'work'){ f.build = raise.bw; f.hdir = ctr(raise.gx, raise.gy)[0] >= f.x ? 1 : -1; } placeAgent(f); return; }
+  if (f.jam){ if (f.route.length) stepAgent(f, dt, 1.4); else if (jam && !jam.who.includes(f)){ if (Math.hypot(f.gx - jam.gx - .5, f.gy - jam.gy - .5) < 3.5) jamJoin(f); else { f.jam = false; f.wait = 1; } } placeAgent(f); if (!f.route.length && jam){ f.step = Math.floor(T * 3 + folks.indexOf(f)) % 2 === 0; } return; }
   if (f.helping){
     if (f.route.length) stepAgent(f, dt, 1.6);
     else if (trav.build && trav.build.phase === 'work'){ f.build = trav.build; f.hdir = trav.build.x >= f.x ? 1 : -1; }
@@ -1704,7 +1723,7 @@ function update(dt){
   // crops grow: Music speeds growth
   const U = state.upgrades, grow = (U.gasworks && night > .5 ? 1.25 : 1) * (U.river ? 1.3 : 1) * (U.hives ? 1.2 : 1) * (U.greenhouse ? 1.3 : 1) * (U.well ? 1.1 : 1) * (U.watertower ? 1.2 : 1) * (perk('grow') ? 2 : 1);
   for (const pl of plots.values()) if (pl.p < 1) pl.p = Math.min(1, pl.p + dt * grow * (1 + 3 * mus) / 30);
-  millA += dt * (.15 + nat * 2.6);
+  millA += dt * (.15 + nat * 2.6 + (millBoost > T ? 7 : 0));
   travTick(dt); critterTick(dt, nat);
   if (!intro){ cultTick(dt); raidTick(dt); raidHud(); } padTick(dt);
   for (const f of folks) folkTick(f, dt);
@@ -1720,7 +1739,7 @@ function update(dt){
   const rate = rate0;
   // Music: notes from the chimney
   if (Math.random() < dt * mus * 1.4 * rate) spawn({ kind:'note', x: chimney[0], y: chimney[1], vx: rnd(-3, 3), vy: rnd(-10, -6), life: 3.2, max: 3.2, s: Math.random() * 6 });
-  rotTick(); backTick(); rebuiltTick();
+  rotTick(); backTick(); rebuiltTick(); interTick(dt);
   if (ROT < 2 && Math.random() < dt * .8) spawn({ kind:'smoke', x: chimney[0] + rnd(-1, 1), y: chimney[1], vx: 2 + gust * 4 * nat, vy: -6, life: 2.6, max: 2.6 });
   // fireflies follow Music, brighter at night
   const want = Math.round(mus * (5 + 20 * night) * (RM ? .5 : 1));
@@ -1851,11 +1870,12 @@ function draw(){
     else if (o.type === 'brush') brush(o.gx, o.gy, nat);
     else if (o.type === 'lily') lily(o.gx, o.gy);
     else if (o.type === 'cottage') cottage(night);
-    else if (o.type === 'lantern') lanternPost(o.gx, o.gy, night);
+    else if (o.type === 'lantern') lanternPost(o.gx, o.gy, lampOn(o.gx, o.gy) ? night : 0);
     else if (o.type === 'mill') mill(o.gx, o.gy);
     else if (o.type === 'struct') struct(o);
     else if (o.type === 'otree') otree(o, sway(o.seed));
     else if (o.type === 'lamp') lampPost(o.gx, o.gy);
+    else if (o.type === 'raise') raiseFrame();
     else if (o.type === 'fence') fence(o.back);
     else if (o.type === 'pole') poleSprite(o);
     else if (o.type === 'ibridge') ironBridge(o);
@@ -1919,10 +1939,10 @@ function draw(){
   for (const c of critters) if (c.kind === 'fox' && night > .4){ const f = c.dir > 0 ? -1 : 1; px(c.x + f * 4, c.y - 3, '#ffe9a8'); }
   if (night > .3){ for (const l of cotLights) glow(l[0], l[1], 14, `rgba(255,190,90,${(.35 * night).toFixed(3)})`); }
   if (night > .3){ for (const l of winGlow) glow(l[0], l[1], 9, `rgba(255,190,90,${(.3 * night).toFixed(3)})`); }
-  if (state.upgrades.lamps) for (const [gx, gy] of LAMPS){ const [cx, cy] = ctr(gx, gy); glow(cx, cy - 19, 12 + Math.round(pulse * 3), `rgba(255,225,150,${((.15 + .45 * night) * (.7 + .3 * pulse)).toFixed(3)})`); }
+  if (state.upgrades.lamps) for (const [gx, gy] of LAMPS){ if (!lampOn(gx, gy)) continue; const [cx, cy] = ctr(gx, gy); glow(cx, cy - 19, 12 + Math.round(pulse * 3), `rgba(255,225,150,${((.15 + .45 * night) * (.7 + .3 * pulse)).toFixed(3)})`); }
   if (train.on && night > .3 && train.cars[0]){ const c = train.cars[0], p = isoP(c.gx + 1.6, 15.5); glow(p[0], p[1] - 4, 10, `rgba(255,220,140,${(.5 * night).toFixed(3)})`); }
   if (state.upgrades.lanterns){
-    for (const [gx, gy] of LANTERNS){ const [cx, cy] = ctr(gx, gy); const k = (.35 + .4 * night) * (.6 + .4 * pulse * Math.max(.3, mus)); glow(cx - 1, cy - 14, 10 + Math.round(pulse * mus * 4), `rgba(255,200,110,${k.toFixed(3)})`); }
+    for (const [gx, gy] of LANTERNS){ if (!lampOn(gx, gy)) continue; const [cx, cy] = ctr(gx, gy); const k = (.35 + .4 * night) * (.6 + .4 * pulse * Math.max(.3, mus)); glow(cx - 1, cy - 14, 10 + Math.round(pulse * mus * 4), `rgba(255,200,110,${k.toFixed(3)})`); }
   }
   for (const f of flies){
     const br = f.a * (.25 + .75 * night) * (.45 + .35 * Math.sin(T * 3 + f.ph) + .5 * pulse);
@@ -2008,7 +2028,7 @@ function walker(w){
   if (w.kind === 'raider'){ rect(x - 1, y - 10, 3, 1, '#8a2020'); const d = w.route.length && w.route[0][0] - w.route[0][1] < w.gx - w.gy ? -1 : 1; rect(d > 0 ? x + 2 : x - 5, y - 7, 4, 1, '#2a2a2a'); px(d > 0 ? x + 2 : x - 2, y - 6, '#5a3a1c'); if (w.loot){ rect(x - 4, y - 9, 3, 4, '#c9a46a'); px(x - 3, y - 10, '#8a6a3a'); } }
   if (w === trav && raid && !trav.chop && !trav.build){ const d = trav.aim && trav.aim.until > T ? trav.aim.dir : 1; rect(d > 0 ? x + 2 : x - 5, y - 7, 4, 1, '#3a3a3a'); }
   if (pl.bag && !robed){ rect(x + 2, y - 7, 3, 3, '#c58a3c'); px(x + 4, y - 9, '#d8cfb4'); px(x + 4, y - 10, '#d8cfb4'); }
-  const bw = w.build && w.build.phase === 'work' ? w.build : null;
+  const bw = w.build && w.build.phase === 'work' ? w.build : (w === trav && raise && raise.phase === 'work' && Math.hypot(trav.gx - raise.gx - .5, trav.gy - raise.gy - .5) < 2.2) ? raise.bw : null;
   if (bw){
     const ph = ((T - bw.t0 + (w === trav ? 0 : .2)) % .4) / .4, up = ph < .5, wood = '#7a4a2a', iron = '#8a8a8a', d = w === trav ? bw.dir : (w.hdir || 1);
     if (up){ rect(x + 3 * d, y - 15, 1, 6, wood); rect(d > 0 ? x + 2 : x - 4, y - 16, 3, 2, iron); }
@@ -2251,6 +2271,7 @@ function step(i, t){
   if (st === 0) tuneF = Object.keys(state.beats).length / BEATS.length;
   RESOLVE = rock && state.page >= PAGES.length - 1 && bar > 0 && bar % 16 === 0;
   const chord = RESOLVE ? PROG[2] : PROG[bar % 4];
+  if (jam) jamMusic(st, bar, chord, t);
   if (RESOLVE && st === 0){ pad(chord.slice(1, 4).map(n => n + 12), t, STEP * 8); for (let k = 0; k < 3; k++) bell(chord[1 + k] + 24, t + k * STEP * .5, .03); }
   if (i % 4 === 0){ A.beats.push(t); if (A.beats.length > 16) A.beats.shift(); if (bellCue()) bellTick(t); }
   if (i % 64 === 0){ if (!A.motif) A.motif = genMotif(); else { const m = genMotif(); for (let k = 0; k < 5; k++){ const j = Math.random() * 16 | 0; A.motif[j] = m[j]; } } }
@@ -2416,7 +2437,7 @@ function fxKit(t, kind, v){ const E = A.ch.effects.g;
 function lutePluck(m, t, v){ const c = A.ctx, g = c.createGain(), fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(3400, t); fl.frequency.exponentialRampToValueAtTime(600, t + .5); fl.connect(g); panTo(g, A.ch.effects.g, .25); env(g, t, v, .002, .7); osc('sawtooth', mtof(m), t, .72, fl); osc('triangle', mtof(m) * 2, t, .3, fl); }
 function hornNote(m, t, dur, v){ const c = A.ctx, g = c.createGain(), fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(700, t); fl.frequency.linearRampToValueAtTime(1500, t + .08); fl.connect(g); panTo(g, A.ch.effects.g, .25); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .05); g.gain.setValueAtTime(v, t + dur * .8); g.gain.exponentialRampToValueAtTime(.0001, t + dur); const o = osc('sawtooth', mtof(m), t, dur, fl); o.detune.value = 4; osc('triangle', mtof(m), t, dur, fl); }
 function travTune(t, chord){
-  if (!trav.on) return;
+  if (!trav.on || jam) return;
   const lute = Math.random() < .55, up = chord.slice(1).map(n => n + 12), dur = STEP * 8;
   trav.play = { kind: lute ? 'lute' : 'horn', until: T + (t - A.ctx.currentTime) + dur + .3 };
   if (lute){ [0, 1, 2, 3, 2, 1, 0, 2].forEach((k, i) => lutePluck(up[k % up.length], t + i * STEP + (i % 2 ? STEP * SWING : 0), .05)); }
@@ -2471,6 +2492,7 @@ function audioTick(dt, nat, wat, fx){
   // Nature: now and then a stone knocks or an animal calls
   if (on && state.levels.nature > .05 && Math.random() < dt * (.08 + .22 * nat)) natureCall(now + .05);
   // Effects: the traveler's tune sends notes up
+  if (jam) for (const f of jam.who) if (Math.random() < dt * 2.5) spawn({ kind:'note', x: f.x + 3, y: f.y - 15, vx: rnd(-3, 3), vy: rnd(-10, -6), life: 2.2, max: 2.2, s: Math.random() * 6 });
   if (trav.play && T < trav.play.until && Math.random() < dt * 4) spawn({ kind:'note', x: trav.x + 3, y: trav.y - 15, vx: rnd(-3, 3), vy: rnd(-10, -6), life: 2.4, max: 2.4, s: Math.random() * 6 });
   if (night > .3 && Math.random() < dt * 2.2 * night) cricket(now + .02);
   if (night < .6 && Math.random() < dt * .25) chirp(now + .05);
@@ -2528,8 +2550,8 @@ function poleSprite(o){
   const [cx, cy] = ctr(o.gx, o.gy);
   rect(cx - 1, cy, 3, 1, 'rgba(8,20,10,.3)');
   if (o.kind === 'tpole'){ rect(cx, cy - 22, 1, 22, '#6b4a30'); rect(cx - 3, cy - 20, 7, 1, '#5b3f2a'); px(cx - 3, cy - 21, '#cfe6e8'); px(cx + 3, cy - 21, '#cfe6e8'); }
-  else if (o.kind === 'glamp'){ rect(cx, cy - 16, 1, 16, '#2f4a3a'); rect(cx - 1, cy - 2, 3, 2, '#2f4a3a'); rect(cx - 2, cy - 20, 5, 4, night > .3 ? '#ffcf70' : '#7a7a6a'); rect(cx - 2, cy - 21, 5, 1, '#2f4a3a'); px(cx, cy - 22, '#2f4a3a'); if (night > .3) winGlow.push([cx, cy - 18]); }
-  else { rect(cx, cy - 24, 1, 24, '#3a3a40'); rect(cx, cy - 24, 4, 1, '#3a3a40'); rect(cx + 3, cy - 23, 2, 2, night > .3 ? '#eaf6ff' : '#9aa4aa'); if (night > .3) glow(cx + 4, cy - 21, 16, 'rgba(210,235,255,.32)'); }
+  else if (o.kind === 'glamp'){ rect(cx, cy - 16, 1, 16, '#2f4a3a'); rect(cx - 1, cy - 2, 3, 2, '#2f4a3a'); const lit = night > .3 && lampOn(o.gx, o.gy); rect(cx - 2, cy - 20, 5, 4, lit ? '#ffcf70' : '#7a7a6a'); rect(cx - 2, cy - 21, 5, 1, '#2f4a3a'); px(cx, cy - 22, '#2f4a3a'); if (lit) winGlow.push([cx, cy - 18]); }
+  else { rect(cx, cy - 24, 1, 24, '#3a3a40'); rect(cx, cy - 24, 4, 1, '#3a3a40'); const lit = night > .3 && lampOn(o.gx, o.gy); rect(cx + 3, cy - 23, 2, 2, lit ? '#eaf6ff' : '#9aa4aa'); if (lit) glow(cx + 4, cy - 21, 16, 'rgba(210,235,255,.32)'); }
 }
 function wires(){
   if (!state.upgrades.telegraph) return;
@@ -2746,6 +2768,221 @@ function cultTick(dt){
 function ritualDance(f){ const r = cult.on; if (!r) return; const a = T * 1.6 + r.who.indexOf(f) * (Math.PI * 2 / r.who.length); f.x += Math.round(Math.cos(a) * 3); f.y += Math.round(Math.sin(a) * 1.5); f.step = Math.floor(T * 4) % 2 === 0; }
 function cultGlow(){ const r = cult.on; if (!r) return; const [x, y] = ctr(r.gx, r.gy), k = Math.min(1, (T - r.t0) / 2, (r.until - T) / 1.5); glow(x, y - 2, 22 + Math.sin(T * 3) * 3, `rgba(190,130,240,${(.35 * k).toFixed(3)})`); }
 
+/* ---------------- things to do: a little card of choices ---------------- */
+const askEl = document.getElementById('askCard');
+let askOn = null;
+function ask(title, text, opts, onClose){
+  if (typeof V3 !== 'undefined' && V3.on && V3.xr){ const o = opts.find(o => !o.quiet); if (o && o.fn) o.fn(); return; } // no cards in the headset: take the first choice
+  askOn = { opts, onClose };
+  document.getElementById('askT').textContent = title; document.getElementById('askP').textContent = text;
+  const box = document.getElementById('askB'); box.textContent = '';
+  opts.forEach((o, i) => { const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = o.label; if (o.quiet) bt.className = 'quiet'; bt.addEventListener('click', ev => { ev.stopPropagation(); askPick(i); }); box.appendChild(bt); });
+  askEl.hidden = false; if (A) chime([79], .04); if (document.pointerLockElement) try { document.exitPointerLock(); } catch (e) {}
+  if (mqm('(pointer:fine)') && box.firstChild) try { box.firstChild.focus({ preventScroll: true }); } catch (e) {}
+}
+function askPick(i){ const a = askOn; if (!a || !a.opts[i]) return; askOn = null; askEl.hidden = true; const o = a.opts[i]; if (o.quiet){ if (a.onClose) a.onClose(); return; } if (A) chime([76], .04); if (o.fn) o.fn(); }
+function askClose(){ const a = askOn; if (!a) return; askOn = null; askEl.hidden = true; if (a.onClose) a.onClose(); }
+
+/* ---------------- lamps: tap a post and the traveler puts it out or lights it ---------------- */
+const lampOn = (gx, gy) => !(state.lampOff && state.lampOff[gx + ',' + gy]);
+const POSTS = () => [[LAMPS, 'lamp', 22], [LANTERNS, 'lantern', 16], [GLAMPS, 'gas lamp', 23], [ELIGHTS, 'electric light', 25]];
+function postKind(gx, gy){
+  const U = state.upgrades, up = { lamp: U.lamps, lantern: U.lanterns, 'gas lamp': U.gaslamps, 'electric light': U.elights };
+  for (const [L, kind] of POSTS()) if (up[kind] && L.some(([x, y]) => x === gx && y === gy)) return kind;
+  return null;
+}
+function postAt(bx, by){
+  let hit = null, hk = -1;
+  for (const [L, kind, h] of POSTS()) for (const [gx, gy] of L){
+    if (gx >= NX || gy >= NY || postKind(gx, gy) !== kind) continue; const [cx, cy] = ctr(gx, gy), ox = kind === 'electric light' ? 2 : 0;
+    if (Math.abs(bx - cx - ox) <= 4 && by >= cy - h - 3 && by <= cy + 2 && gx + gy > hk){ hk = gx + gy; hit = [gx, gy]; }
+  }
+  if (state.upgrades.mill){ const [cx, cy] = ctr(MILL[0], MILL[1]); if (Math.abs(bx - cx) <= 10 && by >= cy - 30 && by <= cy + 4 && MILL[0] + MILL[1] > hk) hit = [MILL[0], MILL[1]]; }
+  return hit;
+}
+function toggleLamp(gx, gy){
+  const k = gx + ',' + gy, kind = postKind(gx, gy), was = !!state.lampOff[k];
+  if (was) delete state.lampOff[k]; else state.lampOff[k] = true; save();
+  const h = POSTS().find(p => p[1] === kind)[2], [cx, cy] = ctr(gx, gy);
+  if (was) burst(cx, cy - h, 6, 'spark'); else for (let i = 0; i < 3; i++) spawn({ kind:'smoke', x: cx + rnd(-1, 1), y: cy - h - 2, vx: rnd(-3, 3), vy: rnd(-10, -6), life: 1.4, max: 1.4 });
+  if (A){ const t = A.ctx.currentTime + .01; noiseHit(t, .12, 'highpass', 3200, .8, .03, A.ch.effects.g); chime([was ? 84 : 67], .04); }
+  if (was) toast(`The traveler lit the ${kind} again.`);
+  else { toast(`The traveler put out the ${kind}.` + (nudged.lampOff ? '' : ' Tap it again any time to light it.')); nudged.lampOff = true; }
+}
+
+/* ---------------- the windmill: give the sails a shove and grind some flour ---------------- */
+let millBoost = 0, millNext = 0, millPay = 0;
+function millRun(){
+  if (T < millNext){ toast('The millstones are still warm. Give them a little while.'); if (A) thud(); return; }
+  millNext = T + 40; millBoost = T + 4.5; millPay = T + 4.6; trav.wait = Math.max(trav.wait || 0, 4.8);
+  if (A){ const t0 = A.ctx.currentTime + .02; for (let i = 0; i < 9; i++){ noiseHit(t0 + i * .5, .09, 'lowpass', 240, .7, .5, A.ch.effects.g); if (i % 3 === 0) noiseHit(t0 + i * .5 + .2, .05, 'bandpass', 900, 6, .25, A.ch.effects.g); } }
+  toast(nudged.mill ? 'The traveler gives the sails a shove. Flour everywhere.' : 'The traveler gives the sails a shove and the mill grinds a sack of flour. Tap the mill again in a while for more.'); nudged.mill = true;
+}
+
+/* ---------------- the barn: the neighbors love a barn raising ---------------- */
+let raise = null, raiseNext = 0;
+const ringTo = (f, gx, gy) => { if (!routeTo(f, (x, y) => (x !== gx || y !== gy) && Math.max(Math.abs(x - gx), Math.abs(y - gy)) === 1, 60)) routeNear(f, gx, gy); };
+const freeFolk = () => folks.filter(f => !f.ritual && !f.helping && !f.raise && !f.jam && !f.chop);
+function barnAsk(gx, gy){
+  const fl = freeFolk(), ready = T >= raiseNext, opts = [];
+  if (fl.length) opts.push({ label: ready ? 'Call a barn raising' : 'Barn raising (the neighbors need a rest)', fn: () => ready ? barnRaise(gx, gy) : toast('The neighbors are still rubbing their thumbs from the last one. Ask again in a few minutes.') });
+  opts.push({ label: 'Go inside', fn: () => goInside('barn', gx, gy) });
+  opts.push({ label: 'Never mind', quiet: true });
+  ask('The barn', fl.length ? 'The neighbors love a barn raising. Today it’s a practice frame beside the barn. They’ll take it down after, and there will be dancing.' : 'Barn raisings need neighbors. They’ll come once there are houses on the land.', opts);
+}
+function barnRaise(gx, gy){
+  // a clear spot just beside the barn, the nearer the traveler the better
+  let best = null, bd = 1e9;
+  for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++){ const x = gx + dx, y = gy + dy, r = Math.max(Math.abs(dx), Math.abs(dy)); if (r < 2 || !walkable(x, y) || plots.has(x + ',' + y) || x === Math.floor(trav.gx) && y === Math.floor(trav.gy)) continue; const d = r * 4 + Math.hypot(x + .5 - trav.gx, y + .5 - trav.gy); if (d < bd){ bd = d; best = [x, y]; } }
+  if (!best) best = [Math.floor(trav.gx), Math.floor(trav.gy)];
+  if (!routeTo(trav, (x, y) => Math.abs(x - best[0]) + Math.abs(y - best[1]) === 1, 30)) trav.route = [];
+  const who = freeFolk().slice(0, 6);
+  raise = { gx: best[0], gy: best[1], phase: 'gather', t0: T, p: 0, who, bw: { phase: 'work', t0: T, dir: 1 } };
+  raise.bw.dir = ctr(best[0], best[1])[0] >= trav.x ? 1 : -1;
+  raiseNext = T + 180;
+  for (const f of who){ if (f.goal){ f.goal.claim = null; f.goal = null; } f.fell = null; f.raise = true; ringTo(f, best[0], best[1]); }
+  if (A){ chime([67, 72, 76], .1); fxKit(A.ctx.currentTime + .05, 'ding', .03); }
+  toast(`Barn raising! ${who.length === 1 ? 'A neighbor comes' : 'The neighbors come'} running with hammers.`);
+  buildObjects();
+}
+function raiseTick(dt){
+  const r = raise; if (!r) return; const [cx, cy] = ctr(r.gx, r.gy);
+  if (r.phase === 'gather' && (T > r.t0 + 7 || r.who.every(f => !f.route.length))){ r.phase = 'work'; r.bw.t0 = T; r.ws = T; }
+  if (r.phase === 'work'){
+    r.p = Math.min(1, (T - r.ws) / 9);
+    if (A && T >= (r.knockAt || 0)){ r.knockAt = T + SPB; knock(); }
+    if (Math.random() < dt * 5) burst(cx + rnd(-8, 8), cy - 20 * r.p, 1, 'chip', '#d9b27a');
+    if (r.p >= 1){
+      r.phase = 'up'; r.until = T + 7;
+      for (const f of r.who){ f.raise = false; f.build = null; f.wait = rnd(1, 3); }
+      addGrain(3 + Math.min(3, r.who.length), cx, cy - 34); burst(cx, cy - 30, 18, 'spark'); startParty();
+      if (A) chime([72, 76, 79, 84], .09);
+      toast('The frame is up! Everyone cheers, and somebody starts a dance.');
+    }
+  }
+  if (r.phase === 'up' && T >= r.until){
+    for (let i = 0; i < 10; i++) spawn({ kind:'dust', x: cx + rnd(-10, 10), y: cy - rnd(0, 6), vx: rnd(-12, 12), vy: rnd(-18, -6), life: .7, max: .7 });
+    raise = null; buildObjects();
+  }
+}
+function raiseFrame(){
+  const r = raise; if (!r) return; const [cx0, cy0] = ctr(r.gx, r.gy), cx = Math.round(cx0), cy = Math.round(cy0);
+  const p = r.phase === 'gather' ? 0 : r.phase === 'up' ? 1 : r.p, wood = '#c4925a', dark = '#8a5a32';
+  // a stack of fresh timber, then four posts that stand up as it goes
+  rect(cx - 9, cy - 1, 18, 2, 'rgba(8,20,10,.3)');
+  const nLog = Math.round((1 - p) * 4); for (let i = 0; i < nLog; i++) rect(cx - 6 + i, cy - 2 - i * 2, 12, 2, i % 2 ? dark : wood);
+  const H = Math.round(18 * Math.min(1, p * 1.6)), corners = [[cx, cy - 6], [cx - 11, cy], [cx + 11, cy], [cx, cy + 5]];
+  if (H > 0) for (const [x, y] of corners) rect(x, y - H, 1, H, x === cx && y < cy ? dark : wood);
+  if (p > .62){ const top = corners.map(([x, y]) => [x, y - H]); line(top[1], top[0], dark); line(top[0], top[2], dark); line(top[1], top[3], wood); line(top[3], top[2], wood); }
+  if (p > .82){ const ry = cy - H - 9; line([cx - 11, cy - H], [cx, ry], wood); line([cx, ry], [cx + 11, cy - H], wood); line([cx, cy + 5 - H], [cx, ry + 5], dark); }
+  if (r.phase === 'up'){ const fx = cx, fy = cy - H - 9; rect(fx, fy - 6, 1, 6, dark); rect(fx + 1, fy - 6, 4, 3, (T * 4 | 0) % 2 ? '#d94a3a' : '#e8604a'); for (let i = 0; i < 3; i++) px(cx - 6 + i * 6, cy - H - 3 + (i === 1 ? -3 : 0), '#7ec850'); }
+}
+
+/* ---------------- the lute: sit down and play; the neighbors bring their own ---------------- */
+let jam = null;
+function luteAsk(){
+  if (!trav.on || trav.inside || trav.chop || trav.build || raise || jam){ followIt(trav); return; }
+  ask('The traveler', 'There’s a lute in the traveler’s bag, and he is not afraid to use it.', [
+    { label: 'Play the lute', fn: startJam },
+    { label: 'Follow him', fn: () => followIt(trav) },
+    { label: 'Never mind', quiet: true }]);
+}
+function startJam(){
+  if (!trav.on || trav.inside || trav.build || trav.chop) return;
+  trav.route = []; trav.job = null; jobs.length = 0;
+  const gx = Math.floor(trav.gx), gy = Math.floor(trav.gy);
+  const called = freeFolk().sort((a, c) => Math.hypot(a.gx - trav.gx, a.gy - trav.gy) - Math.hypot(c.gx - trav.gx, c.gy - trav.gy)).slice(0, 4);
+  jam = { t0: T, until: T + 18, gx, gy, who: [], called };
+  for (const f of called){ if (f.goal){ f.goal.claim = null; f.goal = null; } f.fell = null; f.jam = true; ringTo(f, gx, gy); }
+  trav.play = { kind: 'lute', until: jam.until };
+  toast(called.length ? 'The traveler sits down with his lute. The neighbors drift over to join in.' : 'The traveler plays his lute for the hens. They are a tough crowd.');
+}
+const JAM_SAY = ['A neighbor joins in on a horn.', 'Another neighbor brings a little bell.', 'Someone has spoons. Of course someone has spoons.', 'The last neighbor just hums, low and proud.'];
+function jamJoin(f){
+  jam.who.push(f); const i = jam.who.length - 1;
+  f.play = { kind: i % 2 ? 'lute' : 'horn', until: jam.until };
+  jam.until = Math.max(jam.until, T + 8); trav.play.until = jam.until; for (const g of jam.who) g.play.until = jam.until;
+  burst(f.x, f.y - 14, 4, 'spark'); tipEl.textContent = JAM_SAY[Math.min(i, JAM_SAY.length - 1)];
+}
+function endJam(done){
+  const j = jam; if (!j) return; jam = null;
+  for (const f of j.called){ f.jam = false; f.play = null; f.wait = rnd(1, 3); if (!j.who.includes(f)) f.route = []; }
+  if (trav.play && trav.play.kind === 'lute') trav.play = null;
+  if (done && j.who.length){ addGrain(j.who.length, trav.x, trav.y - 18); if (A) chime([72, 79, 84], .08); toast(`Everyone claps. ${j.who.length} grain in the hat.`); }
+  else if (done && A) chime([72, 76], .08);
+}
+function jamMusic(st, bar, chord, t){
+  if (!jam || T > jam.until || !A) return;
+  const sw = st % 2 ? STEP * SWING : 0, up = chord.slice(1).map(n => n + 12), n = jam.who.length;
+  lutePluck(up[[0, 1, 2, 1, 3, 2, 1, 2][st % 8] % up.length], t + sw, .05);
+  if (n >= 1 && st % 4 === 0) hornNote(chord[1 % chord.length], t, STEP * 3.6, .022);
+  if (n >= 2 && (st === 2 || st === 6)) celesta(up[(st >> 1) % up.length] + 12, t + sw, .035, A.ch.effects.g);
+  if (n >= 3 && st % 2 === 1) fxKit(t + sw, 'jingle', .016);
+  if (n >= 4 && st === 0 && bar % 2 === 0) chant(chord[0], t, SPB * 3.5, .03);
+}
+
+/* ---------------- the chapel: a service with the Order of the Turnip ---------------- */
+const SERMON = [
+  { q: 'The Elder lifts a turnip to the sky. “Who is the greatest vegetable?”', a: [['The Turnip, obviously', 'The Order nods slowly. Correct.'], ['The potato?', 'A gasp. Someone faints, gently, onto a cushion.'], ['I don’t really eat vegetables', 'Murmurs. A neighbor slips a turnip into the traveler’s pocket, just in case.']] },
+  { q: '“What shall we do with the second turnip?”', a: [['Honor it', 'The second turnip is honored. It looks pleased.'], ['Make soup', 'Silence. Then, very quietly, someone writes “soup” on a list.'], ['Hide it from the first turnip', 'Wise. The first turnip must never know.']] },
+  { q: '“Recite the sacred words.”', a: [['Turnip. Turnip. Turnip.', 'Perfect. Not a syllable out of place.'], ['Ooooooooh', 'The whole Order joins the ooooh. It goes on for quite a while.'], ['Can I read them off my hand?', 'The Elder allows it. The Elder is also reading them off their hand.']] },
+  { q: '“A raider wants to join the Order. Do we let them in?”', a: [['Yes, everyone deserves a turnip', 'The raider weeps into a borrowed robe. They are Brother Gary now.'], ['No', 'The Elder agrees, then feels bad about it all afternoon.'], ['Only if they bring snacks', 'They bring snacks. Motion carried.']] },
+  { q: '“The Turnip King wants a new title. What shall it be?”', a: [['His Rootness', 'His Rootness is very pleased.'], ['Lord of the Soil', 'A neighbor has to sit down, it’s that good.'], ['Kevin', 'Long live King Kevin.']] },
+  { q: '“How shall we spend the collection plate?”', a: [['More robes', 'There can never be too many robes.'], ['A bigger turnip', 'A bigger turnip is ordered. Nobody knows from where.'], ['Give it back', 'The Order has never heard of this idea. They are thinking about it very hard.']] },
+  { q: '“Brother Dale has been humming in the wrong key. What is his penance?”', a: [['Hum in the right key', 'Brother Dale tries. Brother Dale cannot.'], ['Carry the turnip for a week', 'Brother Dale accepts the turnip with great dignity.'], ['Nothing, the wrong key is fine', 'A new hymn is born. It is in the wrong key.']] },
+];
+let service = null;
+function serviceAsk(){
+  if (service) return;
+  ask('The Order of the Turnip', cultActive() ? 'The Order would love a proper service. Three questions from the Elder, and no wrong answers. Mostly.' : 'The chapel is ready, but the Order needs a few neighbors first. The hens could come, though.', [
+    { label: 'Hold a service', fn: startService },
+    { label: 'Never mind', quiet: true }]);
+}
+function startService(){
+  const qs = SERMON.slice().sort(() => Math.random() - .5).slice(0, 3);
+  service = { qs, i: 0 };
+  if (cultActive()){
+    if (cult.on){ cult.on.service = true; cult.on.until = T + 999; }
+    else {
+      const gx = Math.floor(trav.gx), gy = Math.floor(trav.gy), who = folks.filter(f => !f.helping && !f.chop && !f.raise && !f.jam);
+      cult.on = { t0: T, until: T + 999, gx, gy, who, service: true };
+      for (const f of who){ if (f.goal){ f.goal.claim = null; f.goal = null; } f.fell = null; f.ritual = true; routeNear(f, gx, gy); }
+    }
+  }
+  if (A) drone(PROG[0][0] - 12, A.ctx.currentTime + .05, 14);
+  service.next = T + .8;
+}
+function serviceStep(){
+  const s = service; if (!s) return; const q = s.qs[s.i];
+  const opts = q.a.map(([label, say]) => ({ label, fn: () => {
+    toast(say); s.i++;
+    if (A) try { chant(PROG[0][0] + [0, 3, 7][s.i % 3], A.ctx.currentTime + .05, 1.6, .06); } catch (e) {}
+    if (cult.on){ const [x, y] = ctr(cult.on.gx, cult.on.gy); burst(x, y - 10, 8, 'spark', '#c89be8'); }
+    s.next = T + (s.i < s.qs.length ? 1.6 : 1.4);
+  } }));
+  opts.push({ label: 'Slip out quietly', quiet: true });
+  ask(`The service, ${['one', 'two', 'three'][s.i]} of three`, q.q, opts, () => endService(false));
+}
+function endService(done){
+  if (!service) return; service = null;
+  if (cult.on && cult.on.service){
+    if (done) cult.on.until = T; // the Order hands out a blessing as the service ends
+    else { for (const f of cult.on.who){ f.ritual = false; f.wait = rnd(1, 3); } cult.on = null; cult.next = T + rnd(60, 90); toast('The traveler slips out. The Order pretends not to notice.'); }
+    return;
+  }
+  if (done){ addGrain(2, trav.x, trav.y - 18); burst(trav.x, trav.y - 14, 10, 'spark', '#c89be8'); if (A) chime([72, 75, 79, 84], .09); toast('The hens attended the whole service. They seem changed. 2 grain.'); }
+}
+
+/* ---------------- ticking it all along ---------------- */
+function interTick(dt){
+  if (millBoost > T && state.upgrades.mill){ const [cx, cy] = ctr(MILL[0], MILL[1]); if (Math.random() < dt * 14) spawn({ kind:'smoke', x: cx + rnd(-7, 7), y: cy - rnd(0, 5), vx: rnd(-10, 10), vy: rnd(-12, -4), life: 1.3, max: 1.3 }); }
+  if (millPay && T >= millPay){ millPay = 0; const [cx, cy] = ctr(MILL[0], MILL[1]); addGrain(2, cx, cy - 26); if (A) chime([72, 76, 79], .07); }
+  raiseTick(dt);
+  if (service && service.next && T >= service.next && !askOn){ service.next = 0; if (service.i < service.qs.length) serviceStep(); else endService(true); }
+  if (jam && T >= jam.until - 1 && T < jam.t0 + 40 && jam.called.some(f => f.jam && !jam.who.includes(f) && f.route.length)){ jam.until = T + 1; trav.play.until = jam.until + .3; for (const g of jam.who) g.play.until = jam.until + .3; }
+  if (jam && (T >= jam.until || !trav.on || trav.inside)) endJam(T >= jam.until);
+}
+
 /* ---------------- raiders: a slow little shootout ---------------- */
 const RAIDER_PAL = { shirt:'#3b3530', shirtD:'#2a2420', skin:'#c99a74', hat:'#2a1d14' };
 let raid = null, raidNext = 0, raidEnd = null, raidSig = '';
@@ -2908,6 +3145,7 @@ function padTick(dt){
   const dz = v => Math.abs(v) < .22 ? 0 : v;
   let ax = dz(p.axes[0] || 0), ay = dz(p.axes[1] || 0);
   if (btn(14)) ax = -1; if (btn(15)) ax = 1; if (btn(12)) ay = -1; if (btn(13)) ay = 1;
+  if (askOn){ if (edge(0)) askPick(0); else if (edge(2)) askPick(1); else if (edge(3)) askPick(2); else if (edge(1)) askClose(); gp.prev = p.buttons.map(b => b.pressed); return; }
   // panels and sky
   if (edge(9)) btnMixer.click();
   if (edge(3) && !gp.mg) btnJournal.click();
@@ -3572,6 +3810,7 @@ function tallAt(bx, by){
 }
 function onTap(e, at){
   if (intro) return;
+  if (askOn){ askClose(); return; }
   const q = toBuf(e), bx = q.bx, by = q.by;
   const onBeat = rhythmTap(at);
   spawn({ kind:'ring', x: bx, y: by, vx: 0, vy: 0, life: .5, max: .5, c: onBeat ? '#ffd36b' : 'rgba(240,235,220,.7)' });
@@ -3581,12 +3820,14 @@ function onTap(e, at){
   let near = null, best = 8;
   for (const c of [...(trav.on && !trav.inside ? [trav] : []), ...critters, ...animals, ...folks]){ const d = Math.hypot(bx - c.x, by - (c.y - 5)); if (d < best){ best = d; near = c; } }
   if (near){
-    if (near === trav || critters.includes(near) || folks.includes(near)) followIt(near);
+    if (near === trav) luteAsk();
+    else if (near.ritual && cult.on) serviceAsk();
+    else if (critters.includes(near) || folks.includes(near)) followIt(near);
     if (animals.includes(near) || critters.includes(near)) queueJob({ kind:'pet', who: near, gx: Math.floor(near.gx), gy: Math.floor(near.gy) });
     return;
   }
-  let tgt = null;
-  for (const off of [2, 7, -1]){ const [gx, gy] = pick(bx, by + off); if (plots.has(gx + ',' + gy)){ tgt = [gx, gy]; break; } }
+  let tgt = postAt(bx, by);
+  if (!tgt) for (const off of [2, 7, -1]){ const [gx, gy] = pick(bx, by + off); if (plots.has(gx + ',' + gy)){ tgt = [gx, gy]; break; } }
   if (!tgt) tgt = tallAt(bx, by);
   if (!tgt){ const [gx, gy] = pick(bx, by); if (gx >= 0 && gy >= 0 && gx < NX && gy < NY) tgt = [gx, gy]; }
   if (!tgt){ const [gx, gy] = pick(bx, by); if (gx >= 0 && gy >= 0 && gx < MAXN && gy < MAXN) toast('That land is still under the clouds. Keep building and the farm will grow into it.'); if (A) thud(); return; }
@@ -3666,6 +3907,7 @@ zFit.addEventListener('click', () => { cam.follow = null; cam.tx = 0; cam.ty = 0
 zFollow.addEventListener('click', () => { if (cam.follow){ cam.follow = null; setFollowBtn(); } else if (trav.on) followIt(trav); });
 window.addEventListener('keydown', e => {
   if (intro || e.target.closest && e.target.closest('input,textarea,[role="slider"]')) return;
+  if (askOn){ if (e.key === 'Escape'){ askClose(); e.preventDefault(); } else if (/^[1-3]$/.test(e.key)){ askPick(+e.key - 1); e.preventDefault(); } return; }
   if (e.key === '+' || e.key === '='){ cam.tz = Math.min(ZMAX, cam.tz * 1.5); }
   else if (e.key === '-' || e.key === '_'){ cam.tz = cam.tz / 1.5 < ZFIT * 1.08 ? ZFIT : cam.tz / 1.5; }
 });
@@ -4489,13 +4731,13 @@ function v3buildings(){
     else make(id, SITES[id].concat(EXTRA_BLOCK[id] || []));
   }
   const H = []; for (let gy = 0; gy < NY; gy++) for (let gx = 0; gx < NX; gx++) if (tileAt(gx, gy) === 'H') H.push([gx, gy]); if (H.length && !makeCap({ type: 'cottage', gx: 2, gy: 1 }, 'cottage')) make('cottage', H);
-  if (U.mill){ const g = new T3.Group(); g.position.set((MILL[0] + .5) * S3, 0, (MILL[1] + .5) * S3); G.add(g); cyl(g, .8, 1.2, 4.2, 8, wallMat('plaster', '#d9cdb0'), 0, 0, 0); cyl(g, 0, 1, 1.2, 8, roofMat('thatch', '#8a4b32'), 0, 4.2, 0);
+  if (U.mill){ const g = new T3.Group(); g.position.set((MILL[0] + .5) * S3, 0, (MILL[1] + .5) * S3); g.userData.tile = MILL.slice(); G.add(g); cyl(g, .8, 1.2, 4.2, 8, wallMat('plaster', '#d9cdb0'), 0, 0, 0); cyl(g, 0, 1, 1.2, 8, roofMat('thatch', '#8a4b32'), 0, 4.2, 0);
     const bl = new T3.Group(); bl.position.set(0, 3.9, 1.05); for (let i = 0; i < 4; i++){ const s = new T3.Mesh(new T3.BoxGeometry(.35, 2.6, .05), plain('#e8dcc0')); s.position.y = 1.3; const a = new T3.Group(); a.rotation.z = i * Math.PI / 2; a.add(s); bl.add(a); } g.add(bl); V3.mill = bl; }
   // lanterns and lamps: a post and a glow that lights at dusk
   const posts = []; if (U.lanterns) posts.push(...LANTERNS); if (U.lamps) posts.push(...LAMPS);
   V3.glows = [];
-  for (const [gx, gy] of posts){ if (gx >= NX || gy >= NY) continue; const x = (gx + .15) * S3, z = (gy + .15) * S3; box(G, .1, 1.8, .1, plain('#3a2a1e'), x, 0, z); box(G, .3, .3, .3, plain('#f4d890'), x, 1.8, z);
-    const sp = new T3.Sprite(new T3.SpriteMaterial({ map: X3.glow, transparent: true, depthWrite: false, blending: T3.AdditiveBlending, fog: false })); sp.position.set(x, 1.95, z); sp.scale.set(2.2, 2.2, 1); G.add(sp); V3.glows.push(sp); }
+  for (const [gx, gy] of posts){ if (gx >= NX || gy >= NY) continue; const x = (gx + .15) * S3, z = (gy + .15) * S3; box(G, .1, 1.8, .1, plain('#3a2a1e'), x, 0, z).userData.tile = [gx, gy]; box(G, .3, .3, .3, plain('#f4d890'), x, 1.8, z).userData.tile = [gx, gy];
+    const sp = new T3.Sprite(new T3.SpriteMaterial({ map: X3.glow, transparent: true, depthWrite: false, blending: T3.AdditiveBlending, fog: false })); sp.position.set(x, 1.95, z); sp.scale.set(2.2, 2.2, 1); sp.userData.lt = [gx, gy]; G.add(sp); V3.glows.push(sp); }
 }
 function v3crops(){
   const T3 = V3.T3, X3 = V3.tex, G = v3group('crops'), by = {};
@@ -4662,7 +4904,7 @@ function v3sky(){
   if (V3.mats.cloud) V3.mats.cloud.color.set('#ffffff').lerp(new T3.Color('#4a5672'), night * .85);
   V3.stars.material.opacity = night; V3.stars.visible = night > .05;
   for (const k in V3.mats) if (V3.mats[k].emissiveIntensity !== undefined && k[0] === 'w') V3.mats[k].emissiveIntensity = Math.max(night, dusk * .4) * 1.4;
-  for (const sp of V3.glows || []) sp.material.opacity = Math.max(0, night * 1.2 + dusk * .5 - .1) * (.8 + pulse * .3);
+  for (const sp of V3.glows || []) sp.material.opacity = (sp.userData.lt && !lampOn(sp.userData.lt[0], sp.userData.lt[1])) ? 0 : Math.max(0, night * 1.2 + dusk * .5 - .1) * (.8 + pulse * .3);
 }
 function v3init(){
   const T3 = V3.T3;
@@ -4771,6 +5013,7 @@ function v3use(h){
   else if (k && typeof k === 'object'){
     if (raid && raid.raiders.includes(k)){ travShoot(k); return true; }
     if (k === trav) return true;
+    if (folks.includes(k) && k.ritual && cult.on){ serviceAsk(); return true; }
     if (animals.includes(k) || critters.includes(k)){ queueJob({ kind:'pet', who: k, gx: Math.floor(k.gx), gy: Math.floor(k.gy) }); V3.letGo = false; V3.goal = null; return true; }
     if (k.gx === undefined) return false; gx = Math.floor(k.gx); gy = Math.floor(k.gy);
   }
@@ -5007,7 +5250,7 @@ function v3frameBody(t, xf){
     if (trav.on && !(trav.route && trav.route.length) && !trav.build && !trav.chop && !trav.inside && !trav.job && !jobs.length){ trav.gx = px / S3; trav.gy = pz / S3; trav.route = []; trav.wait = Math.max(trav.wait, 5); }
     v3actors(); v3sky();
     V3.mats.water && (V3.tex.water.offset.x = (T * .04) % 1, V3.tex.water.offset.y = (T * .015) % 1);
-    if (V3.mill) V3.mill.rotation.z = -(T * (.6 + eff('nature') * 1.5)) % (Math.PI * 2);
+    if (V3.mill) V3.mill.rotation.z = -(millA + T * .4) % (Math.PI * 2);
     let pi = 0; for (const p of V3.puffs){ p.t += dt; const src = V3.smoke[pi++ % Math.max(1, V3.smoke.length)]; p.s.visible = !!src; if (!src) continue; const life = (p.t % 3) / 3; p.s.position.set(src[0] + life * 1.2, src[1] + life * 4, src[2] + Math.sin(p.t) * .3); const s = .6 + life * 1.8; p.s.scale.set(s, s, 1); p.s.material.opacity = (1 - life) * .7; }
   } catch (e){ if (V3.xr) v3xrFail(e); else glitch('3d', e); }
   V3.ren.render(V3.scene, V3.cam);
@@ -5132,9 +5375,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 4.4, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 4.5, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 4.4' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 4.5' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
