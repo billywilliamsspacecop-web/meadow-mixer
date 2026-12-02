@@ -13,12 +13,13 @@ button:disabled{opacity:.45;cursor:default}button b{display:block;font-size:13px
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 </style></head><body>
 <h1>VR test bench</h1>
-<p>Four small tests, no game. Press one, put the headset on, wait about 15 seconds, take it off, then press the next. Each test ends itself.</p>
+<p>Five small tests, no game (bench version 2). Wait until the log says headset VR supported before pressing a test; Chrome can take about 10 seconds to start the headset after that. Press one, put the headset on, wait about 15 seconds, take it off, then press the next. Each test ends itself.</p>
 <div class="row">
   <button id="t1">1. Bare WebXR<b>copy of the official sample</b></button>
   <button id="t2">2. Bare WebXR, early context<b>set up like the game</b></button>
   <button id="t3">3. three.js 0.162<b>the game's version</b></button>
   <button id="t4">4. three.js 0.170<b>a newer version</b></button>
+  <button id="t0">5. Session only<b>no drawing at all</b></button>
 </div>
 <div class="row">
   <button id="dir">Pick log folder</button>
@@ -34,36 +35,52 @@ function draw(){ logEl.innerHTML = ''; for (const l of LOG){ const d = document.
 function save(){ try { localStorage.setItem('mm-vrtest', JSON.stringify(LOG.slice(-300))); } catch (e){}
   if (!DIR) return; const txt = LOG.join('\n') + '\n';
   q = q.then(async () => { const f = await DIR.getFileHandle('vr-test-log.txt', { create: true }); const w = await f.createWritable(); await w.write(txt); await w.close(); }).catch(() => {}); }
-function log(m){ LOG.push(((performance.now() - t0) / 1000).toFixed(2).padStart(6) + 's  ' + m); if (LOG.length > 300) LOG.shift(); draw(); save(); }
+const clock = () => { const d = new Date(); return d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0').slice(0, 1); };
+function log(m){ LOG.push(clock() + ' ' + ((performance.now() - t0) / 1000).toFixed(2).padStart(6) + 's  ' + m); if (LOG.length > 300) LOG.shift(); draw(); save(); }
 draw();
 $('dir').onclick = async () => { if (!window.showDirectoryPicker){ log('this browser can’t save to a folder; use Copy log'); return; }
   try { DIR = await showDirectoryPicker({ id: 'meadow-vr-log', mode: 'readwrite' }); log('saving to folder: ' + DIR.name + '/vr-test-log.txt'); } catch (e){ log('no folder picked'); } };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(LOG.join('\n')); log('log copied'); } catch (e){ log('copy failed: ' + e.message); } };
 $('clear').onclick = () => { LOG = []; t0 = performance.now(); draw(); save(); };
-const btns = ['t1','t2','t3','t4'].map($); const lock = on => btns.forEach(b => b.disabled = on);
+const btns = ['t0','t1','t2','t3','t4'].map($); const lock = on => btns.forEach(b => b.disabled = on);
 
 function gpuName(gl){ try { const x = gl.getExtension('WEBGL_debug_renderer_info'); return x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (e){ return '?'; } }
 
 // page start facts
 (async () => {
-  log('--- page opened, Chrome ' + ((navigator.userAgent.match(/Chrome\/([\d.]+)/) || [])[1] || '?'));
+  let nav = '?'; try { nav = performance.getEntriesByType('navigation')[0].type; } catch (e){}
+  log('--- page opened (bench v2), Chrome ' + ((navigator.userAgent.match(/Chrome\/([\d.]+)/) || [])[1] || '?') + ', how: ' + nav + (document.wasDiscarded ? ', Chrome had discarded the tab' : ''));
+  let was = null; try { was = JSON.parse(localStorage.getItem('mm-vrtest-run') || 'null'); } catch (e){}
+  if (was){ log('FAIL ' + was.name + ': the page restarted while this test was running (' + (was.left ? 'the page said it was closing first, so a reload or Chrome closed it' : 'no closing signal, so the tab most likely crashed') + ')'); try { localStorage.removeItem('mm-vrtest-run'); } catch (e){} }
   if (!window.isSecureContext) log('FAIL: page is not on https');
   if (!navigator.xr){ log('FAIL: no WebXR in this browser'); lock(true); return; }
   try { log('headset VR supported: ' + await navigator.xr.isSessionSupported('immersive-vr')); } catch (e){ log('support check error: ' + e.message); }
 })();
 document.addEventListener('visibilitychange', () => log('page visibility: ' + document.visibilityState));
+const mark = o => { try { if (o) localStorage.setItem('mm-vrtest-run', JSON.stringify(o)); else localStorage.removeItem('mm-vrtest-run'); } catch (e){} };
+let RUN = null;
+window.addEventListener('pagehide', e => { if (RUN){ RUN.left = true; mark(RUN); } log('page closing or reloading' + (e.persisted ? ' (kept in memory)' : '')); });
+document.addEventListener('freeze', () => log('Chrome froze the page'));
+document.addEventListener('resume', () => log('Chrome resumed the page'));
+window.addEventListener('error', e => log('error: ' + e.message));
+window.addEventListener('unhandledrejection', e => log('error: ' + (e.reason && e.reason.message || e.reason)));
 
 // shared session wrapper: counts frames, ends itself after 15 s
 async function runSession(name, setup){
   if (busy) return; busy = true; lock(true);
   log('=== ' + name + ': button pressed');
-  let s, frames = 0, first = 0, tStart = 0, done = false;
-  const finish = why => { if (done) return; done = true;
+  let s, frames = 0, first = 0, tStart = 0, done = false, pend = null;
+  RUN = { name }; mark(RUN);
+  const finish = why => { if (done) return; done = true; clearInterval(pend); RUN = null; mark(null);
     log(frames ? 'PASS ' + name + ': ' + frames + ' headset frames (first after ' + first.toFixed(2) + ' s)' : 'FAIL ' + name + ': no headset frames (' + why + ')');
     busy = false; lock(false); };
   try {
-    s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
-    tStart = performance.now(); log('session started');
+    const opts = setup.opts || {}; log('asking Chrome for a headset session' + (opts.optionalFeatures ? ' with ' + opts.optionalFeatures.join(', ') : ' (no extras, like the sample)'));
+    const ask0 = performance.now(); pend = setInterval(() => log('still waiting on Chrome to start the session (' + ((performance.now() - ask0) / 1000).toFixed(0) + ' s)'), 2000);
+    if (setup.before) setup.before();
+    try { s = await navigator.xr.requestSession('immersive-vr', opts); } finally { clearInterval(pend); }
+    tStart = performance.now(); log('session started after ' + ((tStart - ask0) / 1000).toFixed(2) + ' s');
+    if (setup.onlySession){ log('PASS ' + name + ': Chrome gave the page a session'); done = true; RUN = null; mark(null); s.addEventListener('end', () => { log('session ended'); busy = false; lock(false); }); setTimeout(() => s.end().catch(() => {}), 4000); return; }
     s.addEventListener('visibilitychange', () => log('headset visibility: ' + s.visibilityState));
     s.addEventListener('end', () => { log('session ended'); finish('session ended'); });
     const onFrame = () => { if (!frames) { first = (performance.now() - tStart) / 1000; log('first headset frame'); } frames++; };
@@ -93,8 +110,8 @@ function bare(early){ return async (s, onFrame) => {
     if (pose) for (const v of pose.views){ const vp = L.getViewport(v); gl.enable(gl.SCISSOR_TEST); gl.scissor(vp.x + vp.width * .4, vp.y + vp.height * .4, vp.width * .2, vp.height * .2); gl.clearColor(1, .7, .25, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); } };
   s.requestAnimationFrame(loop);
 }; }
-// the game makes its context on a canvas that sits in the page before VR starts, so test 2 does the same
-{ const c = document.createElement('canvas'); c.width = 160; c.height = 90; c.style.cssText = 'display:block;margin-top:10px;border:1px solid #3a4858;border-radius:6px'; document.body.appendChild(c); earlyGL = c.getContext('webgl2', { xrCompatible: true }); if (earlyGL){ earlyGL.clearColor(.2,.3,.4,1); earlyGL.clear(earlyGL.COLOR_BUFFER_BIT); } }
+// the game makes its context on a canvas that sits in the page before VR starts, so test 3 does the same, just before asking
+function makeEarly(){ if (earlyGL) return; const c = document.createElement('canvas'); c.width = 160; c.height = 90; c.style.cssText = 'display:block;margin-top:10px;border:1px solid #3a4858;border-radius:6px'; document.body.appendChild(c); earlyGL = c.getContext('webgl2', { xrCompatible: true }); if (earlyGL){ earlyGL.clearColor(.2,.3,.4,1); earlyGL.clear(earlyGL.COLOR_BUFFER_BIT); } log('made the early context in the page'); }
 
 // tests 3 and 4: a fresh three.js renderer and a cube, nothing else
 function threeTest(ver){ return async (s, onFrame) => {
@@ -112,9 +129,12 @@ function threeTest(ver){ return async (s, onFrame) => {
   await ren.xr.setSession(s); log('three.js hooked up the session');
 }; }
 
-btns[0].onclick = () => runSession('test 1 bare', bare(false));
-btns[1].onclick = () => runSession('test 2 early context', bare(true));
-btns[2].onclick = () => runSession('test 3 three 0.162', threeTest('0.162.0'));
-btns[3].onclick = () => runSession('test 4 three 0.170', threeTest('0.170.0'));
+const withOpts = (f, o) => Object.assign(f, o);
+const LF = { optionalFeatures: ['local-floor'] };
+btns[0].onclick = () => runSession('test 5 session only', withOpts(async () => {}, { onlySession: true }));
+btns[1].onclick = () => runSession('test 1 bare', withOpts(bare(false), { opts: LF }));
+btns[2].onclick = () => runSession('test 2 early context', withOpts(bare(true), { opts: LF, before: makeEarly }));
+btns[3].onclick = () => runSession('test 3 three 0.162', withOpts(threeTest('0.162.0'), { opts: LF }));
+btns[4].onclick = () => runSession('test 4 three 0.170', withOpts(threeTest('0.170.0'), { opts: LF }));
 </script>
 </body></html>
