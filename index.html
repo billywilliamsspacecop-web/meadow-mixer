@@ -280,6 +280,8 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .start>*:not(.tart){max-width:min(760px,94vw)}
 .start .ttl{font-size:clamp(34px,min(8.6vw,11vh),76px);line-height:1.05;text-align:center;-webkit-text-stroke:0;text-shadow:-3px 0 0 #2a160c,3px 0 0 #2a160c,0 -3px 0 #2a160c,0 3px 0 #2a160c,-2px -2px 0 #2a160c,2px -2px 0 #2a160c,-2px 2px 0 #2a160c,2px 2px 0 #2a160c,0 6px 0 #2a160c,0 9px 0 rgba(0,0,0,.4),0 0 26px rgba(0,0,0,.55)}
 .start .tsub,.start #startBlurb,.start .hphones{background:rgba(26,14,20,.58);border-radius:6px;padding:4px 12px}
+#start{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;box-sizing:border-box}
+#start>.tver{position:fixed;right:12px;bottom:8px;margin:0;max-width:none;font-family:var(--label);font-size:11px;letter-spacing:1px;color:#f2e6cc;opacity:.75;text-shadow:0 1px 0 #1a0e10;background:none;padding:0}
 .start .tsub{color:#ffd36b;margin-top:6px}
 .start #startBlurb{margin-top:12px;font-weight:600}
 #newsList{overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#a8885a rgba(0,0,0,.15);padding-right:4px}
@@ -345,6 +347,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
+    <p class="tver">Version 34</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -3785,6 +3788,7 @@ function stepGame(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
+  if (V3.xr) return;
   stepGame(now);
   if (!V3.on) try { draw(); } catch (e){ glitch('draw', e); }
 }
@@ -4161,6 +4165,7 @@ function v3sway(m){ // trees lean in the wind, and dance when a tune is found
   m.customProgramCacheKey = () => 'sway'; return m;
 }
 function v3partyFx(){ // the same pops of colour, notes and sparkles as the map, floating round you
+  if (V3W.lite && V3.xr){ if (V3.partyS) for (const q of V3.partyS) (q.s || q).visible = false; return; }
   const T3 = V3.T3, k = party ? partyK() : 0, kind = party && party.kind;
   if (V3.swayU){ V3.swayU.uT.value = T; V3.swayU.uAmp.value = .015 + eff('nature') * .03 + partyK('dance') * .16; }
   const pool = V3.partyS || (V3.partyS = []);
@@ -4280,8 +4285,10 @@ function v3init(){
   const T3 = V3.T3;
   const cv = window.__v3canvas || document.createElement('canvas'); V3.cv = cv;
   cv.className = 'v3view'; const sc = document.getElementById('scene'); if (sc.parentNode && sc.parentNode.insertBefore) sc.parentNode.insertBefore(cv, sc.nextSibling);
-  const ren = new T3.WebGLRenderer(Object.assign({ canvas: cv, antialias: false, powerPreference: 'high-performance' }, window.__v3ctx ? { context: window.__v3ctx } : {}));
-  ren.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); ren.xr.enabled = true; V3.ren = ren;
+  let xctx = window.__v3ctx || null;
+  if (!xctx && navigator.xr){ try { xctx = cv.getContext('webgl2', { alpha: false, depth: true, stencil: false, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance', xrCompatible: true }); } catch (e){ xctx = null; } }
+  const ren = new T3.WebGLRenderer(Object.assign({ canvas: cv, antialias: false, powerPreference: 'high-performance' }, xctx ? { context: xctx } : {}));
+  ren.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); ren.xr.enabled = true; try { ren.xr.setFramebufferScaleFactor(.8); ren.xr.setFoveation(1); } catch (e){} V3.ren = ren;
   const sc3 = new T3.Scene(); V3.scene = sc3; sc3.fog = new T3.Fog('#8fc9f2', 20, 64);
   V3.cam = new T3.PerspectiveCamera(70, 1, .05, 220); V3.rig = new T3.Group(); V3.rig.add(V3.cam); sc3.add(V3.rig); V3.cam.position.y = 1.6;
   V3.hemi = new T3.HemisphereLight('#ffffff', '#b4b4a6', 1.6); sc3.add(V3.hemi);
@@ -4304,7 +4311,7 @@ function v3init(){
     const gp = ren.xr.getControllerGrip(i); gp.add(new T3.Mesh(new T3.BoxGeometry(.05, .05, .13), new T3.MeshLambertMaterial({ color: '#3a3a42' }))); V3.rig.add(gp);
     V3.ctl.push(c);
   }
-  ren.xr.addEventListener('sessionstart', () => { V3.xr = ren.xr.getSession(); V3.cam.position.set(0, 0, 0); v3btns(); });
+  ren.xr.addEventListener('sessionstart', () => { V3W.n = 0; V3W.ms = 0; V3W.err = 0; V3.xr = ren.xr.getSession(); V3.cam.position.set(0, 0, 0); v3btns(); });
   ren.xr.addEventListener('sessionend', () => { V3.xr = null; for (const k of ['mixer', 'journal']) if (V3P[k]) V3P[k].mesh.visible = false; V3.cam.position.set(0, 1.6, 0); V3.cam.rotation.set(V3.pitch, 0, 0); V3.arc.visible = V3.ring.visible = false; v3btns(); v3resize(); });
   // desktop: click the view once and the mouse looks around (pointer lock); touch and fallback: drag to look
   cv.addEventListener('contextmenu', e => e.preventDefault());
@@ -4427,7 +4434,7 @@ function v3pointRay(rc, down, line){
   if (V3P.held){ if (down && ph && ph.p === V3P.held.p) V3P.held.hit.act(ph.x, ph.y); if (!down) V3P.held = null; }
   if (ph){ dist = ph.d; const hit = ph.p.hits.find(r => ph.x >= r.x && ph.x <= r.x + r.w && ph.y >= r.y && ph.y <= r.y + r.h); usable = !!hit;
     if (down && !was && hit){ hit.act(ph.x, ph.y); ph.p.sig = ''; if (hit.drag) V3P.held = { p: ph.p, hit }; } }
-  else { const w = v3pick(rc); usable = !!w; if (down && !was){ rhythmTap(); if (w) v3use(w); } }
+  else { const fresh = (down && !was) || !V3.xr || (V3.pickN = (V3.pickN || 0) + 1) % 6 === 0; const w = fresh ? v3pick(rc) : V3.pickW; V3.pickW = w; usable = !!w; if (down && !was){ rhythmTap(); if (w) v3use(w); } }
   if (line){ line.scale.z = Math.max(.05, dist); line.material.color.set(usable ? '#ffd36b' : '#ffe8a0'); line.material.opacity = usable ? .95 : .45; }
   return usable;
 }
@@ -4557,6 +4564,21 @@ function v3aim(c){
 }
 function v3frame(t, xf){
   if (!V3.on) return;
+  const t0 = performance.now();
+  if (V3.xr){ try { v3frameBody(t, xf); } catch (e){ v3xrFail(e); } v3xrTime(performance.now() - t0); return; }
+  v3frameBody(t, xf);
+}
+const V3W = { ms: 0, n: 0, err: 0, lite: false, slow: 0 };
+function v3xrTime(ms){
+  V3W.ms = V3W.ms * .9 + ms * .1; V3W.n++;
+  if (V3W.n > 90 && ms > 3000){ v3xrFail(new Error('a frame took ' + Math.round(ms) + ' ms')); return; }
+  if (V3W.n > 30 && V3W.ms > 22 && !V3W.lite){ V3W.lite = true; toast('The headset was running slow, so I turned off some of the sparkle to keep it smooth.'); }
+}
+function v3xrFail(e){
+  V3W.err++; glitch('vr', e);
+  if (V3W.err >= 3 && V3.xr){ const s = V3.xr; V3W.err = 0; try { s.end(); } catch (x){} toast('VR hit a problem and stepped out safely (' + (e && e.message || e) + '). Tell Claude what this says.'); }
+}
+function v3frameBody(t, xf){
   stepGame(t);
   const dt = Math.min(.05, Math.max(0, (t - (V3.last || t)) / 1000)); V3.last = t;
   try {
@@ -4586,7 +4608,7 @@ function v3frame(t, xf){
     V3.mats.water && (V3.tex.water.offset.x = (T * .04) % 1, V3.tex.water.offset.y = (T * .015) % 1);
     if (V3.mill) V3.mill.rotation.z = -(T * (.6 + eff('nature') * 1.5)) % (Math.PI * 2);
     let pi = 0; for (const p of V3.puffs){ p.t += dt; const src = V3.smoke[pi++ % Math.max(1, V3.smoke.length)]; p.s.visible = !!src; if (!src) continue; const life = (p.t % 3) / 3; p.s.position.set(src[0] + life * 1.2, src[1] + life * 4, src[2] + Math.sin(p.t) * .3); const s = .6 + life * 1.8; p.s.scale.set(s, s, 1); p.s.material.opacity = (1 - life) * .7; }
-  } catch (e){ glitch('3d', e); }
+  } catch (e){ if (V3.xr) v3xrFail(e); else glitch('3d', e); }
   V3.ren.render(V3.scene, V3.cam);
 }
 /* Step in: jumping, shooting raiders, and shots and raiders you can see */
