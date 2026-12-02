@@ -236,7 +236,12 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #app.wide #settings{max-height:calc(100% - 112px)}
 .start{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;justify-content:flex-start}
 .start>.tlogo{margin-top:auto}.start>.credit{margin-bottom:auto}
-.start>.tart{position:fixed}
+.start>.tart{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none}
+.start>*:not(.tart){max-width:min(760px,94vw)}
+.start .ttl{font-size:clamp(34px,min(8.6vw,11vh),76px);line-height:1.05;text-align:center;-webkit-text-stroke:0;text-shadow:-3px 0 0 #2a160c,3px 0 0 #2a160c,0 -3px 0 #2a160c,0 3px 0 #2a160c,-2px -2px 0 #2a160c,2px -2px 0 #2a160c,-2px 2px 0 #2a160c,2px 2px 0 #2a160c,0 6px 0 #2a160c,0 9px 0 rgba(0,0,0,.4),0 0 26px rgba(0,0,0,.55)}
+.start .tsub,.start #startBlurb,.start .hphones{background:rgba(26,14,20,.58);border-radius:6px;padding:4px 12px}
+.start .tsub{color:#ffd36b;margin-top:6px}
+.start #startBlurb{margin-top:12px;font-weight:600}
 #newsList{overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#a8885a rgba(0,0,0,.15);padding-right:4px}
 #newsList::-webkit-scrollbar{width:10px}#newsList::-webkit-scrollbar-thumb{background:#a8885a;border-radius:5px;border:2px solid transparent;background-clip:padding-box}
 .railed{padding-right:28px!important;scrollbar-width:none}.railed::-webkit-scrollbar{display:none}
@@ -435,7 +440,7 @@ const PAGES = [
 ];
 const BEATS = [
   { id:'duet',  obvious:'Set Music and Water to the same level, both above 40%, and hold for 2 seconds.', page:0, name:'Brook Duet', hold:2, test: L => L.music >= .4 && L.water >= .4 && Math.abs(L.music - L.water) <= .1, hints:['The brook gets lonely. It would love a song to sing along with.', 'Two of the dials want to be twins. Turn them both up past the middle, side by side, and wait a moment.'], done:'Music and Water in step.' },
-  { id:'dance', obvious:'Keep All sound on and Music above 15%, then tap the farm 3 times in a row exactly when the Pulse light blinks.', page:0, name:'Barn Dance', taps:3, hints:['The farm has a heartbeat. Can you keep time with it?', 'Watch the little Pulse light on the mixer. Tap the field each time it blinks.'], done:'Three taps right on the beat.' },
+  { id:'dance', obvious:'Keep All sound on and Music above 15%, then tap the farm 3 times in a row on the beat. The Pulse light blinks on it, and the beats in between count too.', page:0, name:'Barn Dance', taps:3, hints:['The farm has a heartbeat. Can you keep time with it?', 'Watch the little Pulse light on the mixer. Tap the field each time it blinks.'], done:'Three taps right on the beat.' },
   { id:'rain',  obvious:'Push Water to 75% or more and Nature to 60% or more, and hold for 3 seconds.', page:1, name:'Spring Shower', hold:3, test: L => L.water >= .75 && L.nature >= .6, hints:['The fields are thirsty, and the trees want a drink too.', 'Pour on the Water, past three quarters, with Nature over half. Let it rain a while.'], done:'Rain on the new fields.' },
   { id:'hush',  obvious:'Drop Music to 10% or less, keep Nature at 50% or more, and hold for 3 seconds.', page:1, name:'Lullaby', hold:3, test: L => L.music <= .1 && L.nature >= .5, hints:['Sometimes the best song is the one you do not play.', 'Bring Music right down to nothing and let Nature sing past half.'], done:'The meadow sang on its own.' },
   { id:'bees',  obvious:'Push Effects to 70% or more and Music to 50% or more, and hold for 3 seconds.', page:2, name:'Bee Waltz', hold:3, test: L => L.effects >= .7 && L.music >= .5, hints:['Bees love a bright, sparkly tune.', 'Push Effects past 70% and keep Music over half.'], done:'The bees came buzzing.' },
@@ -1444,7 +1449,7 @@ let T = 0, dayP = 0.1, dayTarget = null, night = 0, dusk = 0, gust = .5, pulse =
 const parts = [], birds = [], flies = [];
 let playStart = 0; const holds = {};
 const nudged = {};
-const rhy = { n: 0, last: -9, off: 0 }, pumps = {};
+const rhy = { n: 0, last: -9, off: 0, miss: 0 }, pumps = {};
 function spawn(o){ if (!capturing && parts.length < 450) parts.push(o); }
 const rnd = (a, c2) => a + Math.random() * (c2 - a);
 
@@ -3246,16 +3251,18 @@ function rhythmTap(at){
   if (!A || !state.all || state.levels.music < .15 || !A.beats.length) return false;
   // signed miss, after a learned offset for headphones that run late
   const now = (at || A.ctx.currentTime) - latency() - rhy.off; let best = 9;
-  for (const bt of A.beats) if (Math.abs(now - bt) < Math.abs(best)) best = now - bt;
-  const ab = Math.abs(best), on = ab <= .21;
-  if (ab < .32) rhy.off = clampN(rhy.off + best * .3, -.12, .32);
+  // every beat of the music counts: the Pulse blinks and the beats in between
+  for (const bt of A.beats) for (const g of [bt - SPB, bt, bt + SPB]) if (Math.abs(now - g) < Math.abs(best)) best = now - g;
+  const ab = Math.abs(best), on = ab <= .3;
+  if (ab < .3) rhy.off = clampN(rhy.off + best * .25, -.12, .35);
   if (on){
-    if (now - rhy.last < SPB * .9) return true;
-    if (now - rhy.last > SPB * 2 * 1.7) rhy.n = 0; rhy.n++; rhy.last = now;
+    rhy.miss = 0;
+    if (now - rhy.last < SPB * .55) return true;
+    if (now - rhy.last > SPB * 2.6) rhy.n = 0; rhy.n++; rhy.last = now;
     const want = BEATS.filter(x => x.taps && !state.beats[x.id] && x.page <= state.page).sort((p, q) => p.taps - q.taps)[0];
     if (want){ if (rhy.n >= want.taps) discover(want.id); else if (rhy.n === want.taps - 1) tipEl.textContent = 'That one landed right on the beat. One more…'; else if (rhy.n >= 2) tipEl.textContent = 'Right on the beat. Keep going…'; }
   }
-  else if (ab > .28) rhy.n = 0;
+  else if (ab > .38 && ++rhy.miss > 1){ rhy.n = 0; rhy.miss = 0; }
   return on;
 }
 const ptrs = new Map(); let drag = null, pinch = null;
