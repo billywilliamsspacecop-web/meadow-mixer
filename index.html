@@ -353,7 +353,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 37</p>
+    <p class="tver">Version 38</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -4591,10 +4591,21 @@ function v3frame(t, xf){
     if (V3W.n < 3) vrlog('headset frame ' + (V3W.n + 1) + ' arrived');
     if (V3.test){ V3.test.cube.rotation.y += .02; V3.test.cube.rotation.x += .01; try { V3.ren.render(V3.test.sc, V3.test.cam); } catch (e){ vrlog('test draw error: ' + e.message); } V3W.n++; if (V3W.n === 3){ vrlog('test cube is drawing'); vrSnap(); } v3xrTick(); return; }
     if (VRTEST === 2){ try { V3.ren.render(V3.scene, V3.cam); } catch (e){ vrlog('farm draw error: ' + e.message); } V3W.n++; if (V3W.n === 3){ vrlog('farm is drawing (nothing moves in this test)'); vrSnap(); } v3xrTick(); return; }
-    try { v3frameBody(t, xf); } catch (e){ v3xrFail(e); } const ms = performance.now() - t0; if (V3W.n < 3 || ms > 200) vrlog('frame took ' + Math.round(ms) + ' ms'); if (V3W.n === 2) vrSnap(); v3xrTime(ms); return; }
+    try { v3frameBody(t, xf); } catch (e){ v3xrFail(e); } v3poseLog(t, xf); const ms = performance.now() - t0; if (V3W.n < 3 || ms > 200) vrlog('frame took ' + Math.round(ms) + ' ms'); if (V3W.n === 2) vrSnap(); v3xrTime(ms); return; }
   v3frameBody(t, xf);
 }
-const V3W = { ms: 0, n: 0, err: 0, lite: false, slow: 0, at: 0 };
+const V3W = { ms: 0, n: 0, err: 0, lite: false, slow: 0, at: 0, poseAt: 0 };
+// every 2 s in the headset, log where the headset says the head points and where the game's eye camera points.
+// If the first changes as you turn and the second doesn't, the game is pinning the view.
+function v3poseLog(t, xf){
+  if (!xf || t - V3W.poseAt < 2000) return; V3W.poseAt = t;
+  try {
+    const deg = q => { const yaw = Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + q.x * q.x)) * 57.3, pitch = Math.asin(Math.max(-1, Math.min(1, 2 * (q.w * q.x - q.y * q.z)))) * 57.3; return yaw.toFixed(0) + '°/' + pitch.toFixed(0) + '°'; };
+    const p = xf.getViewerPose(V3.ren.xr.getReferenceSpace());
+    const c = V3.ren.xr.getCamera(), q = new V3.T3.Quaternion(); c.getWorldQuaternion(q);
+    vrlog('head (turn/tilt) from headset ' + (p ? deg(p.transform.orientation) : 'none') + ', game eye ' + deg(q) + ', eyes ' + (c.cameras ? c.cameras.length : '?'));
+  } catch (e){ vrlog('pose log failed: ' + (e && e.message || e)); }
+}
 function v3xrTick(){ const now = performance.now(); if (!V3W.at) V3W.at = now; if (now - V3W.at > 10000){ V3W.at = now; vrlog('still running: ' + V3W.n + ' headset frames so far'); vrSnap(); } }
 function v3xrTime(ms){
   V3W.ms = V3W.ms * .9 + ms * .1; V3W.n++;
@@ -4759,9 +4770,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 37, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 38, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 37' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 38' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
