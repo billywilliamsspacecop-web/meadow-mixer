@@ -353,7 +353,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 42</p>
+    <p class="tver">Version 43</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -461,7 +461,7 @@ let N = 10, NX = 10, NY = 10; const MAXN = 112, LAND_STEP = 3; // each pick lift
 
 /* ---------------- state ---------------- */
 const LS = 'meadow-mixer-v1';
-const state = { levels:{music:.55, nature:.35, water:.3, effects:.4, magic:.55}, tone:0, all:true, grain:0, beats:{}, upgrades:{}, introSeen:false, hints:{}, told:{}, page:0, chopped:[], queued:[], graves:[], dead:0, coal:0, finds:{}, grow:null, picks:0, trail:0 };
+const state = { levels:{music:.55, nature:.35, water:.3, effects:.4, magic:.55}, tone:0, all:true, grain:0, beats:{}, upgrades:{}, introSeen:false, hints:{}, told:{}, page:0, chopped:[], queued:[], graves:[], dead:0, coal:0, finds:{}, grow:null, picks:0, trail:0, backCut:0 };
 try {
   const s = JSON.parse(localStorage.getItem(LS) || 'null');
   if (s) {
@@ -469,6 +469,7 @@ try {
     state.all = s.all !== false; state.grain = s.grain|0; state.tone = Math.max(0, Math.min(4, s.tone|0));
     state.beats = s.beats || {}; state.upgrades = s.upgrades || {}; state.introSeen = !!s.introSeen; state.hints = s.hints || {}; state.told = s.told || {}; state.page = Math.max(0, Math.min(11, s.page|0)); state.coal = Math.max(0, s.coal|0); state.finds = s.finds && typeof s.finds === 'object' ? s.finds : {}; state.grow = s.grow && typeof s.grow.e === 'number' ? { e: Math.max(0, s.grow.e | 0), s: Math.max(0, s.grow.s | 0) } : null; state.picks = Math.max(0, Math.min(40, s.picks | 0)); state.trail = Math.max(0, s.trail | 0); state.chopped = Array.isArray(s.chopped) ? s.chopped.filter(k => typeof k === 'string') : []; state.graves = Array.isArray(s.graves) ? s.graves.filter(g => g && Number.isFinite(g.gx) && Number.isFinite(g.gy)).map(g => ({ gx: g.gx | 0, gy: g.gy | 0, n: String(g.n || 'A neighbor').slice(0, 20) })) : []; state.dead = Math.max(0, s.dead | 0); state.tilt = s.tilt !== false;
     // a build that was under way when the page closed is finished when it opens again
+    state.backCut = Math.max(0, Math.min(10, s.backCut | 0));
     if (Array.isArray(s.queued)) for (const id of s.queued) if (typeof id === 'string') state.upgrades[id] = true;
   }
 } catch (e) {}
@@ -651,6 +652,56 @@ const WILD_P = .36, NO_WILD = new Set();
   for (let i = 0; i < MAXN; i++){ add(i, 14); add(i, 15); add(3, i); add(5, i); if (i >= 16){ add(i, 6); add(i, 8); } }
 })();
 const isWild = (gx, gy) => { const S = settledN(); return (gx >= 10 || gy >= 10) && !(gx < S && gy < S) && gx < MAXN && gy < MAXN && baseAt(gx, gy) === '.' && !NO_WILD.has(gx + ',' + gy) && h2(gx + 31, gy * 3 + 17) < (gx >= 16 || gy >= 16 ? .24 : WILD_P); };
+// the dark woods behind the farm: from Village Days on, the traveler cuts them back a row or two each page
+const BACK_AT = [0, 0, 0, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const backD = () => BACK_AT[Math.max(0, Math.min(11, state.page))] | 0;
+const backDepth = (gx, gy) => Math.max(-gx, -gy);
+const backTreeAt = (gx, gy) => h2(gx + 101, gy - 57) < .55 && !(gx >= 7 && gx <= 9);
+function backTiles(d0, d1){ const out = []; for (let gy = -d1; gy < NY; gy++) for (let gx = -d1; gx < NX; gx++){ const d = backDepth(gx, gy); if (d > d0 && d <= d1) out.push([gx, gy]); } return out; }
+const backFall = new Map(), backGone = new Set(); let backPainted = -1, backNext = 0, backStarted = -1, backFells = 0;
+const BACK_SAY = { 2: 'The traveler takes an axe to the dark woods behind the farm. There is meadow under there.', 3: 'More of the back woods cleared. Someone left a very old sandwich out here.', 4: 'The back woods keep thinning. The land just keeps going.', 5: 'Another row of back woods down. The owls have filed a complaint.', 6: 'The back woods fall back again. Still no sign of an end to it.', 7: 'Deeper in the back woods, a stone wall nobody built. It has been here longer than the trees.', 8: 'The back woods give up a little more land. The farm is bigger than it looked from the porch.', 9: 'Nearly through the back woods. The light comes all the way in now.', 10: 'The back woods are cleared. The whole square of the land is yours to see.' };
+function backTick(){
+  if (intro) return;
+  const d = backD();
+  if (backPainted !== d){ backPainted = d; if (d > 0){ renderStatic(); if (typeof V3 !== 'undefined') V3.sig = ''; } }
+  if (state.backCut >= d) return;
+  if (backStarted !== d){ backStarted = d; backGone.clear(); backFall.clear(); if (state.backCut === 0) toast(BACK_SAY[2]); }
+  if (T < backNext) return;
+  const pend = objects.filter(o => o.type === 'btree' && !backFall.has(o.gx + ',' + o.gy)).sort((a, b) => a.d - b.d || (b.gx + b.gy) - (a.gx + a.gy));
+  if (!pend.length){
+    if ([...backFall.values()].some(t0 => T - t0 < 1.2)) return;
+    state.backCut = d; save(); backGone.clear(); backFall.clear(); buildObjects(); if (typeof V3 !== 'undefined') V3.sig = '';
+    if (d > 2 || d === 10) toast(BACK_SAY[d] || BACK_SAY[4]);
+    return;
+  }
+  const o = pend[0]; backFall.set(o.gx + ',' + o.gy, T); backNext = T + .3;
+}
+// a back-woods tree: a few axe strokes, then it topples and leaves a stump
+function btreeDraw(o, sway){
+  const [cx, cy] = ctr(o.gx, o.gy), t0 = backFall.get(o.gx + ',' + o.gy);
+  if (t0 === undefined){ treeFast(cx, cy, o.seed, sway(o.seed)); return; }
+  const a = T - t0;
+  if (a < .55){
+    if (!o.hit || a - o.hit > .18){ o.hit = a; for (let i = 0; i < 3; i++) spawn({ kind:'chip', x: cx + rnd(-3, 3), y: cy - rnd(2, 6), vx: rnd(-22, 22), vy: rnd(-34, -14), life: .5, max: .5, c: Math.random() < .5 ? '#d9b27a' : '#8a5a32' }); if (A && backFells % 2 === 0) chopSnd(); }
+    treeFast(cx + (Math.sin(a * 60) > 0 ? 1 : 0), cy, o.seed, 0); return;
+  }
+  if (a < 1.1){
+    if (!o.fell){ o.fell = true; backFells++; if (A && backFells % 3 === 1) fellSnd(); for (let i = 0; i < 6; i++) spawn({ kind:'leaf', x: cx + rnd(-8, 8), y: cy - rnd(8, 24), vx: rnd(-8, 8), vy: rnd(2, 8), life: 2, max: 2, s: Math.random() * 6, c: Math.random() < .6 ? '#9cc25a' : '#5c9a45' }); }
+    const f = (a - .55) / .55, dir = o.seed < .5 ? -1 : 1;
+    X.save(); X.globalAlpha = 1 - f * f; X.translate(cx, cy); X.rotate(dir * f * f * 1.45); treeFast(0, 0, o.seed, 0); X.restore();
+    stumpDraw(cx, cy, o.seed); return;
+  }
+  if (!backGone.has(o.gx + ',' + o.gy)){ backGone.add(o.gx + ',' + o.gy); for (let i = 0; i < 6; i++) spawn({ kind:'dust', x: cx + rnd(-10, 10), y: cy - rnd(0, 8), vx: rnd(-14, 14), vy: rnd(-18, -6), life: rnd(.5, .9), max: .9 }); }
+  stumpDraw(cx, cy, o.seed);
+}
+function stumpDraw(cx, cy, s){
+  const x = cx + Math.round((s - .5) * 4);
+  rect(x - 4, cy + 1, 9, 1, 'rgba(8,20,10,.25)'); rect(x - 3, cy - 3, 6, 4, '#6e4a2c'); rect(x - 3, cy - 3, 6, 1, '#d9b27a'); px(x - 1, cy - 3, '#a8804c'); px(x + 3, cy - 1, '#4e331e');
+}
+function logPile(cx, cy){
+  rect(cx - 6, cy + 1, 13, 1, 'rgba(8,20,10,.25)');
+  for (const [dx, dy] of [[-5, -2], [-1, -2], [3, -2], [-3, -5], [1, -5]]){ rect(cx + dx, cy + dy, 4, 3, '#7a5232'); px(cx + dx, cy + dy + 1, '#d9b27a'); px(cx + dx + 1, cy + dy + 1, '#c49a62'); }
+}
 let fellSkip = new Set();
 function fellTargets(){
   const U = state.upgrades, out = [];
@@ -702,6 +753,7 @@ function tileAt(gx, gy){
   if (gx === 8 && gy < 0) return 'w';
   if (gy === 7 && gx >= NX) return 'w';
   if (gy === 15 && state.upgrades.railway && NY > 15) return 'R';
+  if (gx < NX && gy < NY && backDepth(gx, gy) <= backD()) return 'C';
   return 'F';
 }
 const isoP = (gx, gy) => [OX + (gx - gy) * 12, OY + (gx + gy) * 6];
@@ -771,6 +823,7 @@ function paintTile0(gx, gy, sx, sy, t){
   if (t === 'p') { base = PAL.path[0]; specks = [PAL.path[1], PAL.path[2]]; }
   else if (t === 'F') { base = PAL.forest[0]; specks = [PAL.forest[1], PAL.forest[2]]; }
   else if (t === 'b') { base = PAL.brush; specks = [PAL.grass[1], '#2f5a28']; }
+  else if (t === 'C') { base = PAL.grass[0]; specks = [PAL.grass[2], '#8a7a48']; }
   else { base = PAL.grass[0]; specks = [PAL.grass[1], PAL.grass[2]]; }
   diamond(sx, sy, base);
   for (let k = 0; k < 7; k++){ const p = dpoint(sx, sy, h2(gx*7 + k, gy*3 + 11), h2(gx + 3, gy*5 + k)); px(p[0], p[1], specks[k % 2]); }
@@ -795,7 +848,7 @@ function renderStatic(){
       if (h2(gx * 3 + 5, gy + 9) < .42) clouds.push({ x: sx, y: sy + 3, s: h2(gx, gy * 7), r: 5 + (h2(gy, gx) * 5 | 0), a: .3 });
     } else if (!inside && (gx >= NX || gy >= NY) && gx < NX + 4 && gy < NY + 4 && h2(gx * 5 + 1, gy + 3) < .3) clouds.push({ x: sx, y: sy - 8, s: h2(gx, gy * 7), r: 6 + (h2(gy, gx) * 5 | 0), a: .24 });
     paintTile(gx, gy, sx, sy, t);
-    if (!inside){ X = band || ((gx >= NX || gy >= NY) && gx < NX + 4 && gy < NY + 4) ? fmx : hmx; diamond(sx, sy, '#d8dee3'); X = gctx; }
+    if (!inside && t !== 'C'){ X = band || ((gx >= NX || gy >= NY) && gx < NX + 4 && gy < NY + 4) ? fmx : hmx; diamond(sx, sy, '#d8dee3'); X = gctx; }
     if ((t === 'w' || t === 'o') && !band) waterTiles.push({ gx, gy, sx, sy, pond: t === 'o' });
     if (t === 'F' && h2(gx + 101, gy - 57) < .55){
       const fr = gx >= NX || gy >= NY;
@@ -861,6 +914,11 @@ function buildObjects(){
   for (const f of FINDS) if (!state.finds[f.id] && inMap(f.gx, f.gy) && grid[f.gy][f.gx] === '.') objects.push({ k: f.gx + f.gy + .3, type:'find', f });
   if (U.sheep){ objects.push({ k: PEN[0] + PEN[1] - .1, type:'fence', back: true }); objects.push({ k: PEN[2] + PEN[3] - .9, type:'fence', back: false }); }
   objects.push({ k: 5.5, type:'cottage' });
+  for (const [gx, gy] of backTiles(0, backD())){
+    const d = backDepth(gx, gy), k = gx + gy;
+    if (backTreeAt(gx, gy)) objects.push(d > state.backCut ? { k, type:'btree', gx, gy, d, seed: h2(gx, gy + 7) } : { k, type:'stump', gx, gy, seed: h2(gx, gy + 7) });
+    else if (d <= state.backCut && h2(gx * 5 + 13, gy * 11 + 7) < .07 && tileAt(gx, gy) === 'C') objects.push({ k, type:'logs', gx, gy });
+  }
   if (ROT > 0) for (let gy = 0; gy < Math.min(NY, 11); gy++) for (let gx = 0; gx < Math.min(NX, 11); gx++){
     if (grid[gy][gx] !== '.' || h2(gx * 7 + 3, gy * 5 + 1) > .52) continue;
     const th = 1 + Math.floor(h2(gy * 3 + 11, gx) * 4); if (ROT < th) continue;
@@ -1623,7 +1681,7 @@ function update(dt){
   const rate = rate0;
   // Music: notes from the chimney
   if (Math.random() < dt * mus * 1.4 * rate) spawn({ kind:'note', x: chimney[0], y: chimney[1], vx: rnd(-3, 3), vy: rnd(-10, -6), life: 3.2, max: 3.2, s: Math.random() * 6 });
-  rotTick();
+  rotTick(); backTick();
   if (ROT < 2 && Math.random() < dt * .8) spawn({ kind:'smoke', x: chimney[0] + rnd(-1, 1), y: chimney[1], vx: 2 + gust * 4 * nat, vy: -6, life: 2.6, max: 2.6 });
   // fireflies follow Music, brighter at night
   const want = Math.round(mus * (5 + 20 * night) * (RM ? .5 : 1));
@@ -1764,6 +1822,9 @@ function draw(){
     else if (o.type === 'ibridge') ironBridge(o);
     else if (o.type === 'find') findSprite(o.f);
     else if (o.type === 'junk') junk(o);
+    else if (o.type === 'btree') btreeDraw(o, sway);
+    else if (o.type === 'stump'){ const [cx, cy] = ctr(o.gx, o.gy); stumpDraw(cx, cy, o.seed); }
+    else if (o.type === 'logs'){ const [cx, cy] = ctr(o.gx, o.gy); logPile(cx, cy); }
   }
   wires();
   while (ai < acts.length) drawActor(acts[ai++]);
@@ -3713,7 +3774,7 @@ function mergeShared(s, who){
   for (const id in bts) if (bts[id] && !state.beats[id] && BEATS.some(x => x.id === id)){ state.beats[id] = true; more = true; }
   const fds = s.finds && typeof s.finds === 'object' ? s.finds : {};
   for (const id in fds) if (fds[id] && !state.finds[id] && FINDS.some(f => f.id === id)){ state.finds[id] = true; more = true; }
-  if (Array.isArray(s.chopped)) for (const k of s.chopped.slice(0, 2000)) if (typeof k === 'string' && /^\d{1,2},\d{1,2}$/.test(k) && !state.chopped.includes(k)){ state.chopped.push(k); more = true; }
+  if (Array.isArray(s.chopped)) for (const k of s.chopped.slice(0, 2000)) if (typeof k === 'string' && /^\d{1,3},\d{1,3}$/.test(k) && !state.chopped.includes(k)){ state.chopped.push(k); more = true; }
   if (s.grow && typeof s.grow === 'object' && state.grow) for (const d of ['e', 's']){ const v = cInt(s.grow[d], 0, MAXN); if (v > state.grow[d]){ state.grow[d] = v; more = true; } }
   const pg = Math.max(0, Math.min(PAGES.length - 1, s.page | 0));
   if (pg > state.page){ state.page = pg; viewPage = pg; setEra(); }
@@ -3815,7 +3876,7 @@ function coopAdopt(m){
   state.upgrades = {}; for (const id in (s.upgrades || {})) if (UPGRADES.some(u => u.id === id)) state.upgrades[id] = true;
   state.beats = {}; for (const id in (s.beats || {})) if (BEATS.some(x => x.id === id)) state.beats[id] = true;
   state.finds = {}; for (const id in (s.finds || {})) if (FINDS.some(f => f.id === id)) state.finds[id] = true;
-  state.chopped = Array.isArray(s.chopped) ? s.chopped.filter(k => typeof k === 'string' && /^\d{1,2},\d{1,2}$/.test(k)).slice(0, 2000) : [];
+  state.chopped = Array.isArray(s.chopped) ? s.chopped.filter(k => typeof k === 'string' && /^\d{1,3},\d{1,3}$/.test(k)).slice(0, 2000) : [];
   state.grow = { e: cInt(s.grow && s.grow.e, 0, MAXN), s: cInt(s.grow && s.grow.s, 0, MAXN) }; state.picks = 0;
   state.page = Math.max(0, Math.min(PAGES.length - 1, s.page | 0)); viewPage = state.page; state.queued = [];
   state.grain = Math.max(0, m.g | 0); state.coal = Math.max(0, m.c | 0); coop.lastG = state.grain; coop.lastC = state.coal; coop.sent = []; coop.lastShared = JSON.stringify(sharedPart());
@@ -4204,7 +4265,7 @@ function v3buildStatic(){
   for (let gy = -M; gy < NY + M; gy++) for (let gx = -M; gx < NX + M; gx++){
     const inside = gx >= 0 && gy >= 0 && gx < NX && gy < NY, t = tileAt(gx, gy), h = v3h(gx, gy);
     let k = 'grass';
-    if (!inside) k = t === 'w' ? 'water' : t === 'p' ? 'path' : t === 'R' ? 'rail' : 'floor';
+    if (!inside) k = t === 'w' ? 'water' : t === 'p' ? 'path' : t === 'R' ? 'rail' : t === 'C' ? (h < .35 ? 'grass2' : 'grass') : 'floor';
     else if (V3_WATER.includes(t)) k = 'water'; else if (t === 'p' || t === 'X' || t === 'H') k = 'path'; else if (t === 's') k = 'soil'; else if (t === 'f') k = 'flowers'; else if (t === 'R') k = 'rail'; else if (t === 'B'){ k = 'water'; lists.bridge.push([gx, gy]); } else if (h < .35) k = 'grass2';
     lists[k].push([gx, gy]);
     if (inside){ if (t === 'T') trees.push([gx, gy, h]); else if (t === 'O') otrees.push([gx, gy, h]); else if (t === 'b') bushes.push([gx, gy, h]); }
@@ -4235,6 +4296,10 @@ function v3buildStatic(){
   const jbox = (list, w, h, d, c, y) => list.length && G.add(v3inst(new T3.BoxGeometry(w, h, d), new T3.MeshLambertMaterial({ color: c }), list, (o, it) => jat(o, it, y + h / 2)));
   jbox(jk.rubble, .5, .3, .4, '#8a8478', 0); jbox(jk.rubble.map(([x, z, h]) => [x + .15, z + .1, h * 3 % 1]), .3, .45, .3, '#a39c8e', 0);
   jbox(jk.planks, 1.3, .08, .22, '#8e6c46', 0); jbox(jk.planks.map(([x, z, h]) => [x + .1, z + .15, h + .3]), 1.1, .08, .2, '#7a5a3a', .08);
+  const bt = [], stumps = [], logs = []; for (const o of objects){ if (o.type === 'btree' && !backGone.has(o.gx + ',' + o.gy)) bt.push([o.gx, o.gy, v3h(o.gx, o.gy)]); else if (o.type === 'stump' || (o.type === 'btree' && backGone.has(o.gx + ',' + o.gy))) stumps.push([o.gx + .4, o.gy + .4, o.seed]); else if (o.type === 'logs') logs.push([o.gx + .5, o.gy + .5, h2(o.gx, o.gy)]); }
+  if (bt.length) tagT(v3inst(tgo('tree'), tmat, bt, place));
+  if (stumps.length) G.add(v3inst(V3.stumpGeo || (V3.stumpGeo = Object.assign(new T3.CylinderGeometry(.26, .32, .4, 8), { userData: { keep: true } })), V3.mats.stump || (V3.mats.stump = new T3.MeshLambertMaterial({ color: '#7a5232' })), stumps, (o, it) => jat(o, it, .2)));
+  if (logs.length){ const lg = new T3.CylinderGeometry(.16, .16, 1.2, 8); lg.rotateZ(Math.PI / 2); G.add(v3inst(lg, V3.mats.stump || (V3.mats.stump = new T3.MeshLambertMaterial({ color: '#7a5232' })), logs.flatMap(([x, z, h]) => [[x, z, h, .16], [x, z + .34, h, .16], [x, z + .17, h, .44]]), (o, [x, z, h, y]) => { o.position.set(x * S3, y, z * S3); o.rotation.set(0, h * .6, 0); o.scale.set(1, 1, 1); })); }
   if (jk.barrel.length) G.add(v3inst(new T3.CylinderGeometry(.28, .32, .7, 8), new T3.MeshLambertMaterial({ color: '#6e4a2c' }), jk.barrel, (o, it) => jat(o, it, .35)));
   // the unexplored land past the edge sits under low cloud, like the 2D map
   const cg = new T3.PlaneGeometry(6, 6); cg.translate(0, 2.2, 0);
@@ -4805,7 +4870,7 @@ function v3frameBody(t, xf){
   stepGame(t);
   const dt = Math.min(.05, Math.max(0, (t - (V3.last || t)) / 1000)); V3.last = t;
   try {
-    const sig = [NX, NY, Object.keys(state.upgrades).length, state.chopped.length, state.page, coop.visiting, ROT].join(',');
+    const sig = [NX, NY, Object.keys(state.upgrades).length, state.chopped.length, state.page, coop.visiting, ROT, state.backCut, backGone.size >> 3].join(',');
     if (sig !== V3.sig){ V3.sig = sig; v3buildStatic(); V3.cropSig = ''; }
     let cs = ''; for (const [k, pl] of plots) cs += k + (pl.p >= 1 ? 2 : pl.p >= .45 ? 1 : 0); if (cs !== V3.cropSig){ V3.cropSig = cs; v3crops(); }
     if (V3.xr){ v3pads(dt); if (v3follow(dt)) V3.vigM.material.opacity = V3.vig * .85; }
@@ -4954,9 +5019,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 42, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 43, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 42' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 43' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
