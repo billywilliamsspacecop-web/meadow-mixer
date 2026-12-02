@@ -366,7 +366,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 4.8</p>
+    <p class="tver">Version 4.9</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -3398,7 +3398,7 @@ function devJump(p){
     for (let q = p; q < PAGES.length; q++) delete state.told['page' + q];
     delete state.told.ending; state.queued = []; viewPage = p;
     const r = devSettle(); devRefresh(); devShowAll();
-    toast(`Played pages ${from + 1} to ${p} for you: ${builds} builds, land opened ${opened} times, ${r.felled} trees felled, ${r.found} curiosities found. Now on page ${p + 1}: ${PAGES[p].name}.`);
+    toast(`Played ${p - from > 1 ? `pages ${from + 1} to ${p}` : `page ${p}`} for you: ${builds} builds, land opened ${opened} times, ${r.felled} trees felled, ${r.found} curiosities found. Now on page ${p + 1}: ${PAGES[p].name}.`);
     return;
   }
   // going back: pages before this one count as finished; this page and later start fresh
@@ -3872,7 +3872,7 @@ function startPlacing(id){
   if (!best) for (let r = 1; r < 30 && !best; r++) for (let ox = -r; ox <= r && !best; ox++) for (const oy of [-r, r]) if (!best && placeOK(id, dx0 + ox, dy0 + oy)) best = [dx0 + ox, dy0 + oy];
   if (!best) best = [dx0, dy0];
   placing = { id, dx: best[0], dy: best[1] }; placing.ok = placeOK(id, placing.dx, placing.dy);
-  for (const e of [journalEl, settingsEl]) e.hidden = true; if (!pairOK()) mixerEl.hidden = true; resize();
+  for (const e of [journalEl, settingsEl]) e.hidden = true; if (!pairOK()) mixerEl.hidden = true; syncPressed(); resize();
   const a = SITES0[id][0], [cx, cy] = ctr(a[0] + placing.dx, a[1] + placing.dy);
   showFocus = { x: cx, y: cy, focus: true }; cam.follow = showFocus; cam.tz = Math.max(cam.z, 2); cam.rate = 2; showUntil = T + 2.5; setFollowBtn();
   placeUI(); if (!state.told.placing){ state.told.placing = true; save(); toast('Tap the map, or drag the construction site, to choose where it goes. Then press Build here.'); }
@@ -5577,9 +5577,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 4.8, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 4.9, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 4.8' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 4.9' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
