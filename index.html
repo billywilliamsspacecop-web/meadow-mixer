@@ -94,6 +94,46 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .padhint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom,0px));font-family:var(--label);font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#f3e7c6;background:rgba(46,26,12,.85);border:2px solid #2e1a0c;border-radius:4px;padding:5px 10px;pointer-events:none;white-space:nowrap}
 .padhint b{font-family:var(--display);font-size:14px;text-transform:none}
 #mixer .strip.sel{outline:2px dashed var(--brass);outline-offset:2px;border-radius:3px}
+/* the Farmhouse Radio: a wooden tabletop set. Grille slots on the left are the dials, the round meter on the right shows how loud the farm is */
+#mixer.radio{border-radius:16px 16px 8px 8px;padding:9px 11px 11px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 1px,transparent 1px 6px,rgba(255,214,160,.05) 6px 7px,transparent 7px 13px),linear-gradient(180deg,#80522c,#5e381b 70%,#4e2e15)}
+#mixer .rplate{display:flex;justify-content:center;margin:0 0 7px}
+#mixer .rplate h2{font-size:14px;letter-spacing:2px;text-transform:uppercase;color:#3a2408;background:linear-gradient(180deg,#f4dc8e,#d6a443 55%,#a77a26);border:1px solid #2e1a0c;border-radius:3px;padding:2px 14px 1px;box-shadow:0 2px 0 #1c0f06,inset 0 1px 0 rgba(255,255,255,.55);text-shadow:0 1px 0 rgba(255,240,200,.6)}
+#mixer .rface{display:grid;grid-template-columns:1fr 128px;gap:9px;align-items:center;background:linear-gradient(180deg,#6b4224,#55331a);border:2px solid #2e1a0c;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(255,214,160,.12),inset 0 4px 8px rgba(0,0,0,.35);padding:8px}
+#mixer .grille{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;justify-items:center;background:linear-gradient(180deg,#4a2b14,#3a2110);border-radius:6px;box-shadow:inset 0 2px 5px rgba(0,0,0,.55),0 1px 0 rgba(255,214,160,.15);padding:9px 2px 6px}
+#mixer .slot{display:flex;flex-direction:column;align-items:center;gap:4px;--v:.5;--m:0;border-radius:6px}
+#mixer .slot[hidden]{display:none}
+#mixer .slot .fader{width:20px;height:118px;border-radius:10px;cursor:ns-resize;background:repeating-linear-gradient(0deg,rgba(60,36,14,.16) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(60,36,14,.12) 0 1px,transparent 1px 3px),#d8c494;box-shadow:inset 0 3px 6px rgba(0,0,0,.6),inset 0 0 0 2px #1c0f06,0 1px 0 rgba(255,214,160,.18)}
+#mixer .slot .fader::before{content:none}
+#mixer .slot .glow{position:absolute;left:3px;right:3px;bottom:3px;height:calc(var(--m) * (100% - 6px));border-radius:7px;background:linear-gradient(0deg,var(--c),transparent);opacity:.8;pointer-events:none}
+#mixer .slot .fader .knob{left:-8px;width:36px;height:14px;top:calc((1 - var(--v)) * (100% - 14px));border-radius:4px;background:linear-gradient(180deg,#f6e2a2,#d6a443 55%,#94681e);border:1px solid #2e1a0c;box-shadow:0 2px 0 #140a03,inset 0 1px 0 rgba(255,255,255,.55)}
+#mixer .slot .fader .knob::after{left:15px;right:15px;top:3px;height:6px;border-radius:2px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+#mixer .slot output{font-family:var(--display);font-size:11px;font-variant-numeric:tabular-nums;color:#f3e7c6;line-height:1}
+#mixer .slot .name{font-family:var(--label);font-size:8px;letter-spacing:.4px;text-transform:uppercase;color:var(--c);text-shadow:0 1px 0 #000;white-space:nowrap}
+#mixer .slot.sel{outline:2px dashed var(--brass);outline-offset:1px}
+#mixer .rright{display:flex;flex-direction:column;align-items:center;gap:8px}
+#mixer .dial{position:relative;width:120px;height:120px;border-radius:50%;--n:-52deg;--hb:0;background:radial-gradient(circle at 34% 28%,#ffeab0,#d6a443 42%,#8a6420 78%,#5a3c10);box-shadow:0 3px 0 #140a03,inset 0 0 0 1px #4a3008}
+#mixer .dial .face{position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#fcf3da,#e9d7a8 68%,#cfb57a);box-shadow:inset 0 3px 5px rgba(0,0,0,.45);overflow:hidden}
+#mixer .dial svg{position:absolute;inset:0;width:100%;height:100%}
+#mixer .dial .needle{position:absolute;left:calc(50% - 1px);bottom:50%;width:2px;height:44px;background:linear-gradient(0deg,#3a0e08,#b02a1a);border-radius:1px;transform-origin:50% 100%;transform:rotate(var(--n));box-shadow:1px 1px 0 rgba(0,0,0,.25)}
+#mixer .dial .hub{position:absolute;left:calc(50% - 17px);top:calc(50% - 17px);width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff1c0,#d6a443 45%,#7a5414 85%),repeating-conic-gradient(#5a3c10 0 6deg,#c99a40 6deg 12deg);box-shadow:0 0 0 2px #6a4a12,0 0 0 3px #e8c46a,0 3px 4px rgba(0,0,0,.5)}
+#mixer .dial .pl{position:absolute;left:calc(50% - 5px);bottom:15px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c4,#ffb84a 55%,#a8641c);box-shadow:0 0 8px 2px rgba(255,190,80,.85)}
+#mixer .dial .plbl{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-family:var(--label);font-size:6.5px;letter-spacing:1px;color:#6a4a20;font-weight:400}
+#mixer .dial .ring{position:absolute;inset:-5px;border-radius:50%;display:none;pointer-events:none;box-shadow:0 0 0 1.5px rgba(255,150,140,var(--hb)),0 0 9px 1px rgba(255,130,120,calc(var(--hb) * .55))}
+#mixer.hb .dial .ring{display:block}
+#mixer .rknobs{display:flex;gap:16px}
+#mixer .rk{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;cursor:pointer;color:#f3e7c6;font:inherit;--r:-40deg}
+#mixer .rk input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+#mixer .rk .kn{position:relative;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff1c0,#d6a443 45%,#7a5414 85%),repeating-conic-gradient(#5a3c10 0 8deg,#c99a40 8deg 16deg);box-shadow:0 0 0 2px #4a3008,0 3px 0 #140a03;transform:rotate(var(--r));transition:transform .18s}
+#mixer .rk .kn::after{content:"";position:absolute;left:calc(50% - 1.5px);top:3px;width:3px;height:10px;border-radius:2px;background:#2e1a0c}
+#mixer .rk input:checked + .kn{--r:40deg}
+#mixer .rk em{font-style:normal;font-family:var(--label);font-size:8px;letter-spacing:.5px;text-transform:uppercase;text-shadow:0 1px 0 #000;white-space:nowrap}
+#mixer .rk input:checked ~ em{color:#bfe384}
+#mixer .rk:focus-visible .kn,#mixer .rk input:focus-visible + .kn{outline:2px solid var(--brass);outline-offset:3px}
+#mixer .rk:active .kn{filter:brightness(.92)}
+/* as the farm becomes a town the radio turns to iron and brass */
+#mixer.iron{background:radial-gradient(circle,#e2b858 0 2px,#7a5414 2px 3px,transparent 3.5px) 6px 4px/22px 14px repeat-x,radial-gradient(circle,#e2b858 0 2px,#7a5414 2px 3px,transparent 3.5px) 6px calc(100% - 4px)/22px 14px repeat-x,repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 5px),linear-gradient(180deg,#5c6064,#3c4044 70%,#2e3134);border-color:#1a1c1e;box-shadow:inset 0 0 0 2px #8a6420,inset 0 -6px 0 rgba(0,0,0,.25),0 5px 0 #0c0d0e}
+#mixer.iron .rface{background:linear-gradient(180deg,#46494d,#34373a);border-color:#8a6420;box-shadow:inset 0 0 0 1px rgba(255,220,140,.18),inset 0 4px 8px rgba(0,0,0,.45)}
+#mixer.iron .grille{background:linear-gradient(180deg,#26282a,#1c1e20)}
 .tip{margin:10px 2px 0;font-size:12.5px;line-height:1.4;color:var(--muted);min-height:2.8em;text-wrap:pretty}
 #journal{max-height:min(56vh,440px);overflow-y:auto;--ink:#3a2814;--muted:#6e5638;--line:#a8885a;--panel-hi:rgba(255,248,226,.42);--amber:#a8641c;color:var(--ink);font-family:Georgia,'Times New Roman',serif;
   background:radial-gradient(ellipse at 18% 12%,rgba(150,104,48,.22),transparent 38%),radial-gradient(ellipse at 88% 78%,rgba(132,86,38,.26),transparent 42%),radial-gradient(circle at 70% 30%,rgba(120,80,30,.10) 0 3px,transparent 4px),repeating-linear-gradient(0deg,rgba(110,80,40,.05) 0 1px,transparent 1px 22px),linear-gradient(170deg,#efe2bf,#e2cf9f 60%,#d6bf8a);
@@ -319,15 +359,22 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
   </div>
 
-  <section class="panel" id="mixer" aria-label="Sound mixer">
-    <div class="panel-head">
-      <h2>Farmhouse Radio</h2>
-      <div class="head-right">
-        <span class="pulse" title="The farm's beat"><i id="pulseLamp"></i>Pulse</span>
-        <label class="toggle">All sound<input type="checkbox" id="allSound" checked><span></span></label>
+  <section class="panel radio" id="mixer" aria-label="Farmhouse Radio">
+    <div class="rplate"><h2>Farmhouse Radio</h2></div>
+    <div class="rface">
+      <div class="grille" id="strips"></div>
+      <div class="rright">
+        <div class="dial" id="dial" title="How loud the farm is, bouncing on the beat">
+          <i class="ring"></i>
+          <div class="face"><svg id="dialScale" viewBox="0 0 108 108" aria-hidden="true"></svg><i class="pl" id="pulseLamp"></i><b class="plbl">Pulse</b></div>
+          <i class="needle"></i><i class="hub"></i>
+        </div>
+        <div class="rknobs">
+          <label class="rk" title="Power: all sound on or off"><input type="checkbox" id="allSound" checked><span class="kn"></span><em>Power</em></label>
+          <button class="rk tone" id="toneKnob" type="button" title="Tone: change how the radio sounds"><span class="kn"></span><em id="toneName">Clear</em></button>
+        </div>
       </div>
     </div>
-    <div class="strips" id="strips"></div>
     <p class="tip" id="tip">Try one slider at a time and watch what changes on the farm.</p>
   </section>
 
@@ -405,12 +452,12 @@ let N = 10, NX = 10, NY = 10; const MAXN = 48, LAND_STEP = 3; // each pick lifts
 
 /* ---------------- state ---------------- */
 const LS = 'meadow-mixer-v1';
-const state = { levels:{music:.55, nature:.35, water:.3, effects:.4}, all:true, grain:0, beats:{}, upgrades:{}, introSeen:false, hints:{}, told:{}, page:0, chopped:[], queued:[], graves:[], dead:0, coal:0, finds:{}, grow:null, picks:0, trail:0 };
+const state = { levels:{music:.55, nature:.35, water:.3, effects:.4, magic:.55}, tone:0, all:true, grain:0, beats:{}, upgrades:{}, introSeen:false, hints:{}, told:{}, page:0, chopped:[], queued:[], graves:[], dead:0, coal:0, finds:{}, grow:null, picks:0, trail:0 };
 try {
   const s = JSON.parse(localStorage.getItem(LS) || 'null');
   if (s) {
     for (const k in state.levels) if (typeof (s.levels||{})[k] === 'number') state.levels[k] = s.levels[k];
-    state.all = s.all !== false; state.grain = s.grain|0;
+    state.all = s.all !== false; state.grain = s.grain|0; state.tone = Math.max(0, Math.min(4, s.tone|0));
     state.beats = s.beats || {}; state.upgrades = s.upgrades || {}; state.introSeen = !!s.introSeen; state.hints = s.hints || {}; state.told = s.told || {}; state.page = Math.max(0, Math.min(11, s.page|0)); state.coal = Math.max(0, s.coal|0); state.finds = s.finds && typeof s.finds === 'object' ? s.finds : {}; state.grow = s.grow && typeof s.grow.e === 'number' ? { e: Math.max(0, s.grow.e | 0), s: Math.max(0, s.grow.s | 0) } : null; state.picks = Math.max(0, Math.min(40, s.picks | 0)); state.trail = Math.max(0, s.trail | 0); state.chopped = Array.isArray(s.chopped) ? s.chopped.filter(k => typeof k === 'string') : []; state.graves = Array.isArray(s.graves) ? s.graves.filter(g => g && Number.isFinite(g.gx) && Number.isFinite(g.gy)).map(g => ({ gx: g.gx | 0, gy: g.gy | 0, n: String(g.n || 'A neighbor').slice(0, 20) })) : []; state.dead = Math.max(0, s.dead | 0); state.tilt = s.tilt !== false;
     // a build that was under way when the page closed is finished when it opens again
     if (Array.isArray(s.queued)) for (const id of s.queued) if (typeof id === 'string') state.upgrades[id] = true;
@@ -419,7 +466,7 @@ try {
 let saveT = 0, wiping = false, coopGuest = false;
 function save(){ if (wiping || coopGuest) return; clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} }, 300); }
 let intro = null;
-const WAKE_AT = { nature: 7, water: 8.5, music: 9.5, effects: 11 };
+const WAKE_AT = { nature: 7, water: 8.5, music: 9.5, effects: 11, magic: 0 };
 function wake(k){ return intro ? Math.max(0, Math.min(1, (intro.t - WAKE_AT[k]) / 2.5)) : 1; }
 const eff = k => state.all ? state.levels[k] * wake(k) : 0;
 
@@ -448,12 +495,12 @@ const BEATS = [
   { id:'bell',  obvious:'Keep Music above 15%, then tap the farm 4 times in a row, once each time the Pulse light blinks and the little bell rings. It is slow on purpose.', page:3, name:'Village Bell', taps:4, hints:['A village needs a bell that rings in time.', 'Tap the farm four times in a row, right on the Pulse.'], done:'Four taps on the beat.' },
   { id:'chorus',obvious:'Raise all four dials to 60% or more and hold for 3 seconds.', page:3, name:'Town Chorus', hold:3, test: L => L.music >= .6 && L.nature >= .6 && L.water >= .6 && L.effects >= .6, hints:['Everyone joins in for this one.', 'Turn all four dials past 60% together.'], done:'All four voices at once.' },
   { id:'whistle',obvious:'Push Effects to 90% or more and Water to 50% or more, and hold for 2 seconds.', page:4, name:'Steam Whistle', hold:2, test: L => L.effects >= .9 && L.water >= .5, hints:['Steam is just hot water with a loud voice.', 'Effects almost all the way up, and Water over half.'], done:'The whistle blew.' },
-  { id:'groove',obvious:'Work the bellows: swing Effects from under 20% to over 80% and back down, three times within 12 seconds. The Off and Full buttons make it easy.', page:4, name:'Iron Groove', pump:3, hints:['The forge needs air. Breathe in, breathe out.', 'Swing Effects all the way down and all the way up, three times, quickly.'], done:'The bellows roared and the forge caught.' },
+  { id:'groove',obvious:'Work the bellows: swing Effects from under 20% to over 80% and back down, three times within 12 seconds. A quick flick of the slider does it.', page:4, name:'Iron Groove', pump:3, hints:['The forge needs air. Breathe in, breathe out.', 'Swing Effects all the way down and all the way up, three times, quickly.'], done:'The bellows roared and the forge caught.' },
   { id:'storm', obvious:'Push Water to 90% or more, Effects and Music to 80% or more, and hold for 3 seconds.', page:5, name:'Thunderstorm', hold:3, test: L => L.water >= .9 && L.effects >= .8 && L.music >= .8, hints:['Go big. Let the sky crack open.', 'Water, Effects and Music all past 80%, Water nearly full.'], done:'Thunder over the town.' },
   { id:'quiet', obvious:'Press Night and wait for dark. Then lower all four dials to 25% or less and hold for 4 seconds.', page:5, name:'Midnight Quiet', hold:4, test: L => night > .6 && L.music <= .25 && L.nature <= .25 && L.water <= .25 && L.effects <= .25, hints:['Even a busy town has to sleep.', 'At night, bring every dial below a quarter and wait.'], done:'The whole town fell asleep.' },
   { id:'shaft', obvious:'Drop Music and Nature to 20% or less, push Effects to 70% or more, and hold for 3 seconds.', page:6, name:'Deep Shaft', hold:3, test: L => L.music <= .2 && L.nature <= .2 && L.effects >= .7, hints:['Down in the dark, only the picks keep time.', 'Hush the birds and the band, and let Effects ring out past 70%.'], done:'The picks rang deep in the hill.' },
   { id:'barge', obvious:'Set Water and Music between 45% and 65%, keep Effects at 30% or less, and hold for 3 seconds.', page:6, name:'Bargee Song', hold:3, test: L => L.water >= .45 && L.water <= .65 && L.music >= .45 && L.music <= .65 && L.effects <= .3, hints:['The barge folk like a lazy, even tune.', 'Water and Music both near the middle, with Effects turned low.'], done:'A slow song for the slow boats.' },
-  { id:'loom', obvious:'Swing Effects from under 20% to over 80% and back, four times within 12 seconds. The Off and Full buttons make it easy.', page:7, name:'Loom Rhythm', pump:4, say:'Clack', hints:['The looms go clack, clack, clack, clack.', 'Swing Effects from the bottom to the top, four times in a row.'], done:'The looms caught the rhythm.' },
+  { id:'loom', obvious:'Swing Effects from under 20% to over 80% and back, four times within 12 seconds. A quick flick of the slider does it.', page:7, name:'Loom Rhythm', pump:4, say:'Clack', hints:['The looms go clack, clack, clack, clack.', 'Swing Effects from the bottom to the top, four times in a row.'], done:'The looms caught the rhythm.' },
   { id:'morse', obvious:'Keep Music above 15%, then tap the farm 5 times in a row, once each time the Pulse light blinks and the little bell rings.', page:7, name:'Morse Code', taps:5, hints:['Dot, dot, dot. The wire wants a message.', 'Tap the farm five times in a row, right on the Pulse.'], done:'Five taps down the wire.' },
   { id:'gaslight', obvious:'Press Night and wait for dark. Then set Effects to 60% or more and Music between 40% and 70%, and hold for 3 seconds.', page:8, name:'Gaslight Glow', hold:3, test: L => night > .6 && L.effects >= .6 && L.music >= .4 && L.music <= .7, hints:['The lamplighter only works after dark.', 'At night, Effects past 60% and Music somewhere in the middle.'], done:'The streets glowed warm.' },
   { id:'band', obvious:'Set all four dials between 45% and 60% and hold for 3 seconds.', page:8, name:'Brass Balance', hold:3, test: L => ['music','nature','water','effects'].every(k => L[k] >= .45 && L[k] <= .6), hints:['A good band plays at one volume: together.', 'All four dials close to the middle, nobody louder than the rest.'], done:'Everyone in tune, for once.' },
@@ -1522,6 +1569,7 @@ function update(dt){
       if (A && Math.random() < .35) tink(A.ctx.currentTime + .02); }
   }
   partyTick(dt);
+  if (state.page >= 2 && Math.random() < dt * 4 * eff('magic')){ const gx = Math.random() * NX | 0, gy = Math.random() * NY | 0; if (grid[gy] && grid[gy][gx] && grid[gy][gx] !== 'w'){ const [x, y] = ctr(gx, gy); spawn({ kind:'spark', x: x + rnd(-6, 6), y: y - rnd(2, 12), vx: 0, vy: rnd(-6, -2), life: rnd(.6, 1.1), max: 1.1 }); } }
   // particles
   for (let i = parts.length - 1; i >= 0; i--){
     const p = parts[i]; p.life -= dt;
@@ -1929,15 +1977,19 @@ function startAudio(){
   A = { ctx: c, beats: [], grid: [], hits: [], ch: {}, step: 0, next: c.currentTime + .15, motif: null };
   const master = c.createGain(); master.gain.value = state.all ? .9 : 0; A.master = master;
   const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3;
-  master.connect(comp); comp.connect(c.destination);
+  // the tone knob sits between the radio and the speaker: two filters and an echo
+  A.tHP = c.createBiquadFilter(); A.tHP.type = 'highpass'; A.tHP.frequency.value = 20; A.tLP = c.createBiquadFilter(); A.tLP.type = 'lowpass'; A.tLP.frequency.value = 20000;
+  A.tEcho = c.createGain(); A.tEcho.gain.value = 0; const dl = c.createDelay(1); dl.delayTime.value = .38; const fb = c.createGain(); fb.gain.value = .38;
+  master.connect(A.tHP); A.tHP.connect(A.tLP); A.tLP.connect(comp); A.tLP.connect(A.tEcho); A.tEcho.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(comp); comp.connect(c.destination);
   const verb = c.createConvolver(); const ir = c.createBuffer(2, c.sampleRate * 2.4 | 0, c.sampleRate);
   for (let k = 0; k < 2; k++){ const d = ir.getChannelData(k); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3); }
   verb.buffer = ir; const vg = c.createGain(); vg.gain.value = .3; verb.connect(vg); vg.connect(master);
-  for (const k of ['music','nature','water','effects']){
+  for (const k of ['music','nature','water','effects','magic']){
     const g = c.createGain(); g.gain.value = curve(state.levels[k]);
     const an = c.createAnalyser(); an.fftSize = 256; g.connect(an); g.connect(master);
     A.ch[k] = { g, an, data: new Float32Array(256), lit: -1 };
   }
+  toneApply();
   const ms = c.createGain(); ms.gain.value = .5; A.ch.music.g.connect(ms); ms.connect(verb);
   const es = c.createGain(); es.gain.value = .7; A.ch.effects.g.connect(es); es.connect(verb);
   A.bus = c.createBiquadFilter(); A.bus.type = 'lowpass'; A.bus.frequency.value = state.page >= 4 ? 4200 : 2400; A.bus.Q.value = .4; A.bus.connect(A.ch.music.g);
@@ -2053,26 +2105,28 @@ function step(i, t){
     const hv = (st % 2 === 0 ? .11 : .07) * (.8 + Math.random() * .4) * (rock ? .75 : 1);
     harp(SCALE[deg], t, hv, 1.6);
     // every tune you find fills the band out a little: a low double, then a harmony
-    if (tuneF > .12) harp(SCALE[deg] - 12, t, hv * .32, 1.3);
-    if (tuneF > .5 && st % 2 === 0) harp(SCALE[Math.max(0, deg - 2)], t + .01, hv * .38, 1.4);
+    if (tuneF > .12) harp(SCALE[deg] - 12, t, hv * .32, 1.3, A.ch.magic.g);
+    if (tuneF > .5 && st % 2 === 0) harp(SCALE[Math.max(0, deg - 2)], t + .01, hv * .38, 1.4, A.ch.magic.g);
   }
   if (tuneF > .3 && st === 0 && bar % 2 === 0) strings(chord.slice(1, 4).map(n => n + 12), t, STEP * 16, .004 + .006 * tuneF);
+  // the Magic slot also brings its own shimmer once it shows up
+  if (state.page >= 2 && st === 4 && bar % 2 === 1 && Math.random() < .6) celesta(chord[2 + (bar >> 1) % 3] + 24, t, .026, A.ch.magic.g);
   if (tuneF > .75 && st === 0) bass(chord[0], t, STEP * 6);
   // right after a find: a little rising sparkle for a couple of bars
-  if (A.bloomUntil > t && st % 2 === 1) celesta(chord[1 + ((st >> 1) % (chord.length - 1))] + 24, t, .022);
+  if (A.bloomUntil > t && st % 2 === 1) celesta(chord[1 + ((st >> 1) % (chord.length - 1))] + 24, t, .022, A.ch.magic.g);
   if ((i % 32 === 30 && Math.random() < .7) || (U.lanterns && i % 16 === 14 && Math.random() < .6)) celesta(SCALE[Math.min(SCALE.length - 1, 5 + (Math.random() * 5 | 0))] + 12, t, .045);
 }
 function env(g, t, peak, a, d){ g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
 function osc(type, f, t, dur, dest){ const o = A.ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.connect(dest); o.start(t); o.stop(t + dur + .05); return o; }
 const wobble = t => (Math.sin(t * 2.1) * 6 + Math.sin(t * .37) * 4) * (1 - .65 * tuneF);
-function harp(m, t, vel, dur){
+function harp(m, t, vel, dur, dest){
   const c = A.ctx, g = c.createGain(), f = c.createBiquadFilter(); f.type = 'lowpass';
   f.frequency.setValueAtTime(2600, t); f.frequency.exponentialRampToValueAtTime(700, t + dur);
-  f.connect(g); g.connect(A.bus); g.connect(A.melS); env(g, t, vel, .004, dur);
+  f.connect(g); g.connect(dest || A.bus); g.connect(A.melS); env(g, t, vel, .004, dur);
   osc('triangle', mtof(m), t, dur, f).detune.value = wobble(t);
   const h = c.createGain(); h.gain.value = .3; h.connect(f); osc('sine', mtof(m) * 2, t, dur * .6, h).detune.value = wobble(t);
 }
-function celesta(m, t, vel){ const g = A.ctx.createGain(); g.connect(A.bus); g.connect(A.melS); env(g, t, vel, .003, 2.2); osc('sine', mtof(m), t, 2.2, g); const g2 = A.ctx.createGain(); g2.connect(A.melS); env(g2, t, vel * .4, .003, 1); osc('sine', mtof(m) * 4, t, 1, g2); }
+function celesta(m, t, vel, dest){ const g = A.ctx.createGain(); g.connect(dest || A.bus); g.connect(A.melS); env(g, t, vel, .003, 2.2); osc('sine', mtof(m), t, 2.2, g); const g2 = A.ctx.createGain(); g2.connect(A.melS); env(g2, t, vel * .4, .003, 1); osc('sine', mtof(m) * 4, t, 1, g2); }
 function keys(notes, t, dur, vel){
   const c = A.ctx;
   for (const n of notes){
@@ -2087,7 +2141,7 @@ function pad(notes, t, dur){
   for (const n of notes){ const g = A.ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.014, t + 1.2); g.gain.setValueAtTime(.014, t + dur - .6); g.gain.linearRampToValueAtTime(.0001, t + dur + .8); g.connect(A.padF); const o = osc('sine', mtof(n), t, dur + .8, g); o.detune.value = (Math.random() - .5) * 14 * (1 - .65 * tuneF); }
 }
 function strings(notes, t, dur, vel){ // a soft bowed section that fills in as you find tunes
-  const c = A.ctx, f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1100; f.connect(A.padF);
+  const c = A.ctx, f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1100; f.connect(A.ch.magic.g);
   for (const n of notes) for (const d of [-6, 6]){ const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vel, t + 1.4); g.gain.setValueAtTime(vel, t + dur - .8); g.gain.linearRampToValueAtTime(.0001, t + dur + 1); g.connect(f); osc('sawtooth', mtof(n), t, dur + 1, g).detune.value = d * (1 - .5 * tuneF); }
 }
 function bass(m, t, dur){ const g = A.ctx.createGain(); g.connect(A.bus); env(g, t, .16, .02, dur); osc('sine', mtof(m), t, dur, g); }
@@ -2191,12 +2245,19 @@ function audioTick(dt, nat, wat, fx){
   if (night < .6 && Math.random() < dt * .25) chirp(now + .05);
 }
 function setChannel(k){ if (A) A.ch[k].g.gain.setTargetAtTime(curve(state.levels[k] * wake(k)), A.ctx.currentTime, .05); }
+let radioLv = 0;
 function meters(){
-  for (const k of ['music','nature','water','effects']){
-    let lit = 0;
-    if (A && state.all){ const ch = A.ch[k]; ch.an.getFloatTimeDomainData(ch.data); let s = 0; for (let i = 0; i < ch.data.length; i++) s += ch.data[i] * ch.data[i]; lit = Math.min(8, Math.round(Math.sqrt(s / ch.data.length) * 40)); }
-    const m = meterEls[k]; if (m.lit !== lit){ m.lit = lit; m.leds.forEach((el, i) => el.classList.toggle('on', i < lit)); }
+  radioGrow();
+  let tot = 0;
+  for (const k of ['music','nature','water','effects','magic']){
+    let lv = 0;
+    if (A && state.all && A.ch[k]){ const ch = A.ch[k]; ch.an.getFloatTimeDomainData(ch.data); let s = 0; for (let i = 0; i < ch.data.length; i++) s += ch.data[i] * ch.data[i]; const rms = Math.sqrt(s / ch.data.length); lv = Math.min(1, rms * 5); tot += rms * rms; }
+    const m = meterEls[k], q = Math.round(lv * 12) / 12; if (m && m.lit !== q){ m.lit = q; m.el.style.setProperty('--m', q.toFixed(3)); }
   }
+  const on = A && state.all, tgt = on ? Math.min(1, Math.sqrt(tot) * 3.4 + pulse * .07) : 0;
+  radioLv += (tgt - radioLv) * (tgt > radioLv ? .55 : .1);
+  dialEl.style.setProperty('--n', (-52 + radioLv * 104).toFixed(1) + 'deg');
+  if (state.page >= 4) dialEl.style.setProperty('--hb', on ? (.12 + .45 * pulse).toFixed(2) : '0');
 }
 
 
@@ -2616,9 +2677,9 @@ function padTick(dt){
   if (edge(3) && !gp.mg) btnJournal.click();
   if (edge(2) && !gp.mg) skyBtn.click();
   // dials: L1 / R1 choose, right stick turns
-  if (edge(4) || edge(5)){ gp.sel = (gp.sel + (edge(5) ? 1 : 3)) % 4; markSel(); tipEl.textContent = 'Right stick turns the ' + CH[gp.sel].name + ' dial.'; }
+  if (edge(4) || edge(5)){ const nv = stripEls.filter(e => !e.hidden).length; gp.sel = (gp.sel + (edge(5) ? 1 : nv - 1)) % nv; markSel(); tipEl.textContent = 'Right stick turns the ' + SLOTS[gp.sel].name + ' dial.'; }
   const ry = dz(p.axes[3] || 0);
-  if (ry){ const k = CH[gp.sel].k; gp.acc = (gp.acc || state.levels[k]) - ry * dt * .6; stripSet[k](Math.round(Math.max(0, Math.min(1, gp.acc)) * 100) / 100); } else gp.acc = 0;
+  if (ry){ const k = SLOTS[gp.sel].k; gp.acc = (gp.acc || state.levels[k]) - ry * dt * .6; stripSet[k](Math.round(Math.max(0, Math.min(1, gp.acc)) * 100) / 100); } else gp.acc = 0;
   // shooting
   if (edge(7) || (btn(7) && raid)){ const r = nearestRaider(); if (r) travShoot(r); }
   if (intro){ gp.prev = p.buttons.map(b => b.pressed); return; }
@@ -2715,17 +2776,18 @@ const CH = [
 const meterEls = {}, stripShow = {}, stripSet = {}, stripEls = [];
 const mgEl = document.getElementById('mg'), padHintEl = document.getElementById('padHint');
 function markSel(){ stripEls.forEach((el, i) => el.classList.toggle('sel', i === gp.sel)); }
-for (const ch of CH){
-  const s = document.createElement('div'); s.className = 'strip'; s.style.setProperty('--c', ch.c);
-  s.innerHTML = `<div class="meter">${'<i></i>'.repeat(8)}</div><div class="fader" id="fader-${ch.k}" role="slider" tabindex="0" aria-label="${ch.name}" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div><div class="knob"></div></div><output></output><div class="nudge"><button class="nb" type="button" data-d="-.05" aria-label="${ch.name} down 5">&minus;</button><button class="nb" type="button" data-d=".05" aria-label="${ch.name} up 5">+</button></div><div class="notch"><button class="nb" type="button" data-v="0" aria-label="${ch.name} off">Off</button><button class="nb" type="button" data-v=".5" aria-label="${ch.name} half">&frac12;</button><button class="nb" type="button" data-v="1" aria-label="${ch.name} full">Full</button></div><span class="name">${ch.name}</span>`;
+// the fifth slot shows up on page 3: Magic, the glow that every found tune adds to the music
+const MAGIC = { k:'magic', name:'Magic', c:'#c89be8', react:'Magic is the shimmer every found tune adds: the strings, the harmony and the sparkle. Turn it up and the farm twinkles.' };
+const SLOTS = [...CH, MAGIC];
+for (const ch of SLOTS){
+  const s = document.createElement('div'); s.className = 'slot'; s.style.setProperty('--c', ch.c);
+  s.innerHTML = `<div class="fader" id="fader-${ch.k}" role="slider" tabindex="0" aria-label="${ch.name}" aria-valuemin="0" aria-valuemax="100"><div class="glow"></div><div class="knob"></div></div><output></output><span class="name">${ch.name}</span>`;
   stripsEl.appendChild(s);
   const fader = s.querySelector('.fader'), out = s.querySelector('output');
-  meterEls[ch.k] = { leds: [...s.querySelectorAll('.meter i')], lit: -1 };
-  const notches = [...s.querySelectorAll('.notch .nb')];
-  const show = () => { const v = state.levels[ch.k]; s.style.setProperty('--v', v); out.textContent = Math.round(v * 100) + '%'; fader.setAttribute('aria-valuenow', Math.round(v * 100)); for (const nb of notches) nb.setAttribute('aria-pressed', Math.abs(+nb.dataset.v - v) < .005 ? 'true' : 'false'); };
+  meterEls[ch.k] = { el: s, lit: -1 };
+  const show = () => { const v = state.levels[ch.k]; s.style.setProperty('--v', v); out.textContent = Math.round(v * 100) + '%'; fader.setAttribute('aria-valuenow', Math.round(v * 100)); };
   const setV = v => { state.levels[ch.k] = Math.round(Math.max(0, Math.min(1, v)) * 100) / 100; show(); setChannel(ch.k); tipEl.textContent = ch.react; save(); };
   const fromY = e => { const r = fader.getBoundingClientRect(); setV(1 - (e.clientY - r.top - 7) / (r.height - 14)); };
-  for (const nb of s.querySelectorAll('.nb')) nb.addEventListener('click', () => { startAudioUI(); setV(nb.dataset.v !== undefined ? +nb.dataset.v : Math.round((state.levels[ch.k] + +nb.dataset.d) * 20) / 20); });
   fader.addEventListener('pointerdown', e => { e.preventDefault(); fader.setPointerCapture(e.pointerId); fader.focus(); startAudioUI(); fromY(e); });
   fader.addEventListener('pointermove', e => { if (fader.hasPointerCapture(e.pointerId)) fromY(e); });
   fader.addEventListener('keydown', e => {
@@ -2733,6 +2795,30 @@ for (const ch of CH){
     if (d !== undefined){ e.preventDefault(); setV(state.levels[ch.k] + d); } else if (e.key === 'Home'){ e.preventDefault(); setV(0); } else if (e.key === 'End'){ e.preventDefault(); setV(1); }
   });
   show(); stripShow[ch.k] = show; stripSet[ch.k] = setV; stripEls.push(s);
+}
+const dialEl = document.getElementById('dial');
+// the meter's scale: ticks round the top of the face, with a red patch at the loud end
+(function(){ let h = ''; for (let i = 0; i <= 20; i++){ const a = (-52 + i * 5.2) * Math.PI / 180, big = i % 4 === 0, r1 = big ? 36 : 39, r2 = 44, x1 = 54 + Math.sin(a) * r1, y1 = 54 - Math.cos(a) * r1, x2 = 54 + Math.sin(a) * r2, y2 = 54 - Math.cos(a) * r2; h += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${i >= 16 ? '#b02a1a' : '#5a3c18'}" stroke-width="${big ? 1.6 : .9}"/>`; if (big){ const xr = 54 + Math.sin(a) * 29, yr = 54 - Math.cos(a) * 29 + 2.3; h += `<text x="${xr.toFixed(1)}" y="${yr.toFixed(1)}" font-size="6.5" text-anchor="middle" fill="${i >= 16 ? '#b02a1a' : '#5a3c18'}" font-family="Georgia,serif">${i / 2}</text>`; } } const a0 = -52 * Math.PI / 180, a1 = 52 * Math.PI / 180; h = `<path d="M${(54 + Math.sin(a0) * 46).toFixed(1)} ${(54 - Math.cos(a0) * 46).toFixed(1)} A46 46 0 0 1 ${(54 + Math.sin(a1) * 46).toFixed(1)} ${(54 - Math.cos(a1) * 46).toFixed(1)}" fill="none" stroke="#5a3c18" stroke-width=".8"/>` + h; const sv = document.getElementById('dialScale'); if (sv) sv.innerHTML = h; })();
+// the right knob: a tone switch that changes how the whole radio sounds
+const TONES = [
+  { n:'Clear',      hp:20,  lp:20000, e:0,   say:'Tone: clear. The farm as it really sounds.' },
+  { n:'Old radio',  hp:480, lp:3000,  e:0,   say:'Tone: old radio. Thin and crackly, like a set in the barn.' },
+  { n:'Cozy',       hp:20,  lp:1300,  e:0,   say:'Tone: cozy. Soft and warm, like the music is in the next room.' },
+  { n:'Far away',   hp:140, lp:2400,  e:.4,  say:'Tone: far away. The music echoes back off the hills.' },
+  { n:'Underwater', hp:20,  lp:420,   e:.15, say:'Tone: underwater. Glub.' },
+];
+const toneBtn = document.getElementById('toneKnob'), toneName = document.getElementById('toneName');
+function toneShow(){ const i = (state.tone | 0) % TONES.length; toneName.textContent = TONES[i].n; toneBtn.style.setProperty('--r', (-60 + i * 30) + 'deg'); }
+function toneApply(){ if (!A || !A.tHP) return; const t = TONES[(state.tone | 0) % TONES.length], n = A.ctx.currentTime; A.tHP.frequency.setTargetAtTime(t.hp, n, .05); A.tLP.frequency.setTargetAtTime(t.lp, n, .05); A.tEcho.gain.setTargetAtTime(t.e, n, .1); }
+toneBtn.addEventListener('click', () => { startAudioUI(); state.tone = ((state.tone | 0) + 1) % TONES.length; toneShow(); toneApply(); tipEl.textContent = TONES[state.tone].say; save(); if (A) chime([60 + state.tone * 2], .03); });
+toneShow();
+// the radio grows as the farm does: a Magic slot on page 3, a soft heartbeat ring on page 5, iron and brass from page 6
+let radioPage = -1;
+function radioGrow(){
+  if (radioPage === state.page) return; radioPage = state.page;
+  const p = state.page; meterEls.magic.el.hidden = p < 2;
+  mixerEl.classList.toggle('hb', p >= 4); mixerEl.classList.toggle('iron', p >= 5);
+  if (gp.sel >= stripEls.filter(e => !e.hidden).length) gp.sel = 0;
 }
 const allEl = document.getElementById('allSound');
 allEl.checked = state.all;
@@ -4354,8 +4440,17 @@ function v3panel(kind){
   const tex = new T3.CanvasTexture(cv); tex.colorSpace = T3.SRGBColorSpace; tex.minFilter = T3.LinearFilter;
   const mw = kind === 'mixer' ? .44 : .38, mesh = new T3.Mesh(new T3.PlaneGeometry(mw, mw * H / W), new T3.MeshBasicMaterial({ map: tex, fog: false, side: T3.DoubleSide }));
   mesh.visible = false; mesh.renderOrder = 10; if (V3.rig) V3.rig.add(mesh);
-  let lamp = null; if (kind === 'mixer'){ lamp = new T3.Mesh(new T3.CircleGeometry(.011, 12), new T3.MeshBasicMaterial({ color: '#5a3a10', fog: false })); lamp.position.set((300 / W - .5) * mw, (.5 - 38 / H) * mw * H / W, .002); mesh.add(lamp); }
-  return (V3P[kind] = { kind, cv, g: cv.getContext('2d'), tex, mesh, W, H, hits: [], sig: '', lamp });
+  let lamp = null, needle = null, ring = null;
+  if (kind === 'mixer'){ // the radio's moving parts sit on top of the painted panel: the meter needle, its brass hub, the Pulse lamp and the heartbeat ring
+    const at = (x, y, z, o) => { o.position.set((x / W - .5) * mw, (.5 - y / H) * mw * H / W, z); mesh.add(o); return o; }, k = mw / W;
+    lamp = at(RADIO3.dx, RADIO3.dy + 44, .002, new T3.Mesh(new T3.CircleGeometry(6 * k, 12), new T3.MeshBasicMaterial({ color: '#5a3a10', fog: false })));
+    const ng = new T3.PlaneGeometry(3 * k, 56 * k); ng.translate(0, 28 * k, 0);
+    needle = at(RADIO3.dx, RADIO3.dy, .003, new T3.Mesh(ng, new T3.MeshBasicMaterial({ color: '#9a2414', fog: false })));
+    at(RADIO3.dx, RADIO3.dy, .004, new T3.Mesh(new T3.CircleGeometry(19 * k, 20), new T3.MeshBasicMaterial({ color: '#c99a40', fog: false })));
+    at(RADIO3.dx, RADIO3.dy, .0045, new T3.Mesh(new T3.CircleGeometry(12 * k, 16), new T3.MeshBasicMaterial({ color: '#f0d58a', fog: false })));
+    ring = at(RADIO3.dx, RADIO3.dy, .001, new T3.Mesh(new T3.RingGeometry(80 * k, 84 * k, 40), new T3.MeshBasicMaterial({ color: '#ff8c80', transparent: true, opacity: 0, fog: false })));
+  }
+  return (V3P[kind] = { kind, cv, g: cv.getContext('2d'), tex, mesh, W, H, hits: [], sig: '', lamp, needle, ring });
 }
 function v3togglePanel(kind){
   const p = v3panel(kind), open = !p.mesh.visible, other = V3P[kind === 'mixer' ? 'journal' : 'mixer'];
@@ -4369,29 +4464,49 @@ function v3togglePanel(kind){
 }
 function v3panelsTick(){
   // the Pulse lamp blinks on the beat, for keeping time in the headset
-  if (V3P.mixer && V3P.mixer.mesh.visible) V3P.mixer.lamp.material.color.set('#5a3a10').lerp(new V3.T3.Color('#ffd36b'), Math.max(0, Math.min(1, pulse)));
+  const R = V3P.mixer; if (R && R.mesh.visible){ R.lamp.material.color.set('#5a3a10').lerp(new V3.T3.Color('#ffd36b'), Math.max(0, Math.min(1, pulse))); R.needle.rotation.z = -(-52 + radioLv * 104) * Math.PI / 180; R.ring.material.opacity = state.page >= 4 && A && state.all ? .12 + .45 * pulse : 0; }
   for (const k of ['mixer', 'journal']){ const p = V3P[k]; if (!p || !p.mesh.visible) continue;
-    const sig = JSON.stringify([state.levels, state.all, state.page, viewPage, state.beats, state.upgrades, state.queued, state.grain, state.coal, state.hints]);
+    const sig = JSON.stringify([state.levels, state.all, state.tone, state.page, viewPage, state.beats, state.upgrades, state.queued, state.grain, state.coal, state.hints]);
     if (sig !== p.sig){ p.sig = sig; (k === 'mixer' ? v3drawMixer : v3drawJournal)(p); p.tex.needsUpdate = true; } }
 }
-function v3drawMixer(p){
-  const g = p.g, W = p.W, H = p.H; p.hits = [];
-  g.fillStyle = '#6e4a2c'; g.fillRect(0, 0, W, H); g.fillStyle = '#3a2312'; g.fillRect(10, 10, W - 20, H - 20);
-  g.fillStyle = 'rgba(255,255,255,.035)'; for (let x = 12; x < W - 12; x += 7) g.fillRect(x, 12, 1, H - 24);
-  g.textBaseline = 'top'; g.fillStyle = '#f1e9d2'; g.font = '600 28px ' + V3_FONT; g.fillText('Farmhouse Radio', 26, 22);
-  const ax = W - 156, ay = 20; g.fillStyle = state.all ? '#94c86c' : '#6a5a4a'; g.fillRect(ax, ay, 130, 34); g.fillStyle = '#1a120a'; g.font = '20px ' + V3_FONT; g.fillText(state.all ? 'Sound on' : 'Sound off', ax + 16, ay + 7);
-  p.hits.push({ x: ax, y: ay, w: 130, h: 34, act: () => { state.all = !state.all; allEl.checked = state.all; if (A) A.master.gain.setTargetAtTime(state.all ? .9 : 0, A.ctx.currentTime, .08); save(); } });
-  const top = 96, len = 150, cw = (W - 40) / 4;
-  CH.forEach((ch, i) => {
-    const cx = 20 + cw * i + cw / 2, v = state.levels[ch.k], col = V3_CHC[ch.k];
-    g.fillStyle = '#1a120a'; g.fillRect(cx - 5, top, 10, len); g.fillStyle = col; g.fillRect(cx - 5, top + len * (1 - v), 10, len * v);
-    for (let t = 0; t <= 4; t++) { g.fillStyle = 'rgba(241,233,210,.35)'; g.fillRect(cx - 18, top + len * t / 4, 8, 2); }
-    const ky = top + len * (1 - v); g.fillStyle = '#d8c39a'; g.fillRect(cx - 24, ky - 9, 48, 18); g.fillStyle = '#8a6542'; g.fillRect(cx - 24, ky - 1, 48, 3);
-    g.fillStyle = col; g.font = '20px ' + V3_FONT; const pc = Math.round(v * 100) + '%'; g.fillText(pc, cx - g.measureText(pc).width / 2, 66);
-    g.fillStyle = '#f1e9d2'; g.font = '18px ' + V3_FONT; g.fillText(ch.name, cx - g.measureText(ch.name).width / 2, top + len + 18);
-    p.hits.push({ x: cx - cw / 2 + 4, y: top - 16, w: cw - 8, h: len + 32, drag: true, act: (x, y) => stripSet[ch.k](Math.round(Math.max(0, Math.min(1, (top + len - y) / len)) * 100) / 100) });
+const RADIO3 = { dx: 400, dy: 146 };
+function v3drawMixer(p){ // the Farmhouse Radio, painted the same as the one on the map
+  const g = p.g, W = p.W, H = p.H, iron = state.page >= 5; p.hits = [];
+  const rr = (x, y, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill(); };
+  const disc = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+  g.clearRect(0, 0, W, H);
+  rr(0, 0, W, H, 26, '#1c0f06'); rr(3, 3, W - 6, H - 6, 24, iron ? '#45494d' : '#6e4426');
+  g.fillStyle = iron ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.08)'; for (let x = 8; x < W - 8; x += 9) g.fillRect(x, 6, 2, H - 12);
+  if (iron) for (let x = 22; x < W - 16; x += 24){ disc(x, 10, 3.5, '#7a5414'); disc(x, 10, 2.4, '#e2b858'); disc(x, H - 10, 3.5, '#7a5414'); disc(x, H - 10, 2.4, '#e2b858'); }
+  // the brass nameplate
+  rr(W / 2 - 112, 14, 224, 30, 4, '#2e1a0c'); rr(W / 2 - 110, 15, 220, 27, 3, '#d6a443'); g.fillStyle = '#f4dc8e'; g.fillRect(W / 2 - 108, 16, 216, 3);
+  g.fillStyle = '#3a2408'; g.font = '600 19px ' + V3_FONT; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('FARMHOUSE RADIO', W / 2, 30);
+  // the front: grille on the left, the meter and two knobs on the right
+  rr(14, 52, W - 28, H - 66, 12, iron ? '#8a6420' : '#2e1a0c'); rr(17, 55, W - 34, H - 72, 10, iron ? '#383b3e' : '#59351a');
+  rr(26, 64, 270, H - 92, 9, iron ? '#1e2022' : '#3a2110');
+  const sl = SLOTS.filter(c => c.k !== 'magic' || state.page >= 2), sw = 270 / sl.length, top = 76, len = 150;
+  sl.forEach((ch, i) => {
+    const cx = 26 + sw * i + sw / 2, v = state.levels[ch.k], col = V3_CHC[ch.k] || ch.c;
+    rr(cx - 12, top - 2, 24, len + 4, 12, '#1c0f06'); rr(cx - 10, top, 20, len, 10, '#d8c494');
+    g.fillStyle = 'rgba(60,36,14,.16)'; for (let y = top + 3; y < top + len - 2; y += 3) g.fillRect(cx - 9, y, 18, 1);
+    const ky = top + len * (1 - v); rr(cx - 22, ky - 9, 44, 18, 4, '#2e1a0c'); rr(cx - 21, ky - 8, 42, 16, 3, '#d6a443'); g.fillStyle = '#f6e2a2'; g.fillRect(cx - 20, ky - 7, 40, 3); rr(cx - 6, ky - 4, 12, 7, 2, col);
+    g.fillStyle = '#f3e7c6'; g.font = '17px ' + V3_FONT; g.fillText(Math.round(v * 100) + '%', cx, top + len + 18);
+    g.fillStyle = col; g.font = (sl.length > 4 ? '12px ' : '15px ') + V3_FONT; g.fillText(ch.name.toUpperCase(), cx, top + len + 38);
+    p.hits.push({ x: cx - sw / 2 + 2, y: top - 14, w: sw - 4, h: len + 28, drag: true, act: (x, y) => stripSet[ch.k](Math.round(Math.max(0, Math.min(1, (top + len - y) / len)) * 100) / 100) });
   });
-  g.fillStyle = '#a3b39a'; g.font = '15px ' + V3_FONT; g.fillText('Trigger on a slider sets it. X puts it away.', 22, H - 34);
+  // the meter: brass bezel, cream face, a scale with a red patch at the loud end
+  const { dx, dy } = RADIO3; disc(dx, dy + 3, 78, '#140a03'); disc(dx, dy, 78, '#8a6420'); disc(dx, dy, 74, '#d6a443'); disc(dx - 14, dy - 18, 40, 'rgba(255,234,176,.35)'); disc(dx, dy, 64, '#e9d7a8'); disc(dx, dy - 6, 52, '#f6ebcc');
+  g.lineCap = 'round';
+  for (let i = 0; i <= 20; i++){ const a = (-52 + i * 5.2) * Math.PI / 180, big = i % 4 === 0, r1 = big ? 42 : 47, r2 = 54, red = i >= 16; g.strokeStyle = red ? '#b02a1a' : '#5a3c18'; g.lineWidth = big ? 2.4 : 1.3; g.beginPath(); g.moveTo(dx + Math.sin(a) * r1, dy - Math.cos(a) * r1); g.lineTo(dx + Math.sin(a) * r2, dy - Math.cos(a) * r2); g.stroke(); if (big){ g.fillStyle = g.strokeStyle; g.font = '12px Georgia,serif'; g.fillText(String(i / 2), dx + Math.sin(a) * 33, dy - Math.cos(a) * 33); } }
+  g.fillStyle = '#6a4a20'; g.font = '10px ' + V3_FONT; g.fillText('PULSE', dx, dy + 56);
+  // the two knobs: power on the left, tone on the right
+  const knob = (x, y, rot, label, lit) => { disc(x, y + 3, 17, '#140a03'); disc(x, y, 17, '#4a3008'); for (let k = 0; k < 18; k++){ const a = k / 18 * Math.PI * 2; disc(x + Math.cos(a) * 15, y + Math.sin(a) * 15, 2.2, k % 2 ? '#c99a40' : '#5a3c10'); } disc(x, y, 13, '#d6a443'); disc(x - 3, y - 4, 6, 'rgba(255,241,192,.6)'); g.strokeStyle = '#2e1a0c'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(rot) * 11, y - Math.cos(rot) * 11); g.stroke(); g.fillStyle = lit ? '#bfe384' : '#f3e7c6'; g.font = '13px ' + V3_FONT; g.fillText(label.toUpperCase(), x, y + 28); };
+  const ti = (state.tone | 0) % TONES.length;
+  knob(dx - 42, 262, (state.all ? 40 : -40) * Math.PI / 180, state.all ? 'Power on' : 'Power off', state.all);
+  knob(dx + 42, 262, (-60 + ti * 30) * Math.PI / 180, TONES[ti].n, false);
+  p.hits.push({ x: dx - 66, y: 240, w: 48, h: 62, act: () => { state.all = !state.all; allEl.checked = state.all; if (A) A.master.gain.setTargetAtTime(state.all ? .9 : 0, A.ctx.currentTime, .08); save(); } });
+  p.hits.push({ x: dx + 18, y: 240, w: 48, h: 62, act: () => toneBtn.click() });
+  g.textAlign = 'left'; g.textBaseline = 'top';
 }
 function v3wrap(g, text, x, y, maxW, lh){ let line = ''; for (const w of String(text).split(' ')){ const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line){ g.fillText(line, x, y); y += lh; line = w; } else line = t; } if (line){ g.fillText(line, x, y); y += lh; } return y; }
 function v3drawJournal(p){
