@@ -353,7 +353,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 40</p>
+    <p class="tver">Version 41</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -481,7 +481,7 @@ const eff = k => state.all ? state.levels[k] * wake(k) : 0;
 
 /* ---------------- beats & upgrades (add more here) ---------------- */
 const PAGES = [
-  { name:'The Quiet Meadow', n:10, story:'A cottage, a brook and an old field radio. Wake the meadow up.' },
+  { name:'The Quiet Meadow', n:10, story:'A tumbledown cottage, a brook and an old field radio. Wake the meadow up and fix the old place.' },
   { name:'The Homestead',    n:13, story:'Word gets around. The land opens up past the brook, and there is room for animals.' },
   { name:'Orchard Season',   n:16, story:'Bees in the clover, fruit on the branches, and glass that catches the moon.' },
   { name:'Village Days',     n:19, story:'Neighbors move in. A bell rings over a little village, and the path turns to cobbles.' },
@@ -848,6 +848,12 @@ function buildObjects(){
   for (const f of FINDS) if (!state.finds[f.id] && inMap(f.gx, f.gy) && grid[f.gy][f.gx] === '.') objects.push({ k: f.gx + f.gy + .3, type:'find', f });
   if (U.sheep){ objects.push({ k: PEN[0] + PEN[1] - .1, type:'fence', back: true }); objects.push({ k: PEN[2] + PEN[3] - .9, type:'fence', back: false }); }
   objects.push({ k: 5.5, type:'cottage' });
+  if (ROT > 0) for (let gy = 0; gy < Math.min(NY, 11); gy++) for (let gx = 0; gx < Math.min(NX, 11); gx++){
+    if (grid[gy][gx] !== '.' || h2(gx * 7 + 3, gy * 5 + 1) > .52) continue;
+    const th = 1 + Math.floor(h2(gy * 3 + 11, gx) * 4); if (ROT < th) continue;
+    const r = h2(gx + 19, gy * 13), kind = r < .38 ? 'weeds' : r < .58 ? 'dry' : r < .74 ? 'rubble' : r < .88 ? 'planks' : 'barrel';
+    objects.push({ k: gx + gy + (kind === 'dry' ? -.6 : .1), type:'junk', kind, gx, gy, s: h2(gy, gx * 17) });
+  }
   if (state.upgrades.lanterns) for (const [gx, gy] of LANTERNS) objects.push({ k: gx + gy + .2, type:'lantern', gx, gy });
   if (state.upgrades.mill) objects.push({ k: 5.6, type:'mill', gx: MILL[0], gy: MILL[1] });
   objects.sort((a, c2) => a.k - c2.k);
@@ -864,10 +870,28 @@ function tree(cx, cy, seed, sway, forest){
   circle(x2, y - 2, r + 1, C[1]); circle(x2 - 2, y - 5, Math.max(2, r - 3), C[2]);
   for (let i = 0; i < 6; i++) px(x - r + h2(seed * 99 + i, 3) * r * 2, y - r + h2(i, seed * 77) * r * 1.6, i % 2 ? C[2] : C[0]);
 }
-let cotLights = [], chimney = [0, 0];
+let cotLights = [], chimney = [0, 0], ROT = 0, rotSeen = -1, rotAt = 0;
+// how run-down the homestead still is: 4 when the traveler arrives, 0 by page 3
+function rotStage(){
+  if (state.page >= 2) return 0;
+  const its = [...pageBeats(0), ...pageBeats(1)].map(x => !!state.beats[x.id]).concat([...pageUps(0), ...pageUps(1)].map(u => !!state.upgrades[u.id]));
+  return Math.max(0, Math.min(4, Math.ceil(4 * (1 - its.filter(Boolean).length / Math.max(1, its.length)))));
+}
+const ROT_SAY = ['The homestead looks loved again. Not a weed in sight.', 'The roof is patched and the chimney smokes again.', 'The yard is cleared and the walls are scrubbed.', 'The boards come off the windows. Light gets in.'];
+function rotTick(){
+  if (T - rotAt < .4) return; rotAt = T;
+  const r = rotStage(); if (r === ROT && rotSeen >= 0) return;
+  const was = ROT; ROT = r; buildObjects();
+  if (rotSeen >= 0 && r < was && !intro){
+    toast(ROT_SAY[r]);
+    const [cx, cy] = ctr(3, 2); for (let i = 0; i < 26; i++) spawn({ kind:'spark', x: cx + rnd(-30, 30), y: cy + rnd(-34, 4), vx: 0, vy: rnd(-12, -4), life: rnd(.6, 1.4), max: 1.4 });
+  }
+  rotSeen = r;
+}
 function cottage(night){
   const top = isoP(2,1), right = isoP(4,1), bottom = isoP(4,3), left = isoP(2,3), hh = 15;
-  if (capHook) capHook([top, right, bottom, left], hh, { rh:13, roof:'#93402f', roofD:'#6e2c24' });
+  const RC = ROT >= 2 ? ['#7c5246', '#5c3a32', '#694238', '#93685a'] : ['#93402f', '#6e2c24', '#7a3427', '#b8604a'];
+  if (capHook) capHook([top, right, bottom, left], hh, { rh:13, roof: RC[0], roofD: RC[1] });
   const up = (p, d) => [p[0], p[1] - d];
   const T_ = up(top, hh), R_ = up(right, hh), B_ = up(bottom, hh), L_ = up(left, hh);
   poly([[left[0]-3,left[1]+1],[bottom[0],bottom[1]+3],[bottom[0]+8,bottom[1]],[left[0]+6,left[1]-2]], 'rgba(8,20,10,.25)');
@@ -879,22 +903,44 @@ function cottage(night){
   line(L_, B_, beam); line(B_, R_, beam); line(left, L_, beam); line(bottom, B_, beam); line(right, R_, beam);
   line(lerp(left, bottom, .5), lerp(L_, B_, .5), beam);
   const rA = [(T_[0] + L_[0]) / 2, (T_[1] + L_[1]) / 2 - 13], rB = [(R_[0] + B_[0]) / 2, (R_[1] + B_[1]) / 2 - 13];
-  poly([T_, R_, rB, rA], '#6e2c24');
+  poly([T_, R_, rB, rA], RC[1]);
   poly([B_, R_, rB], '#b39a70'); line(B_, rB, beam); line(R_, rB, beam);
   // chimney on back slope
   const cp = lerp(rA, rB, .25); chimney = [cp[0] + 1, cp[1] - 9];
-  rect(cp[0] - 1, cp[1] - 8, 2, 11, '#7d736b'); rect(cp[0] + 1, cp[1] - 8, 2, 11, '#655c55'); rect(cp[0] - 2, cp[1] - 9, 6, 2, '#8d8378');
-  poly([[L_[0]-2, L_[1]+1], [B_[0], B_[1]+2], rB, rA], '#93402f');
-  for (let k = 1; k <= 3; k++) line(lerp(rA, L_, k/4), lerp(rB, B_, k/4), '#7a3427');
-  line(rA, rB, '#b8604a');
+  if (ROT >= 2){ chimney = [cp[0] + 1, cp[1] - 3]; rect(cp[0] - 1, cp[1] - 3, 2, 6, '#7d736b'); rect(cp[0] + 1, cp[1] - 2, 2, 5, '#655c55'); px(cp[0] + 2, cp[1] - 3, '#8d8378'); }
+  else { rect(cp[0] - 1, cp[1] - 8, 2, 11, '#7d736b'); rect(cp[0] + 1, cp[1] - 8, 2, 11, '#655c55'); rect(cp[0] - 2, cp[1] - 9, 6, 2, '#8d8378'); }
+  poly([[L_[0]-2, L_[1]+1], [B_[0], B_[1]+2], rB, rA], RC[0]);
+  for (let k = 1; k <= 3; k++) line(lerp(rA, L_, k/4), lerp(rB, B_, k/4), RC[2]);
+  line(rA, rB, RC[3]);
+  if (ROT >= 2) for (const [u, v, n] of [[.28, .38, 7], [.66, .62, 5], [.5, .15, 4]]){ // holes in the roof with the rafters showing
+    const a = lerp(lerp(rA, L_, v), lerp(rB, B_, v), u);
+    poly([[a[0] - n, a[1]], [a[0], a[1] - n / 2], [a[0] + n, a[1]], [a[0], a[1] + n / 2]], '#2a1812');
+    line([a[0] - n + 2, a[1]], [a[0] + 1, a[1] - n / 2 + 1], '#6b4a2e'); line([a[0] - 1, a[1] + n / 2 - 1], [a[0] + n - 2, a[1]], '#6b4a2e');
+  }
+  if (ROT >= 2) for (let i = 0; i < 18; i++){ const q = lerp(lerp(rA, L_, h2(i, 61)), lerp(rB, B_, h2(i, 61)), h2(67, i)); rect(q[0], q[1], 2, 1, i % 3 ? '#5c3a32' : '#a07a66'); } // loose shingles
   // door and windows
   const d = lerp(left, bottom, .62);
-  poly([[d[0], d[1]], [d[0]+4, d[1]+2], [d[0]+4, d[1]-7], [d[0], d[1]-9]], '#5a3a22'); px(d[0]+3, d[1]-3, '#d8b45a');
-  const win = night > .35 ? '#ffd36b' : '#3b5566';
+  if (ROT >= 3){ poly([[d[0], d[1]], [d[0]+4, d[1]+2], [d[0]+4, d[1]-7], [d[0], d[1]-9]], '#20140c'); poly([[d[0]-2, d[1]+1], [d[0]+1, d[1]+3], [d[0]+1, d[1]-6], [d[0]-2, d[1]-8]], '#5a3a22'); line([d[0], d[1]-6], [d[0]+4, d[1]-2], '#8a6a46'); }
+  else { poly([[d[0], d[1]], [d[0]+4, d[1]+2], [d[0]+4, d[1]-7], [d[0], d[1]-9]], '#5a3a22'); px(d[0]+3, d[1]-3, '#d8b45a'); }
+  const win = ROT >= 3 ? '#1c2226' : night > .35 ? '#ffd36b' : '#3b5566';
   const w1 = lerp(left, bottom, .22), w2 = lerp(bottom, right, .42);
   poly([[w1[0], w1[1]-5], [w1[0]+4, w1[1]-3], [w1[0]+4, w1[1]-8], [w1[0], w1[1]-10]], win);
   poly([[w2[0], w2[1]-5], [w2[0]+4, w2[1]-7], [w2[0]+4, w2[1]-12], [w2[0], w2[1]-10]], win);
-  cotLights = [[w1[0]+2, w1[1]-7], [w2[0]+2, w2[1]-9]];
+  cotLights = ROT >= 3 ? [] : [[w1[0]+2, w1[1]-7], [w2[0]+2, w2[1]-9]];
+  if (ROT >= 3){ // boarded up
+    const pl = '#8a6a46'; line([w1[0]-1, w1[1]-9], [w1[0]+5, w1[1]-4], pl); line([w1[0]-1, w1[1]-5], [w1[0]+5, w1[1]-8], pl);
+    line([w2[0]-1, w2[1]-6], [w2[0]+5, w2[1]-10], pl); line([w2[0]-1, w2[1]-10], [w2[0]+5, w2[1]-8], '#7a5a3a');
+  }
+  if (ROT >= 1){ // grime, cracks and moss
+    for (let i = 0; i < 4 + ROT * 3; i++){ const f = h2(i, 41), y0 = h2(43, i), q = lerp(lerp(left, bottom, f), lerp(L_, B_, f), .1 + y0 * .8); px(q[0], q[1], i % 3 ? '#a89470' : '#8d7a5a'); }
+    for (let i = 0; i < 3 + ROT * 2; i++){ const f = h2(i, 47), y0 = h2(53, i), q = lerp(lerp(bottom, right, f), lerp(B_, R_, f), .1 + y0 * .8); px(q[0], q[1], '#8e7a58'); }
+    for (let i = 0; i < 3 + ROT * 2; i++){ const f = .08 + h2(i, 71) * .84, q = lerp(L_, B_, f), n = 2 + Math.round(h2(73, i) * (2 + ROT)); rect(q[0], q[1] + 1, 1, n, '#9c8660'); } // drips under the eaves
+    for (let i = 0; i < 2 + ROT; i++){ const f = .06 + h2(i, 79) * .88, q = lerp(B_, R_, f), n = 2 + Math.round(h2(83, i) * (1 + ROT)); rect(q[0], q[1] + 1, 1, n, '#8a7452'); }
+    if (ROT >= 2){ const q = lerp(bottom, right, .78); line([q[0], q[1]], [q[0] + 3, q[1] - 12], '#7a5a3a'); line([q[0] + 1, q[1]], [q[0] + 4, q[1] - 12], '#8e6c46'); // a plank leaning on the wall
+      for (let f = .05; f < 1; f += .11){ const a = lerp(left, bottom, f), c = lerp(bottom, right, f); line([a[0], a[1]], [a[0] + 1, a[1] - 3 - (h2(f * 50, 3) * 3 | 0)], '#6e8a3a'); line([c[0], c[1]], [c[0] - 1, c[1] - 2 - (h2(f * 50, 5) * 3 | 0)], '#5e7a32'); } }
+    const c0 = lerp(lerp(left, bottom, .4), lerp(L_, B_, .4), .75); line(c0, [c0[0] + 2, c0[1] + 4], '#7a6648'); line([c0[0] + 2, c0[1] + 4], [c0[0] + 1, c0[1] + 7], '#7a6648');
+    for (let f = 0; f <= 1; f += .08){ const q = lerp(left, bottom, f), r = lerp(bottom, right, f); if (h2(f * 100, 7) < .3 + ROT * .12) px(q[0], q[1] - 3, '#5a7a3a'); if (h2(f * 100, 9) < .2 + ROT * .1) px(r[0], r[1] - 3, '#4e6e34'); }
+  }
 }
 function plotSprite(o, mus, fx){
   const pl = o.plot; if (!pl) return; const [cx, cy] = ctr(o.gx, o.gy);
@@ -931,6 +977,15 @@ function brush(gx, gy, nat){
   circle(cx + sw, cy - 5, 4, '#335c2b'); circle(cx - 2 + sw, cy - 7, 2, '#3f6d33');
   for (let i = 0; i < 5; i++) px(cx - 6 + h2(gx + i, gy*7) * 12, cy - 8 + h2(gy + i, gx*5) * 8, i % 2 ? '#6d4d3a' : '#a33b48');
   if (s < .5) { circle(cx + 7, cy + 1, 2, '#6f6e66'); px(cx + 6, cy, '#8b8a80'); }
+}
+function junk(o){
+  const [cx, cy] = ctr(o.gx, o.gy), s = o.s, ox = Math.round((s - .5) * 10), oy = Math.round((h2(o.gy * 5, o.gx) - .5) * 5), x = cx + ox, y = cy + oy;
+  if (o.kind === 'dry'){ for (let i = 0; i < 14; i++) px(x - 7 + h2(i, o.gx * 3) * 14, y - 3 + h2(o.gy * 7, i) * 6, i % 3 ? '#8a7a48' : '#a08c52'); return; }
+  rect(x - 4, y, 9, 1, 'rgba(8,20,10,.25)');
+  if (o.kind === 'weeds'){ const sw = Math.round(Math.sin(T * 1.5 + s * 9)); for (let i = 0; i < 6; i++){ const bx = x - 4 + i * 1.6, hgt = 3 + Math.round(h2(i, o.gx * 9) * 5); line([bx, y], [bx + sw * (hgt > 5 ? 1 : 0), y - hgt], i % 2 ? '#7a8a3c' : '#5e7030'); } px(x - 1 + sw, y - 7, '#c9b45a'); }
+  else if (o.kind === 'rubble'){ rect(x - 4, y - 2, 4, 2, '#8a8478'); rect(x, y - 3, 3, 3, '#a39c8e'); rect(x + 2, y - 1, 3, 1, '#6e695f'); px(x - 2, y - 3, '#b8b0a0'); }
+  else if (o.kind === 'planks'){ line([x - 5, y - 1], [x + 3, y - 4], '#7a5a3a'); line([x - 4, y], [x + 5, y - 3], '#8e6c46'); px(x + 1, y - 3, '#3a3a3a'); }
+  else { rect(x - 2, y - 6, 5, 6, '#6e4a2c'); rect(x - 2, y - 5, 5, 1, '#4a4a4a'); rect(x - 2, y - 2, 5, 1, '#4a4a4a'); rect(x - 1, y - 7, 3, 1, '#5a3a22'); }
 }
 function lily(gx, gy){
   const [sx, sy] = isoP(gx, gy), p = dpoint(sx, sy, .3 + h2(gx, gy*3) * .4, .25 + h2(gy, gx) * .5);
@@ -1060,7 +1115,7 @@ function fence(back){
   for (const [a, c2] of edges){
     const pa = isoP(a[0], a[1]), pb = isoP(c2[0], c2[1]), len = Math.hypot(c2[0] - a[0], c2[1] - a[1]);
     line([pa[0], pa[1] - 3], [pb[0], pb[1] - 3], '#8a6542'); line([pa[0], pa[1] - 6], [pb[0], pb[1] - 6], '#a57b52');
-    for (let f = 0; f <= 1.001; f += 1 / (len * 2)){ const p = lerp(pa, pb, f); rect(p[0], p[1] - 7, 1, 7, '#6b4a30'); }
+    for (let f = 0, i = 0; f <= 1.001; f += 1 / (len * 2), i++){ const p = lerp(pa, pb, f); if (ROT >= 2 && h2(i, pa[0] | 0) < .3) continue; rect(p[0], p[1] - (ROT >= 2 && i % 3 === 1 ? 5 : 7), 1, ROT >= 2 && i % 3 === 1 ? 5 : 7, '#6b4a30'); }
   }
 }
 const CHICK = ['.r..', 'ww.o', 'www.', '.d..'], SHEEP = ['.wwww.', 'wwwwwkk', 'wwwwwkk', '.d..d..'];
@@ -1543,7 +1598,8 @@ function update(dt){
   const rate = rate0;
   // Music: notes from the chimney
   if (Math.random() < dt * mus * 1.4 * rate) spawn({ kind:'note', x: chimney[0], y: chimney[1], vx: rnd(-3, 3), vy: rnd(-10, -6), life: 3.2, max: 3.2, s: Math.random() * 6 });
-  if (Math.random() < dt * .8) spawn({ kind:'smoke', x: chimney[0] + rnd(-1, 1), y: chimney[1], vx: 2 + gust * 4 * nat, vy: -6, life: 2.6, max: 2.6 });
+  rotTick();
+  if (ROT < 2 && Math.random() < dt * .8) spawn({ kind:'smoke', x: chimney[0] + rnd(-1, 1), y: chimney[1], vx: 2 + gust * 4 * nat, vy: -6, life: 2.6, max: 2.6 });
   // fireflies follow Music, brighter at night
   const want = Math.round(mus * (5 + 20 * night) * (RM ? .5 : 1));
   while (flies.length < want) flies.push({ x: OX + rnd(-N * 11, N * 11), y: OY + rnd(20, N * 12), vx: rnd(-4, 4), vy: rnd(-3, 3), ph: Math.random() * 6, a: 0 });
@@ -1674,6 +1730,7 @@ function draw(){
     else if (o.type === 'pole') poleSprite(o);
     else if (o.type === 'ibridge') ironBridge(o);
     else if (o.type === 'find') findSprite(o.f);
+    else if (o.type === 'junk') junk(o);
   }
   wires();
   while (ai < acts.length) drawActor(acts[ai++]);
@@ -1763,7 +1820,7 @@ function draw(){
 function glow(x, y, r, c){ const g = b.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = g; b.fillRect(x - r, y - r, r * 2, r * 2); }
 
 /* ---------------- intro cut-scene ---------------- */
-const INTRO_LINES = [[.6, 'Long ago, this little meadow went quiet.'], [4.6, 'Then a traveler came down the road, carrying an old field radio.'], [9.2, 'Every dial they turned woke something up.'], [13.8, 'Tune it gently, and the farm will grow with you.']];
+const INTRO_LINES = [[.6, 'Long ago, this little farm went quiet and fell to pieces.'], [4.6, 'Then a traveler came down the road and pushed open the broken door.'], [9.2, 'Under the dust sat an old field radio. Every dial woke something up.'], [13.8, 'Tune it gently, and the farm will mend and grow with you.']];
 const INTRO_LEN = 18.5, WALK = [[4.5, 14], [4.5, 3.6], [3.3, 3.5]];
 function walkerPos(){
   if (!intro) return null;
@@ -4121,6 +4178,15 @@ function v3buildStatic(){
   const tagT = m => { m.userData.kind = 'tree'; G.add(m); };
   tagT(v3inst(tgo('tree'), tmat, trees, place)); tagT(v3inst(tgo('forest'), pmat, pines, place)); tagT(v3inst(tgo('forest'), fmat, ftrees, place)); tagT(v3inst(tgo('fruit'), omat, otrees, (o, it) => { place(o, it); o.scale.multiplyScalar(.75); }));
   const bg = V3.bushGeo || (V3.bushGeo = v3slabCross(X3.bush, 1.8, 1.6, 4)); tagT(v3inst(bg, v3mat(X3.bush), bushes.flatMap(([gx, gy, h]) => [[gx + .1, gy + .2, h], [gx + .5, gy + .6, h * 3 % 1]]), (o, [gx, gy, h]) => { o.position.set(gx * S3 + .6, 0, gy * S3 + .6); o.rotation.set(0, h * 6, 0); o.scale.set(1, 1, 1); }));
+  // the run-down yard: weeds, dry patches, rubble, planks and old barrels
+  const jk = { weeds:[], dry:[], rubble:[], planks:[], barrel:[] }; for (const o of objects) if (o.type === 'junk') jk[o.kind].push([o.gx + .3 + o.s * .4, o.gy + .3 + h2(o.gy * 5, o.gx) * .4, o.s]);
+  const jat = (o, [x, z, h], y) => { o.position.set(x * S3, y || 0, z * S3); o.rotation.set(0, h * 6.28, 0); o.scale.set(1, 1, 1); };
+  if (jk.weeds.length){ const m = V3.mats.weeds || (V3.mats.weeds = v3mat(X3.bush, { color: new T3.Color('#c8b870') })); G.add(v3inst(bg, m, jk.weeds, (o, it) => { jat(o, it); o.scale.set(.5, .7, .5); })); }
+  if (jk.dry.length){ const pg = new T3.PlaneGeometry(S3 * .8, S3 * .8); pg.rotateX(-Math.PI / 2); G.add(v3inst(pg, V3.mats.dry || (V3.mats.dry = new T3.MeshLambertMaterial({ map: X3.grass2 || X3.grass, color: new T3.Color('#e0c878') })), jk.dry, (o, it) => jat(o, it, .02))); }
+  const jbox = (list, w, h, d, c, y) => list.length && G.add(v3inst(new T3.BoxGeometry(w, h, d), new T3.MeshLambertMaterial({ color: c }), list, (o, it) => jat(o, it, y + h / 2)));
+  jbox(jk.rubble, .5, .3, .4, '#8a8478', 0); jbox(jk.rubble.map(([x, z, h]) => [x + .15, z + .1, h * 3 % 1]), .3, .45, .3, '#a39c8e', 0);
+  jbox(jk.planks, 1.3, .08, .22, '#8e6c46', 0); jbox(jk.planks.map(([x, z, h]) => [x + .1, z + .15, h + .3]), 1.1, .08, .2, '#7a5a3a', .08);
+  if (jk.barrel.length) G.add(v3inst(new T3.CylinderGeometry(.28, .32, .7, 8), new T3.MeshLambertMaterial({ color: '#6e4a2c' }), jk.barrel, (o, it) => jat(o, it, .35)));
   // the unexplored land past the edge sits under low cloud, like the 2D map
   const cg = new T3.PlaneGeometry(6, 6); cg.translate(0, 2.2, 0);
   const cm = V3.mats.cloud = new T3.MeshBasicMaterial({ map: X3.cloud, transparent: true, opacity: .92, depthWrite: false, side: T3.DoubleSide, fog: false });
@@ -4185,7 +4251,7 @@ function v3buildings(){
     else { const e = .08 * S3 * 2, r = new T3.Mesh(v3hip(W + e, (cp.opt.rh || 6) * px * 1.25, D + e), new T3.MeshLambertMaterial({ color: cp.opt.roof || '#6a6a6a', side: T3.DoubleSide })); r.position.y = H - px; g.add(r); }
     const rt = H + (cp.opt.flat ? 0 : (cp.opt.rh || 6) * px * 1.25 * .5);
     if (st.chim){ box(g, .6, rt + 2, .6, plain('#6b3a2c'), W / 2 - .6, 0, -D / 2 + .6); V3.smoke.push([g.position.x + W / 2 - .6, rt + 2.2, g.position.z - D / 2 + .6]); }
-    if (id === 'cottage'){ box(g, .35, rt + 1.2, .35, plain('#7d736b'), -W * .25, 0, -D * .2); V3.smoke.push([g.position.x - W * .25, rt + 1.4, g.position.z - D * .2]); }
+    if (id === 'cottage'){ box(g, .35, rt + (ROT >= 2 ? .2 : 1.2), .35, plain('#7d736b'), -W * .25, 0, -D * .2); if (ROT < 2) V3.smoke.push([g.position.x - W * .25, rt + 1.4, g.position.z - D * .2]); }
     if (st.clock){ const y = rt + .2; box(g, 1.1, 2.2, 1.1, plain('#e4ddcf'), 0, y, 0); const c = new T3.Mesh(new T3.ConeGeometry(.85, 1.2, 4), plain('#3e5a6e')); c.position.y = y + 2.8; c.rotation.y = Math.PI / 4; g.add(c); box(g, .6, .6, 1.15, plain('#f4f0e6'), 0, y + 1.2, 0); }
     if (id === 'mine'){ for (const pz of [-.5, .5]) box(g, .12, 4.4, .12, plain('#5b3f2a'), W / 2 + .4, 0, pz); const wh = new T3.Mesh(new T3.CylinderGeometry(.6, .6, .12, 10), plain('#3a3a40')); wh.rotation.x = Math.PI / 2; wh.position.set(W / 2 + .4, 4.5, 0); g.add(wh); }
     if (id === 'telegraph'){ box(g, .1, 4.2, .1, plain('#6b4a30'), W / 2 + .3, 0, 0); box(g, .9, .08, .08, plain('#5b3f2a'), W / 2 + .3, 3.9, 0); }
@@ -4690,7 +4756,7 @@ function v3frameBody(t, xf){
   stepGame(t);
   const dt = Math.min(.05, Math.max(0, (t - (V3.last || t)) / 1000)); V3.last = t;
   try {
-    const sig = [NX, NY, Object.keys(state.upgrades).length, state.chopped.length, state.page, coop.visiting].join(',');
+    const sig = [NX, NY, Object.keys(state.upgrades).length, state.chopped.length, state.page, coop.visiting, ROT].join(',');
     if (sig !== V3.sig){ V3.sig = sig; v3buildStatic(); V3.cropSig = ''; }
     let cs = ''; for (const [k, pl] of plots) cs += k + (pl.p >= 1 ? 2 : pl.p >= .45 ? 1 : 0); if (cs !== V3.cropSig){ V3.cropSig = cs; v3crops(); }
     if (V3.xr){ v3pads(dt); if (v3follow(dt)) V3.vigM.material.opacity = V3.vig * .85; }
@@ -4839,9 +4905,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 40, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 41, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 40' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 41' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
