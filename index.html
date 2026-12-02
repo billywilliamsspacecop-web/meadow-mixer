@@ -283,6 +283,10 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #start{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;box-sizing:border-box}
 #start{animation:none}#start>*:not(.tart){animation:tfade .9s ease-out}@media (prefers-reduced-motion:reduce){#start>*{animation:none}}
 body>.vrlog{position:fixed;left:10px;top:10px;z-index:200;max-width:min(520px,90vw);max-height:60vh;overflow:auto;white-space:pre-wrap;background:rgba(10,14,12,.92);color:#cfeac0;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border:1px solid #5a7a4a;border-radius:6px;cursor:pointer}body>.vrlog[hidden]{display:none}
+body>.vrlast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:210;width:min(560px,92vw);max-height:80vh;display:flex;flex-direction:column;gap:8px;background:#141c16;color:#e6f0d8;border:2px solid #6a8a4a;border-radius:8px;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+body>.vrlast b{font-family:var(--display);font-size:18px}
+body>.vrlast pre{margin:0;overflow:auto;white-space:pre-wrap;font:12px/1.45 ui-monospace,Consolas,monospace;background:#0b100c;padding:8px;border-radius:4px;user-select:text;flex:1 1 auto}
+body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
 #start>.tver{position:fixed;right:12px;bottom:8px;margin:0;max-width:none;font-family:var(--label);font-size:11px;letter-spacing:1px;color:#f2e6cc;opacity:.75;text-shadow:0 1px 0 #1a0e10;background:none;padding:0}
 .start .tsub{color:#ffd36b;margin-top:6px}
 .start #startBlurb{margin-top:12px;font-weight:600}
@@ -349,7 +353,7 @@ body>.vrlog{position:fixed;left:10px;top:10px;z-index:200;max-width:min(520px,90
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 35</p>
+    <p class="tver">Version 36</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -429,7 +433,7 @@ body>.vrlog{position:fixed;left:10px;top:10px;z-index:200;max-width:min(520px,90
     <button type="button" id="btnSky">Night</button>
     <button type="button" id="btnSettings" aria-pressed="false">Settings</button>
     <button type="button" id="btnStep" aria-pressed="false">Step in</button>
-    <button type="button" id="btnVR" hidden>Enter VR</button>
+    <button type="button" id="btnVR" hidden>Enter VR</button><button type="button" id="btnVRDir" hidden>Pick log folder</button>
     <button type="button" id="btnJump" hidden>Jump</button>
   </nav>
 
@@ -4329,7 +4333,7 @@ function v3init(){
     V3.ctl.push(c);
   }
   cv.addEventListener('webglcontextlost', () => vrlog('graphics context LOST')); cv.addEventListener('webglcontextrestored', () => vrlog('graphics context restored'));
-  ren.xr.addEventListener('sessionstart', () => { vrlog('three.js says session start'); V3W.n = 0; V3W.ms = 0; V3W.err = 0; V3.xr = ren.xr.getSession(); V3.cam.position.set(0, 0, 0); v3btns(); });
+  ren.xr.addEventListener('sessionstart', () => { vrlog('three.js says session start'); V3W.n = 0; V3W.at = 0; V3W.ms = 0; V3W.err = 0; V3.xr = ren.xr.getSession(); V3.cam.position.set(0, 0, 0); v3btns(); });
   ren.xr.addEventListener('sessionend', () => { V3.xr = null; for (const k of ['mixer', 'journal']) if (V3P[k]) V3P[k].mesh.visible = false; V3.cam.position.set(0, 1.6, 0); V3.cam.rotation.set(V3.pitch, 0, 0); V3.arc.visible = V3.ring.visible = false; v3btns(); v3resize(); });
   // desktop: click the view once and the mouse looks around (pointer lock); touch and fallback: drag to look
   cv.addEventListener('contextmenu', e => e.preventDefault());
@@ -4585,14 +4589,16 @@ function v3frame(t, xf){
   const t0 = performance.now();
   if (V3.xr){ V3.xrT = t0;
     if (V3W.n < 3) vrlog('headset frame ' + (V3W.n + 1) + ' arrived');
-    if (V3.test){ V3.test.cube.rotation.y += .02; V3.test.cube.rotation.x += .01; try { V3.ren.render(V3.test.sc, V3.test.cam); } catch (e){ vrlog('test draw error: ' + e.message); } V3W.n++; if (V3W.n === 3) vrlog('test cube is drawing'); return; }
-    if (VRTEST === 2){ try { V3.ren.render(V3.scene, V3.cam); } catch (e){ vrlog('farm draw error: ' + e.message); } V3W.n++; if (V3W.n === 3) vrlog('farm is drawing (nothing moves in this test)'); return; }
-    try { v3frameBody(t, xf); } catch (e){ v3xrFail(e); } const ms = performance.now() - t0; if (V3W.n < 3 || ms > 200) vrlog('frame took ' + Math.round(ms) + ' ms'); v3xrTime(ms); return; }
+    if (V3.test){ V3.test.cube.rotation.y += .02; V3.test.cube.rotation.x += .01; try { V3.ren.render(V3.test.sc, V3.test.cam); } catch (e){ vrlog('test draw error: ' + e.message); } V3W.n++; if (V3W.n === 3){ vrlog('test cube is drawing'); vrSnap(); } v3xrTick(); return; }
+    if (VRTEST === 2){ try { V3.ren.render(V3.scene, V3.cam); } catch (e){ vrlog('farm draw error: ' + e.message); } V3W.n++; if (V3W.n === 3){ vrlog('farm is drawing (nothing moves in this test)'); vrSnap(); } v3xrTick(); return; }
+    try { v3frameBody(t, xf); } catch (e){ v3xrFail(e); } const ms = performance.now() - t0; if (V3W.n < 3 || ms > 200) vrlog('frame took ' + Math.round(ms) + ' ms'); if (V3W.n === 2) vrSnap(); v3xrTime(ms); return; }
   v3frameBody(t, xf);
 }
-const V3W = { ms: 0, n: 0, err: 0, lite: false, slow: 0 };
+const V3W = { ms: 0, n: 0, err: 0, lite: false, slow: 0, at: 0 };
+function v3xrTick(){ const now = performance.now(); if (!V3W.at) V3W.at = now; if (now - V3W.at > 10000){ V3W.at = now; vrlog('still running: ' + V3W.n + ' headset frames so far'); vrSnap(); } }
 function v3xrTime(ms){
   V3W.ms = V3W.ms * .9 + ms * .1; V3W.n++;
+  const now = performance.now(); if (!V3W.at) V3W.at = now; if (now - V3W.at > 10000){ V3W.at = now; vrlog('still running: ' + V3W.n + ' headset frames so far, about ' + V3W.ms.toFixed(1) + ' ms each'); vrSnap(); }
   if (V3W.n > 90 && ms > 3000){ v3xrFail(new Error('a frame took ' + Math.round(ms) + ' ms')); return; }
   if (V3W.n > 30 && V3W.ms > 22 && !V3W.lite){ V3W.lite = true; toast('The headset was running slow, so I turned off some of the sparkle to keep it smooth.'); }
 }
@@ -4710,7 +4716,7 @@ function v3hud(){
 function v3btns(){
   const b = document.getElementById('btnStep'), vr = document.getElementById('btnVR');
   b.textContent = V3.on ? 'Map view' : 'Step in'; b.setAttribute('aria-pressed', V3.on ? 'true' : 'false');
-  vr.hidden = !(V3.on && V3.canVR); vr.textContent = V3.xr ? 'Exit VR' : VRTEST ? 'Enter VR test ' + VRTEST : 'Enter VR';
+  vr.hidden = !(V3.on && V3.canVR); const vd = document.getElementById('btnVRDir'); if (vd) vd.hidden = !(V3.on && V3.canVR && !V3.xr && window.showDirectoryPicker); vr.textContent = V3.xr ? 'Exit VR' : VRTEST ? 'Enter VR test ' + VRTEST : 'Enter VR';
   const jb = document.getElementById('btnJump'); if (jb) jb.hidden = !(V3.on && !V3.xr);
   if (!V3.on || V3.xr){ v3unlock(); V3.popped = null; V3.hold = null; }
   v3hud();
@@ -4753,8 +4759,52 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 35, click to hide)\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 36, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 36' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
+// the log and small snapshots go straight into a folder on this PC that the player picks once
+let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
+function vrSave(name, make){
+  if (!VRDIR) return;
+  vrQ = vrQ.then(async () => { const data = typeof make === 'function' ? make() : make; const fh = await VRDIR.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(data); await w.close(); }).catch(() => {});
+}
+async function vrPickDir(){
+  if (!window.showDirectoryPicker){ toast('This browser can’t save into a folder. The log still shows on screen and comes back on your next visit.'); return; }
+  try { VRDIR = await window.showDirectoryPicker({ id: 'meadow-vr-log', mode: 'readwrite' }); VRSTART = new Date().toLocaleString(); vrSnapN = 0;
+    const b = document.getElementById('btnVRDir'); if (b) b.textContent = 'Log folder: ' + VRDIR.name;
+    vrlog('saving the log and snapshots to the folder "' + VRDIR.name + '"'); toast('Got it. The VR log and a small picture every 10 seconds will save into "' + VRDIR.name + '".');
+  } catch (e){ if (e && e.name !== 'AbortError') toast('Couldn’t use that folder (' + (e.message || e) + ').'); }
+}
+// a small picture of what the headset sees: the left eye's view, drawn again at low resolution
+function vrSnap(){
+  if (!VRDIR || !V3.ren) return;
+  try {
+    const T3 = V3.T3, ren = V3.ren, W = 320, H = 180;
+    const rt = V3.snapRT || (V3.snapRT = new T3.WebGLRenderTarget(W, H));
+    const cam = V3.snapCam || (V3.snapCam = new T3.PerspectiveCamera(80, W / H, .05, 220));
+    const src = V3.xr ? ren.xr.getCamera() : V3.cam; src.updateMatrixWorld(); cam.position.setFromMatrixPosition(src.matrixWorld); cam.quaternion.setFromRotationMatrix(src.matrixWorld); cam.updateMatrixWorld();
+    const sc = V3.test ? V3.test.sc : V3.scene, was = ren.xr.enabled, prev = ren.getRenderTarget();
+    ren.xr.enabled = false; ren.setRenderTarget(rt); ren.render(sc, cam); ren.setRenderTarget(prev); ren.xr.enabled = was;
+    const px = new Uint8Array(W * H * 4); ren.readRenderTargetPixels(rt, 0, 0, W, H, px);
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), im = g.createImageData(W, H);
+    for (let y = 0; y < H; y++) im.data.set(px.subarray((H - 1 - y) * W * 4, (H - y) * W * 4), y * W * 4);
+    g.putImageData(im, 0, 0); const n = ++vrSnapN;
+    c.toBlob(b => { if (b) vrSave('vr-snap-' + String(n).padStart(3, '0') + '.jpg', b); }, 'image/jpeg', .7);
+  } catch (e){ vrlog('snapshot failed: ' + (e && e.message || e)); }
+}
+function vrlogLast(){
+  let d = null; try { d = JSON.parse(localStorage.getItem('mm-vrlog') || 'null'); } catch (e){}
+  if (!d || !d.log || !d.log.length) return;
+  const txt = 'Meadow Mixer VR log, ' + d.at + (d.test ? ', test ' + d.test : '') + '\n' + d.log.join('\n');
+  const box = document.createElement('div'); box.className = 'vrlast';
+  box.innerHTML = '<b>Last VR run</b><pre></pre><div class="vrbtns"><button type="button" class="buy" data-k="copy">Copy log</button><button type="button" class="buy" data-k="clear">Clear and close</button><button type="button" class="buy" data-k="hide">Close</button></div>';
+  box.querySelector('pre').textContent = txt; document.body.appendChild(box);
+  box.addEventListener('click', e => { const k = e.target && e.target.dataset && e.target.dataset.k; if (!k) return;
+    if (k === 'copy'){ try { navigator.clipboard.writeText(txt).then(() => { e.target.textContent = 'Copied'; }, () => {}); } catch (x){} }
+    else { if (k === 'clear') try { localStorage.removeItem('mm-vrlog'); } catch (x){} box.remove(); } });
+}
+try { if (window.location && /[?&]vrtest/.test(window.location.search)) vrlogLast(); } catch (e){}
 const VRTEST = (() => { try { const m = /[?&]vrtest=?(\d*)/.exec(window.location.search); return m ? (+m[1] || 1) : 0; } catch (e){ return 0; } })();
 function v3testScene(){ // just a lit cube and a floor, to tell our farm apart from the headset setup
   const T3 = V3.T3, sc = new T3.Scene(); sc.background = new T3.Color('#203040');
@@ -4786,6 +4836,7 @@ async function v3enterVR(){
 }
 document.getElementById('btnStep').addEventListener('click', v3toggle);
 document.getElementById('btnVR').addEventListener('click', v3enterVR);
+document.getElementById('btnVRDir').addEventListener('click', vrPickDir);
 
 requestAnimationFrame(frame);
 function audioSleep(){ if (!A) return; const c = A.ctx; try { A.master.gain.cancelScheduledValues(c.currentTime); A.master.gain.setTargetAtTime(0, c.currentTime, .02); } catch (e){} setTimeout(() => { if (A && document.hidden) A.ctx.suspend(); }, 120); }
