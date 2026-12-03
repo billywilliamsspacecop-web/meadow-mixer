@@ -368,7 +368,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 5.0</p>
+    <p class="tver">Version 5.1</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -432,11 +432,13 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
       <li><div><b>Intro</b><p>Watch the opening scene again. It only plays by itself the first time.</p></div><button class="buy" id="replayBtn" type="button">Replay</button></li>
       <li class="savecode"><div><b>Save code</b><p>Your farm saves on this computer by itself. To move it to another computer, copy this code there and press Load.</p><textarea id="saveCode" rows="3" spellcheck="false" aria-label="Save code"></textarea></div><div class="savebtns"><button class="buy" id="saveCopy" type="button">Show code</button><button class="buy" id="saveLoad" type="button">Load</button></div></li>
       <li class="savecode coop"><div><b>Co-op</b><p>Two towns that start apart. One of you presses Host and shares the room code, the other types it and presses Join. Every build lets you open land east or south; east picks bring your towns closer. Once they meet, you can visit each other and send gifts.</p><input id="coopCode" class="coopcode" maxlength="5" placeholder="Room code" aria-label="Room code" autocomplete="off" spellcheck="false"><p class="coopst" id="coopStatus">Not connected.</p></div><div class="savebtns"><button class="buy" id="coopHost" type="button">Host</button><button class="buy" id="coopJoin" type="button">Join</button><button class="buy" id="coopVisit" type="button" hidden>Visit</button><button class="buy" id="coopGift" type="button" hidden>Send 5 grain</button><button class="buy" id="coopLeave" type="button" hidden>Leave</button></div></li>
+      <li class="savecode dev" id="devLock" hidden><div><b>Developer mode</b><p>Enter the pass code to open the testing tools.</p></div><div class="savebtns"><input id="devCode" class="coopcode" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Pass code" aria-label="Developer pass code"><button class="buy" id="devUnlock" type="button">Unlock</button></div></li>
       <li class="savecode dev" id="devRow" hidden><div><b>Developer mode</b><p>Testing tools. Changes here save to your farm.</p></div>
         <div class="devtools"><select id="devPage" aria-label="Journal page"></select><button class="buy" type="button" data-dev="jump">Go to page</button><button class="buy" type="button" data-dev="finish">Finish this page</button></div>
         <div class="devtools"><button class="buy" type="button" data-dev="grain">+50 grain</button><button class="buy" type="button" data-dev="coal">+20 coal</button><button class="buy" type="button" data-dev="picks">+5 land picks</button><button class="buy" type="button" data-dev="land">Open all land</button></div>
-        <div class="devtools"><button class="buy" type="button" data-dev="raid">Start a raid</button><button class="buy" type="button" data-dev="night">Day / night</button><button class="buy" type="button" data-dev="ending">Show ending</button><button class="buy" type="button" data-dev="off">Hide developer mode</button></div></li>
-      <li class="savecode notes" id="notesRow"><details id="notesBox"><summary><b>Notes</b><span>Your own notes, and a little message board.</span></summary>
+        <div class="devtools"><button class="buy" type="button" data-dev="raid">Start a raid</button><button class="buy" type="button" data-dev="night">Day / night</button><button class="buy" type="button" data-dev="ending">Show ending</button><button class="buy" type="button" data-dev="off">Lock developer mode</button></div>
+        <div class="devtools"><button class="buy" type="button" data-dev="sound">Open the sound board</button></div></li>
+      <li class="savecode notes" id="notesRow" hidden><details id="notesBox"><summary><b>Notes</b><span>Your own notes, and a little message board.</span></summary>
         <div class="ntabs" role="tablist"><button class="buy" type="button" data-nt="mine" aria-pressed="true">My notes</button><button class="buy" type="button" data-nt="board" aria-pressed="false">Board</button><button class="buy" type="button" data-nt="claude" aria-pressed="false">For Claude</button></div>
         <div class="npane" data-np="mine"><p>Saved on this device only.</p><textarea id="myNotes" rows="6" spellcheck="true" placeholder="Ideas, sounds to try, bugs you spotted..."></textarea></div>
         <div class="npane" data-np="board" hidden><p>For everyone working on the game. Posts live in the game's GitHub repository, so sign in with GitHub to write.</p><div class="nboard" id="boardBoard"></div></div>
@@ -3433,13 +3435,24 @@ document.getElementById('replayBtn').addEventListener('click', () => { startIntr
    Tap the word Settings at the top of the Settings panel five times to show or hide it. */
 const devRow = document.getElementById('devRow'), devPage = document.getElementById('devPage');
 let devTaps = [];
-const devOn = v => { devRow.hidden = !v; try { localStorage.setItem('meadowDev', v ? '1' : '0'); } catch (e) {} };
-try { devRow.hidden = localStorage.getItem('meadowDev') !== '1'; } catch (e) {}
+// the pass code only keeps casual players out: it is checked here in the page, not on a server
+const devHash = s => { let x = 5381; for (const ch of s) x = ((x << 5) + x + ch.charCodeAt(0)) | 0; return (x >>> 0).toString(36); };
+const DEV_H = '1a3qfrd', SB_H = '12txyhr';
+const devLock = document.getElementById('devLock'), devCode = document.getElementById('devCode'), notesRow = document.getElementById('notesRow');
+const devOn = v => { window.MM_DEV = !!v; devRow.hidden = !v; notesRow.hidden = !v; devLock.hidden = true;
+  try { if (v) localStorage.setItem('meadowDevKey', DEV_H); else localStorage.removeItem('meadowDevKey'); localStorage.removeItem('meadowDev'); } catch (e) {}
+  const vd = document.getElementById('btnVRDir'); if (vd && !v) vd.hidden = true; };
+{ let ok = false; try { ok = localStorage.getItem('meadowDevKey') === DEV_H; } catch (e) {} window.MM_DEV = ok; devRow.hidden = !ok; notesRow.hidden = !ok; }
+const devTry = () => { const code = devCode.value.trim(); devCode.value = '';
+  if (devHash('mm-dev:' + code) === DEV_H){ devOn(true); toast('Developer mode unlocked. It’s at the bottom of Settings.'); }
+  else toast('That pass code isn’t right.'); };
+document.getElementById('devUnlock').addEventListener('click', devTry);
+devCode.addEventListener('keydown', e => { if (e.key === 'Enter') devTry(); });
 devPage.innerHTML = PAGES.map((pg, i) => `<option value="${i}">${i + 1}. ${pg.name}</option>`).join('');
 const devHead = settingsEl.querySelector('h2');
 if (devHead) devHead.addEventListener('click', () => {
   const now = Date.now(); devTaps = devTaps.filter(t => now - t < 3000); devTaps.push(now);
-  if (devTaps.length >= 5){ devTaps = []; const on = devRow.hidden; devOn(on); toast(on ? 'Developer mode on. It’s at the bottom of Settings.' : 'Developer mode hidden.'); }
+  if (devTaps.length >= 5){ devTaps = []; if (window.MM_DEV){ devOn(false); toast('Developer mode locked.'); } else { devLock.hidden = !devLock.hidden; if (!devLock.hidden){ devLock.scrollIntoView({ block: 'nearest' }); devCode.focus(); } } }
 });
 function devRefresh(){
   trav.build = null; trav.route = []; trav.job = null; jobs.length = 0; if (trav.inside) leaveInside(); placing = null; placeUI();
@@ -3524,7 +3537,9 @@ function devFinish(){
 settingsEl.addEventListener('click', e => {
   const btn = e.target && e.target.closest ? e.target.closest('[data-dev]') : null; if (!btn) return;
   const k = btn.dataset.dev;
-  if (k === 'off'){ devOn(false); toast('Developer mode hidden. Tap Settings five times to bring it back.'); return; }
+  if (!window.MM_DEV) return;
+  if (k === 'off'){ devOn(false); toast('Developer mode locked. Tap Settings five times and enter the pass code to open it again.'); return; }
+  if (k === 'sound'){ try { localStorage.setItem('mm-soundboard-ok', SB_H); } catch (e) {} window.open('soundboard.html', '_blank', 'noopener'); return; }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
   if (k === 'jump') devJump(+devPage.value);
   else if (k === 'finish') devFinish();
@@ -5764,7 +5779,7 @@ function v3hud(){
 function v3btns(){
   const b = document.getElementById('btnStep'), vr = document.getElementById('btnVR');
   b.textContent = V3.on ? 'Map view' : 'Step in'; b.setAttribute('aria-pressed', V3.on ? 'true' : 'false');
-  vr.hidden = !(V3.on && V3.canVR); const vd = document.getElementById('btnVRDir'); if (vd) vd.hidden = !(V3.on && V3.canVR && !V3.xr && window.showDirectoryPicker); vr.textContent = V3.xr ? 'Exit VR' : VRTEST ? 'Enter VR test ' + VRTEST : 'Enter VR';
+  vr.hidden = !(V3.on && V3.canVR); const vd = document.getElementById('btnVRDir'); if (vd) vd.hidden = !(window.MM_DEV && V3.on && V3.canVR && !V3.xr && window.showDirectoryPicker); vr.textContent = V3.xr ? 'Exit VR' : VRTEST ? 'Enter VR test ' + VRTEST : 'Enter VR';
   const jb = document.getElementById('btnJump'); if (jb) jb.hidden = !(V3.on && !V3.xr);
   if (!V3.on || V3.xr){ v3unlock(); V3.popped = null; V3.hold = null; }
   v3hud();
@@ -5807,9 +5822,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 5.0, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 5.1, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 5.0' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 5.1' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
