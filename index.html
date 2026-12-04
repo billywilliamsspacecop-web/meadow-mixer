@@ -368,7 +368,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 6.0</p>
+    <p class="tver">Version 6.1</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -436,7 +436,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
       <li class="savecode dev" id="devRow" hidden><div><b>Developer mode</b><p>Testing tools. Changes here save to your farm.</p></div>
         <div class="devtools"><select id="devPage" aria-label="Journal page"></select><button class="buy" type="button" data-dev="jump">Go to page</button><button class="buy" type="button" data-dev="finish">Finish this page</button></div>
         <div class="devtools"><button class="buy" type="button" data-dev="grain">+50 grain</button><button class="buy" type="button" data-dev="coal">+20 coal</button><button class="buy" type="button" data-dev="picks">+5 land picks</button><button class="buy" type="button" data-dev="land">Open all land</button></div>
-        <div class="devtools"><button class="buy" type="button" data-dev="raid">Start a raid</button><button class="buy" type="button" data-dev="night">Day / night</button><button class="buy" type="button" data-dev="ending">Show ending</button><button class="buy" type="button" data-dev="off">Lock developer mode</button></div>
+        <div class="devtools"><button class="buy" type="button" data-dev="raid">Start a raid</button><button class="buy" type="button" data-dev="raidH">Start a hard raid</button><button class="buy" type="button" data-dev="night">Day / night</button><button class="buy" type="button" data-dev="ending">Show ending</button><button class="buy" type="button" data-dev="off">Lock developer mode</button></div>
         <div class="devtools"><button class="buy" type="button" data-dev="sound">Open the sound board</button></div><div class="devco"><b>Co-op testing</b><pre id="devCoop" class="devcoop">Not connected.</pre></div><div class="devtools"><button class="buy" type="button" data-dev="cMeet">Meet now</button><button class="buy" type="button" data-dev="cVisit">Visit friend</button><button class="buy" type="button" data-dev="cCall">Call friend over</button><button class="buy" type="button" data-dev="cHome">Head home</button></div><div class="devtools"><button class="buy" type="button" data-dev="cFind">Find friend</button><button class="buy" type="button" data-dev="cTo">Jump to friend</button><button class="buy" type="button" data-dev="cMe">Find me</button><button class="buy" type="button" data-dev="cTags" aria-pressed="false">Name tags</button></div><div class="devtools"><button class="buy" type="button" data-dev="cPing">Ping</button><button class="buy" type="button" data-dev="cLog">Copy co-op log</button></div><div class="devtools"><button class="buy" type="button" data-dev="wAll">Reveal world</button><button class="buy" type="button" data-dev="wFell">Fell grove to friend</button><button class="buy" type="button" data-dev="wPost">Go to trading post</button></div></li>
       <li class="savecode notes" id="notesRow" hidden><details id="notesBox"><summary><b>Notes</b><span>Your own notes, and a little message board.</span></summary>
         <div class="ntabs" role="tablist"><button class="buy" type="button" data-nt="mine" aria-pressed="true">My notes</button><button class="buy" type="button" data-nt="board" aria-pressed="false">Board</button><button class="buy" type="button" data-nt="claude" aria-pressed="false">For Claude</button></div>
@@ -2151,11 +2151,12 @@ function walker(w){
   }
   { // raiders glow a little red at the feet; scared neighbors get a "!"
     const hx = Math.round(w.x), hy = Math.round(w.y);
+    if (w.ride) horseDraw(hx, hy, w);
     if (w.kind === 'raider'){ const c = `rgba(235,70,50,${(.45 + .25 * Math.sin(T * 7)).toFixed(2)})`; rect(hx - 4, hy - 1, 9, 1, c); rect(hx - 4, hy + 1, 9, 1, c); px(hx - 5, hy, c); px(hx + 5, hy, c); rect(hx, hy - 20, 1, 3, '#ff6a4a'); }
     else if (w.scaredT > T){ rect(hx, hy - 20, 1, 3, '#ffe27a'); px(hx, hy - 16, '#ffe27a'); }
   }
-  const hp = partyHop(w), x = Math.round(w.x), y = Math.round(w.y) - hp, lift = w.step ? 1 : 0, pl = w.pal || TRAV_PAL;
-  rect(x - 3, y + hp, 7, 1, 'rgba(8,20,10,.3)');
+  const hp = partyHop(w) + (w.ride ? 5 : 0), x = Math.round(w.x), y = Math.round(w.y) - hp, lift = w.step ? 1 : 0, pl = w.pal || TRAV_PAL;
+  if (!w.ride) rect(x - 3, y + hp, 7, 1, 'rgba(8,20,10,.3)');
   const fl = y - 1 - lift, fr = y - 1 - (1 - lift);
   rect(x - 1, y - 3, 1, fl - (y - 3), '#4a3527'); rect(x - 2, fl, 2, 1, '#2a1d14');
   rect(x + 1, y - 3, 1, fr - (y - 3), '#4a3527'); rect(x + 1, fr, 2, 1, '#2a1d14');
@@ -2173,7 +2174,7 @@ function walker(w){
     rect(x - 2, y - 12, 5, 1, CULT_HOOD); rect(x - 2, y - 11, 1, 3, CULT_HOOD); rect(x + 2, y - 11, 1, 3, CULT_HOOD); rect(x - 1, y - 13, 3, 1, CULT_HOOD); px(x, y - 14, CULT_HOOD); px(x - 1, y - 11, '#3a2a3e');
     if (cult.on) { px(x - 1, y - 10, '#ffe27a'); px(x + 1, y - 10, '#ffe27a'); }
   }
-  if (w.kind === 'raider'){ rect(x - 1, y - 10, 3, 1, '#8a2020'); const d = w.route.length && w.route[0][0] - w.route[0][1] < w.gx - w.gy ? -1 : 1; rect(d > 0 ? x + 2 : x - 5, y - 7, 4, 1, '#2a2a2a'); px(d > 0 ? x + 2 : x - 2, y - 6, '#5a3a1c'); if (w.loot){ rect(x - 4, y - 9, 3, 4, '#c9a46a'); px(x - 3, y - 10, '#8a6a3a'); } }
+  if (w.kind === 'raider'){ rect(x - 1, y - 10, 3, 1, '#8a2020'); const d = w.route.length && w.route[0][0] - w.route[0][1] < w.gx - w.gy ? -1 : 1; if (w.wpn === 'bow'){ const bx = d > 0 ? x + 4 : x - 4; rect(bx, y - 10, 1, 6, '#7a4a2a'); px(bx - d, y - 11, '#7a4a2a'); px(bx - d, y - 4, '#7a4a2a'); rect(d > 0 ? x + 3 : x - 3, y - 10, 1, 6, '#d8cfb4'); } else if (w.wpn === 'torch'){ const bx = d > 0 ? x + 3 : x - 3; rect(bx, y - 11, 1, 5, '#5a3a1c'); px(bx, y - 12, Math.sin(T * 20 + w.t) > 0 ? '#ffd36b' : '#ff7a2a'); px(bx, y - 13, '#ff7a2a'); } else { rect(d > 0 ? x + 2 : x - 5, y - 7, 4, 1, '#2a2a2a'); px(d > 0 ? x + 2 : x - 2, y - 6, '#5a3a1c'); } if (w.loot){ rect(x - 4, y - 9, 3, 4, '#c9a46a'); px(x - 3, y - 10, '#8a6a3a'); } }
   if (w === trav && raid && !trav.chop && !trav.build){ const d = trav.aim && trav.aim.until > T ? trav.aim.dir : 1; rect(d > 0 ? x + 2 : x - 5, y - 7, 4, 1, '#3a3a3a'); }
   if (pl.bag && !robed){ rect(x + 2, y - 7, 3, 3, '#c58a3c'); px(x + 4, y - 9, '#d8cfb4'); px(x + 4, y - 10, '#d8cfb4'); }
   const bw = w.build && w.build.phase === 'work' ? w.build : (w === trav && raise && raise.phase === 'work' && Math.hypot(trav.gx - raise.gx - .5, trav.gy - raise.gy - .5) < 2.2) ? raise.bw : null;
@@ -3153,6 +3154,15 @@ function interTick(dt){
 
 /* ---------------- raiders: a slow little shootout ---------------- */
 const RAIDER_PAL = { shirt:'#3b3530', shirtD:'#2a2420', skin:'#c99a74', hat:'#2a1d14' };
+const RIDER_PAL = { shirt:'#5a2a22', shirtD:'#3a1a16', skin:'#c99a74', hat:'#1a1410' };
+// your teammate counts as near when they're visiting, being visited, or standing within a short walk of your farm
+function teamNear(){
+  if (!coopWorld() || !coop.link || !coop.link.open) return false;
+  if (coop.hosting || coop.visiting) return true;
+  const g = coop.ghosts.friend; if (!g || !g.on) return false;
+  const cx = clampN(g.gx, 0, NX), cy = clampN(g.gy, 0, NY); return Math.hypot(g.gx - cx, g.gy - cy) < 10;
+}
+const shotGap = () => rnd(3.2, 5) * (raid && raid.hard ? .65 : 1);
 let raid = null, raidNext = 0, raidEnd = null, raidSig = '';
 function raidHow(){ return (typeof V3 !== 'undefined' && V3.on && V3.xr) ? 'Right trigger at a raider shoots' : gp.on ? 'R2 shoots the nearest raider' : mqm('(pointer:fine)') ? ((typeof V3 !== 'undefined' && V3.on) ? 'Aim with the dot, right-click or middle-click to shoot' : 'Right-click or middle-click to shoot, or click a raider') : 'Tap a raider to shoot'; }
 function raidHud(){
@@ -3169,17 +3179,23 @@ function edgeTiles(){ const out = []; for (let gy = 0; gy < NY; gy++) if (walkab
 function raidTick(dt){
   if (intro || state.page < 3 || !trav.on) return;
   if (!raid){
+    if (coop.visiting) return; // your own farm waits while you're over at theirs
+    const linked = coopWorld() && coop.link && coop.link.open;
+    if (linked && coop.role === 'guest') return; // in a shared world the host's farm calls the raids for both
     if (!raidNext) raidNext = T + rnd(100, 160);
     if (T < raidNext) return;
     raidNext = T + rnd(170, 280);
+    const hard = teamNear();
+    if (linked) coopSend({ t:'rd', hard: hard ? 1 : 0, pg: state.page });
     if (perk('ward') || cult.on){ return; }
-    startRaid(); return;
+    startRaid(hard); if (raid && raid.team) toast(raid.hard ? 'Raiders on both farms, and a bigger gang since you two are close. Watch for riders.' : 'Raiders on both farms at once!'); return;
   }
   const R = raid;
   for (const r of R.raiders) raiderTick(r, dt);
   for (let i = R.bullets.length - 1; i >= 0; i--){
     const s = R.bullets[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
     let hit = false;
+    if (s.from === 'torch'){ if (s.life <= 0){ torchLand(s); R.bullets.splice(i, 1); } continue; }
     if (s.from === 'trav'){
       for (const r of R.raiders) if (r.st !== 'dead' && r.st !== 'gone' && Math.hypot(s.x - r.x, s.y - (r.y - 6)) < 6){ hitRaider(r); hit = true; break; }
     } else {
@@ -3190,17 +3206,23 @@ function raidTick(dt){
   }
   R.raiders = R.raiders.filter(r => r.st !== 'gone');
   if (!R.raiders.length || T > R.until + 30){
-    raid = null; const n = R.scared + R.killed;
-    raidEnd = { t: n ? 'Raid over!' : 'They got away', s: n ? `You drove off ${n} and earned ${n} grain` : 'The raiders slipped off with what they took', until: T + 3.5 };
+    raid = null; const n = R.scared + R.killed, bonus = R.hard && n >= 3 ? 2 + (R.riders || 0) : 0;
+    if (bonus) addGrain(bonus, trav.x, trav.y - 14);
+    raidEnd = { t: n ? 'Raid over!' : 'They got away', s: n ? `You drove off ${n} and earned ${n + bonus} grain` + (bonus ? ' with the team bonus' : '') : 'The raiders slipped off with what they took', until: T + 3.5 };
+    if (R.team && coop.link && coop.link.open) coopSend({ t:'re', n, k: R.killed });
     return;
   }
   if (T > R.until) for (const r of R.raiders) if (r.st === 'come') raiderFlee(r);
 }
-function startRaid(){
+function startRaid(hard){
   const edges = edgeTiles(); if (!edges.length) return;
-  const n = 3 + (Math.random() * (state.page >= 4 ? 4 : 2) | 0), raiders = [], e0 = Math.random() * edges.length | 0;
-  for (let i = 0; i < n; i++){ const [gx, gy] = edges[Math.max(0, Math.min(edges.length - 1, e0 + (i - (n >> 1)) * 2))]; raiders.push({ kind:'raider', gx: gx + .5, gy: gy + .5, route:[], st:'come', wait: i * .35, x:0, y:0, k:0, step:false, t: Math.random() * 3, pal: RAIDER_PAL, gun: true, shotAt: T + rnd(3, 6), loot: false, chaser: i % 2 === 0 }); }
-  raid = { raiders, bullets: [], until: T + 60, scared: 0, killed: 0, popUntil: T + 4 };
+  const pg = state.page, extra = hard ? 2 + Math.min(3, Math.max(0, pg - 3)) : 0;
+  const n = 3 + (Math.random() * (pg >= 4 ? 4 : 2) | 0) + extra, raiders = [], e0 = Math.random() * edges.length | 0;
+  const nRide = hard ? 1 + (pg >= 5 ? 1 : 0) : (pg >= 7 ? 1 : 0);
+  for (let i = 0; i < n; i++){ const [gx, gy] = edges[Math.max(0, Math.min(edges.length - 1, e0 + (i - (n >> 1)) * 2))];
+    const ride = i < nRide, wpn = hard && !ride ? (i % 4 === 1 ? 'bow' : i % 4 === 3 ? 'torch' : 'gun') : 'gun';
+    raiders.push({ kind:'raider', gx: gx + .5, gy: gy + .5, route:[], st:'come', wait: i * .35, x:0, y:0, k:0, step:false, t: Math.random() * 3, pal: ride ? RIDER_PAL : RAIDER_PAL, gun: true, wpn, ride, hp: ride ? 2 : 1, shotAt: T + rnd(3, 6) * (hard ? .7 : 1), loot: false, chaser: ride || i % 2 === 0 }); }
+  raid = { raiders, bullets: [], until: T + 60, scared: 0, killed: 0, popUntil: T + 4, hard: !!hard, riders: nRide, team: !!(coopWorld() && coop.link && coop.link.open) };
   if (trav.inside) leaveInside();
   if (A){ const t = A.ctx.currentTime + .02; for (let k = 0; k < 3; k++){ const g = A.ctx.createGain(); g.connect(A.ch.effects.g); env(g, t + k * SPB, .07, .01, .7); osc('triangle', k % 2 ? 523 : 659, t + k * SPB, .8, g); } }
   nudged.raidHelp = true; padRumble(.5, 300); raidHud();
@@ -3220,10 +3242,10 @@ function raiderTick(r, dt){
         else raiderFlee(r);
       }
     }
-    if (r.route.length) stepAgent(r, dt, .55);
-    if (T >= r.shotAt){ r.shotAt = T + rnd(3.2, 5); raiderShoot(r); }
+    if (r.route.length) stepAgent(r, dt, .55 * (r.ride ? 1.9 : 1));
+    if (T >= r.shotAt){ r.shotAt = T + shotGap(); raiderShoot(r); }
   } else if (r.st === 'flee'){
-    if (r.route.length) stepAgent(r, dt, .9); else r.st = 'gone';
+    if (r.route.length) stepAgent(r, dt, .9 * (r.ride ? 1.6 : 1)); else r.st = 'gone';
   }
   const ox = r.x, oy = r.y; placeAgent(r); if (dt > 0){ r.vx = (r.x - ox) / dt; r.vy = (r.y - oy) / dt; }
 }
@@ -3236,8 +3258,8 @@ function raiderChase(r, dt){
     f.scaredT = T + 3; raiderFlee(r); return true;
   }
   if (!r.route.length || !(r.chaseT > T)){ r.chaseT = T + .8; const fx = Math.floor(f.gx), fy = Math.floor(f.gy); if (!routeTo(r, (x, y) => x === fx && y === fy, 14)){ r.chaser = false; return false; } r.goal = null; }
-  if (r.route.length) stepAgent(r, dt, 1.05);
-  if (T >= r.shotAt){ r.shotAt = T + rnd(3.2, 5); raiderShoot(r); }
+  if (r.route.length) stepAgent(r, dt, 1.05 * (r.ride ? 1.5 : 1));
+  if (T >= r.shotAt){ r.shotAt = T + shotGap(); raiderShoot(r); }
   return true;
 }
 function raiderFlee(r){ r.st = 'flee'; const [sx, sy] = tileOf(r), ok = (x, y) => x === NX - 1 || y === NY - 1 || x === 0 || y === 0; if (!routeTo(r, ok)) r.route = []; }
@@ -3245,7 +3267,21 @@ function raiderShoot(r){
   const targets = [trav.on && !trav.inside ? trav : null, ...folks].filter(Boolean).filter(a => Math.hypot(a.gx - r.gx, a.gy - r.gy) < 8);
   if (!targets.length) return;
   const a = targets.includes(trav) && Math.random() < .6 ? trav : targets[Math.random() * targets.length | 0];
-  fireShot(r.x + 3 * (a.x >= r.x ? 1 : -1), r.y - 7, a.x, a.y - 6, 20, 'raider');
+  const ox = r.x + 3 * (a.x >= r.x ? 1 : -1), oy = r.y - 7 - (r.ride ? 5 : 0);
+  if (r.wpn === 'torch'){ // a lobbed torch: flies over heads and lands where the target stood
+    const d = Math.hypot(a.x - ox, a.y - 6 - oy) || 1, sp = 15, life = d / sp;
+    raid.bullets.push({ x: ox, y: oy, vx: (a.x - ox) / life, vy: (a.y - oy) / life, life, max: life, from: 'torch', tg: [Math.floor(a.gx), Math.floor(a.gy)] });
+    if (A){ const t = A.ctx.currentTime + .01; noiseHit(t, .1, 'bandpass', 600, .5, .25, A.ch.effects.g); }
+    return;
+  }
+  fireShot(ox, oy, a.x, a.y - 6, r.wpn === 'bow' ? 34 : raid.hard ? 26 : 20, r.wpn === 'bow' ? 'arrow' : 'raider');
+}
+function torchLand(s){
+  burst(s.x, s.y, 8, 'spark', '#ff9a3a'); if (A) thud();
+  const [tx, ty] = s.tg || [-9, -9];
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++){ const p = plots.get((tx + dx) + ',' + (ty + dy)); if (p && p.p > 0) p.p = Math.max(0, p.p - .5); }
+  if (trav.on && !trav.inside && !(trav.down > T) && Math.hypot(s.x - trav.x, s.y - trav.y) < 9){ trav.down = T + 1.6; trav.route = []; trav.job = null; padRumble(.9, 260); if (!nudged.torch){ nudged.torch = true; toast('A thrown torch! Keep moving, they land where you stood.'); } }
+  for (const f of folks) if (Math.hypot(s.x - f.x, s.y - f.y) < 9) f.scaredT = T + 3;
 }
 function fireShot(x, y, tx, ty, sp, from){
   const d = Math.hypot(tx - x, ty - y) || 1;
@@ -3264,6 +3300,7 @@ function travShootAt(tx, ty, r, from){
 }
 function hitRaider(r){
   burst(r.x, r.y - 7, 5, 'spark', '#ffd36b'); if (A) knock(); padRumble(.6, 120);
+  if (r.hp > 1){ r.hp--; r.ride = false; r.chaser = true; r.pal = RAIDER_PAL; addGrain(1, r.x, r.y - 14); burst(r.x, r.y - 4, 6, 'dust'); if (!nudged.unhorse){ nudged.unhorse = true; toast('Knocked him off his horse! One more shot sends him running.'); } return; }
   if (r.st === 'come'){ raid.scared++; addGrain(1, r.x, r.y - 14); if (r.loot) r.loot = false; raiderFlee(r); }
   else { r.st = 'dead'; r.until = T + 2.5; r.route = []; if (r.loot) addGrain(1, r.x, r.y - 14); raid.killed++; if (r.loot) r.loot = false; }
 }
@@ -3277,7 +3314,18 @@ function killFolk(f){
   toast(`${g.n} was shot by a raider. They rest under a little grave now.`);
 }
 function graveSprite(g){ const [x, y] = ctr(g.gx, g.gy); rect(x - 3, y - 1, 7, 2, '#5a4a32'); rect(x - 2, y - 8, 5, 7, '#9a9a96'); rect(x - 1, y - 9, 3, 1, '#9a9a96'); rect(x - 2, y - 8, 1, 7, '#b8b8b2'); px(x, y - 6, '#5a5a56'); rect(x - 1, y - 5, 3, 1, '#5a5a56'); px(x + 3, y - 1, '#c94a5a'); px(x - 3, y - 1, '#e0c04a'); }
-function bulletsDraw(){ if (!raid) return; for (const s of raid.bullets){ rect(s.x - 1, s.y - 1, 2, 2, s.from === 'trav' ? '#ffd36b' : '#2a1d14'); px(s.x, s.y, s.from === 'trav' ? '#fff6c8' : '#e06a4a'); } }
+function horseDraw(hx, hy, w){
+  const d = w.route && w.route.length && w.route[0][0] - w.route[0][1] < w.gx - w.gy ? -1 : 1, st = w.step ? 1 : 0, c = '#6a4a2e', cd = '#4a321e';
+  rect(hx - 5, hy, 11, 1, 'rgba(8,20,10,.3)');
+  rect(hx - 4, hy - 3 + st, 1, 3 - st, cd); rect(hx - 2, hy - 3 + (1 - st), 1, 3 - (1 - st), cd); rect(hx + 2, hy - 3 + st, 1, 3 - st, cd); rect(hx + 4, hy - 3 + (1 - st), 1, 3 - (1 - st), cd);
+  rect(hx - 5, hy - 7, 11, 4, c); rect(hx - 5, hy - 4, 11, 1, cd);
+  const nx = d > 0 ? hx + 5 : hx - 7; rect(nx, hy - 10, 3, 4, c); rect(d > 0 ? nx + 1 : nx - 1, hy - 11, 3, 2, c); px(d > 0 ? nx + 3 : nx - 1, hy - 10, '#2a1d14'); rect(d > 0 ? nx - 1 : nx + 3, hy - 10, 1, 3, '#2a1d14');
+  rect(d > 0 ? hx - 7 : hx + 6, hy - 7, 2, 1, '#2a1d14'); px(d > 0 ? hx - 7 : hx + 7, hy - 6, '#2a1d14');
+  rect(hx - 1, hy - 8, 3, 1, '#8a2020');
+}
+function bulletsDraw(){ if (!raid) return; for (const s of raid.bullets){
+  if (s.from === 'torch'){ const f = 1 - s.life / s.max, h = 22 * 4 * f * (1 - f), y = s.y - h; rect(s.x - 1, y - 1, 2, 3, '#5a3a1c'); px(s.x, y - 2, Math.sin(T * 30) > 0 ? '#ffd36b' : '#ff7a2a'); continue; }
+  if (s.from === 'arrow'){ const l = Math.hypot(s.vx, s.vy) || 1, ux = s.vx / l, uy = s.vy / l; for (let k = 0; k < 4; k++) px(s.x - ux * k, s.y - uy * k, k ? '#d8cfb4' : '#8a8a8a'); continue; } rect(s.x - 1, s.y - 1, 2, 2, s.from === 'trav' ? '#ffd36b' : '#2a1d14'); px(s.x, s.y, s.from === 'trav' ? '#fff6c8' : '#e06a4a'); } }
 function raiderAt(bx, by){ if (!raid) return null; let best = 9, hit = null; for (const r of raid.raiders) if (r.st !== 'dead' && r.st !== 'gone'){ const d = Math.hypot(bx - r.x, by - (r.y - 6)); if (d < best){ best = d; hit = r; } } return hit; }
 function nearestRaider(){ if (!raid) return null; let best = 1e9, hit = null; for (const r of raid.raiders) if (r.st !== 'dead' && r.st !== 'gone'){ const d = Math.hypot(r.x - trav.x, r.y - trav.y); if (d < best){ best = d; hit = r; } } return hit; }
 
@@ -3682,14 +3730,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 6.0 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 6.1 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 6.0, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 6.1, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -3700,6 +3748,7 @@ settingsEl.addEventListener('click', e => {
   else if (k === 'picks'){ state.picks = Math.min(40, (state.picks | 0) + 5); save(); toast('+5 land picks. Look for the arrows at the edges.'); }
   else if (k === 'land'){ state.grow = { e: MAXN, s: MAXN }; const ox = NX, oy = NY; devRefresh(); openLand(ox, oy); }
   else if (k === 'raid'){ if (raid) toast('A raid is already on.'); else { startRaid(); if (!raid) toast('No open edge for raiders to come from.'); } }
+  else if (k === 'raidH'){ if (raid) toast('A raid is already on.'); else { startRaid(true); if (!raid) toast('No open edge for raiders to come from.'); else if (coopWorld() && coop.link && coop.link.open) coopSend({ t:'rd', hard: 1, pg: state.page }); } }
   else if (k === 'night') document.getElementById('btnSky').click();
   else if (k === 'ending') showEnding();
 });
@@ -4809,6 +4858,13 @@ function coopData(m){
     else viewPlots(V, sn.pl);
   }
   else if (t === 'fk'){ if (coop.fview && !coop.visiting) viewFolks(coop.fview, m.f); }
+  else if (t === 'rd'){
+    if (!coopWorld() || coop.visiting || raid || intro || state.page < 3 || !trav.on) return;
+    if (perk('ward') || cult.on){ toast('Raiders hit your friend’s farm, but your ward kept them off yours.'); return; }
+    startRaid(!!m.hard || teamNear());
+    if (raid) toast(raid.hard ? 'Raiders on both farms, and a bigger gang since you two are close. Watch for riders.' : 'Raiders on both farms at once!');
+  }
+  else if (t === 're'){ const n = cInt(m.n, 0, 99); coop.frRaid = n; if (!raid) toast(n ? `Your friend drove off ${n} raider${n === 1 ? '' : 's'} on their farm.` : 'The raiders got away on your friend’s farm.'); }
   else if (t === 'wl'){ if (coopWorld()) wildIn(m.a, false); }
   else if (t === 'wa'){ if (coopWorld()) wildIn(m.a, true); }
   else if (t === 'visit'){
@@ -6409,9 +6465,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 6.0, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 6.1, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 6.0' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 6.1' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
