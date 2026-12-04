@@ -378,7 +378,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 6.8</p>
+    <p class="tver">Version 6.9</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -486,6 +486,7 @@ const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').m
 const cv = document.getElementById('scene');
 const ctx = cv.getContext('2d');
 const buf = document.createElement('canvas'), b = buf.getContext('2d');
+let farC = null, staticN = 0; const FAR = { sig:'', at:0, dirty:false };
 const groundC = document.createElement('canvas'), gctx = groundC.getContext('2d');
 const frontC = document.createElement('canvas'), fctx = frontC.getContext('2d'), edgeC = document.createElement('canvas');
 let edgeClouds = [];
@@ -516,7 +517,7 @@ try {
     state.rebuilt = {}; if (s.rebuilt && typeof s.rebuilt === 'object') for (const k in s.rebuilt) if (s.rebuilt[k] === true) state.rebuilt[k] = true;
     state.place = {}; if (s.place && typeof s.place === 'object') for (const k in s.place){ const v = s.place[k]; if (Array.isArray(v) && v.length === 2 && v.every(n => Number.isInteger(n) && Math.abs(n) <= 120)) state.place[k] = [v[0], v[1]]; }
     state.torn = {}; if (s.torn && typeof s.torn === 'object') for (const k in s.torn) if (s.torn[k] === true) state.torn[k] = true;
-    state.deco = {}; if (s.deco && typeof s.deco === 'object') for (const k in s.deco){ const v = s.deco[k]; if (/^\d{1,3},\d{1,3}$/.test(k) && typeof v === 'string' && v.length < 12) state.deco[k] = v; }
+    state.deco = {}; if (s.deco && typeof s.deco === 'object') for (const k in s.deco){ const v = s.deco[k]; if (/^-?\d{1,3},-?\d{1,3}$/.test(k) && typeof v === 'string' && v.length < 12) state.deco[k] = v; }
     state.farm = { nf: Math.max(0, Math.min(40, (s.farm && s.farm.nf) | 0)), ne: Math.max(0, Math.min(60, (s.farm && s.farm.ne) | 0)) };
     state.errands = {}; if (s.errands && typeof s.errands === 'object') for (const k in s.errands){ const v = s.errands[k]; if (v === true) state.errands[k] = true; else if (Number.isInteger(v) && v > 0 && v < 100) state.errands[k] = v; }
     state.team = {}; if (s.team && typeof s.team === 'object') for (const k in s.team){ const v = s.team[k]; if (v && typeof v === 'object') state.team[k] = { me: v.me === true, them: v.them === true, done: v.done === true }; }
@@ -925,7 +926,7 @@ function buildMap(){
   if (U.mill) blocked.add(MILL[0] + ',' + MILL[1]);
   for (const k in (state.deco || {})){
     const v = state.deco[k], [gx, gy] = k.split(',').map(Number);
-    if (!(gx < NX && gy < NY) || blocked.has(k) || !FARM_GROUND.includes(grid[gy][gx])) continue;
+    if (!(gx >= 0 && gy >= 0 && gx < NX && gy < NY) || blocked.has(k) || !FARM_GROUND.includes(grid[gy][gx])) continue;
     if (v === 's') grid[gy][gx] = 's';
     else if (FARM_BLOCK.has(v)){ grid[gy][gx] = 'X'; blocked.add(k); }
     else if (v === 'p') grid[gy][gx] = 'p';
@@ -937,11 +938,45 @@ function buildMap(){
     const key = gx + ',' + gy;
     if (!plots.has(key)) plots.set(key, { gx, gy, p: first ? ((gx + gy) % 3 === 0 ? 1 : Math.random() * .55) : .45 + Math.random() * .5, type: CROPS[(gx + gy) % 3], seed: h2(gx, gy) });
   }
+  openWays();
+  for (const k in (state.deco || {})){ if (state.deco[k] !== 's') continue; const i = k.indexOf(','), gx = +k.slice(0, i), gy = +k.slice(i + 1); if (gx >= 0 && gy >= 0 && gx < NX && gy < NY) continue; if (!plots.has(k)) plots.set(k, { gx, gy, p: .45 + Math.random() * .5, type: CROPS[((gx % 3) + (gy % 3) + 6) % 3], seed: h2(gx, gy) }); }
   fellSkip = new Set();
-  for (const [k, pl] of plots) if (pl.gx >= NX || pl.gy >= NY || grid[pl.gy][pl.gx] !== 's') plots.delete(k);
+  for (const [k, pl] of plots){ const out = pl.gx < 0 || pl.gy < 0 || pl.gx >= NX || pl.gy >= NY; if (out ? !(state.deco && state.deco[k] === 's') : grid[pl.gy][pl.gx] !== 's') plots.delete(k); }
+}
+// felled land that touches the farm: clear a short way through the brush and trees at the edge so you can walk out onto it
+function openWays(){
+  const W = state.wild; if (!W) return;
+  const inG = (x, y) => x >= 0 && y >= 0 && x < NX && y < NY, soft = (x, y) => 'Tb'.includes(grid[y][x]) && !blocked.has(x + ',' + y);
+  const ok = (x, y) => WALK_OK.includes(grid[y][x]) && !blocked.has(x + ',' + y);
+  for (const k in W){
+    if (W[k] !== 2) continue; const i = k.indexOf(','), lx = +k.slice(0, i), ly = +k.slice(i + 1);
+    const e = lx === -1 && ly >= 0 && ly < NY ? [0, ly] : ly === -1 && lx >= 0 && lx < NX ? [lx, 0] : lx === NX && ly >= 0 && ly < NY ? [NX - 1, ly] : ly === NY && lx >= 0 && lx < NX ? [lx, NY - 1] : null;
+    if (!e || ok(e[0], e[1]) || !soft(e[0], e[1])) continue;
+    const key = (x, y) => x + ',' + y, prev = new Map([[key(e[0], e[1]), null]]), q = [e]; let hit = null;
+    for (let h = 0; h < q.length && h < 60 && !hit; h++){
+      const [x, y] = q[h];
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx = x + dx, ny = y + dy, nk = key(nx, ny); if (!inG(nx, ny) || prev.has(nk)) continue;
+        if (ok(nx, ny)){ prev.set(nk, key(x, y)); hit = nk; break; } if (soft(nx, ny)){ prev.set(nk, key(x, y)); q.push([nx, ny]); } }
+    }
+    if (!hit) continue;
+    for (let c = prev.get(hit); c; c = prev.get(c)){ const j = c.indexOf(','), x = +c.slice(0, j), y = +c.slice(j + 1); if (soft(x, y)) grid[y][x] = '.'; }
+  }
+}
+// land outside the farm that is yours to use: back woods already cut, and wild land a grove was felled on
+function backOpen(lx, ly){ if (SWAP || lx >= NX || ly >= NY) return false; const d = backDepth(lx, ly); return d > 0 && d <= (state.backCut | 0) && !laneAt(lx, ly) && !(lx >= 7 && lx <= 9) && !inOther(lx, ly, true); }
+function landOpen(lx, ly){
+  if (SWAP || coop.visiting || (lx >= 0 && ly >= 0 && lx < NX && ly < NY)) return false;
+  const w = wildTile(lx, ly);
+  if (backOpen(lx, ly)) return !w || w === '.';
+  return (w === '.' || w === 'f') && wseen(lx, ly) === 2 && !inOther(lx, ly, true);
+}
+function landDeco(lx, ly){
+  const v = state.deco && state.deco[lx + ',' + ly]; if (!v || !landOpen(lx, ly)) return null;
+  return v === 's' ? 's' : FARM_BLOCK.has(v) ? 'X' : v === 'p' ? 'p' : v === 'fb' ? 'f' : null;
 }
 function tileAt(gx, gy){
   if (gx >= 0 && gy >= 0 && gx < NX && gy < NY) return grid[gy][gx];
+  { const dc = landDeco(gx, gy); if (dc) return dc; }
   const wt = wildTile(gx, gy); if (wt) return wt;
   const ln = laneAt(gx, gy); if (ln) return ln;
   if (gx < NX && gy < NY && backDepth(gx, gy) <= backD()) return 'C';
@@ -1020,6 +1055,7 @@ function paintTile0(gx, gy, sx, sy, t){
   for (let k = 0; k < 7; k++){ const p = dpoint(sx, sy, h2(gx*7 + k, gy*3 + 11), h2(gx + 3, gy*5 + k)); px(p[0], p[1], specks[k % 2]); }
 }
 function renderStatic(){
+  staticN++;
   groundC.width = W; groundC.height = H; frontC.width = W; frontC.height = H;
   X = gctx; X.fillStyle = '#0e200f'; X.fillRect(0, 0, W, H);
   const R = 18, back = [], front = [], fogTrees = [];
@@ -1032,7 +1068,7 @@ function renderStatic(){
     const [sx, sy] = isoP(gx, gy);
     if (sx < -14 || sx > W + 14 || sy < -14 || sy > H + 30) continue;
     if (inOther(gx, gy) && otherVis(gx, gy)){ othT.push([gx, gy, sx, sy]); continue; }
-    const wt = (gx < 0 || gy < 0 || gx >= NX || gy >= NY) && wildTile(gx, gy);
+    const wt = (gx < 0 || gy < 0 || gx >= NX || gy >= NY) && (landDeco(gx, gy) || wildTile(gx, gy));
     if (wt){ paintTile(gx, gy, sx, sy, wt); if (wt === 'w' || wt === 'o') waterTiles.push({ gx, gy, sx, sy, pond: wt === 'o' }); continue; }
     const band = gx >= 0 && gy >= 0 && gx < MAXN && gy < MAXN && gx < NX + 6 && gy < NY + 6 && (gx >= NX || gy >= NY), inside = gx >= 0 && gy >= 0 && gx < NX && gy < NY;
     let t = tileAt(gx, gy);
@@ -1090,6 +1126,7 @@ function renderStatic(){
   buildObjects();
 }
 function buildObjects(){
+  FAR.dirty = true;
   objects = [];
   for (let gy = 0; gy < NY; gy++) for (let gx = 0; gx < NX; gx++){
     const t = grid[gy][gx], k = gx + gy + gx * .01;
@@ -1116,7 +1153,7 @@ function buildObjects(){
   objects.push({ k: 5.5, type:'cottage' });
   for (const [gx, gy] of backTiles(0, backD())){
     const d = backDepth(gx, gy), k = gx + gy;
-    if (wildCut(gx, gy)) continue;
+    if (wildCut(gx, gy) || (state.deco && state.deco[gx + ',' + gy])) continue;
     if (backTreeAt(gx, gy)) objects.push(d > state.backCut ? { k, type:'btree', gx, gy, d, seed: h2(gx, gy + 7) } : { k, type:'stump', gx, gy, seed: h2(gx, gy + 7) });
     else if (d <= state.backCut && h2(gx * 5 + 13, gy * 11 + 7) < .07 && tileAt(gx, gy) === 'C') objects.push({ k, type:'logs', gx, gy });
   }
@@ -1129,7 +1166,9 @@ function buildObjects(){
   if (state.upgrades.lanterns) for (const [gx, gy] of LANTERNS) objects.push({ k: gx + gy + .2, type:'lantern', gx, gy });
   if (raise) objects.push({ k: raise.gx + raise.gy + .5, type:'raise' });
   if (state.upgrades.mill) objects.push({ k: 5.6, type:'mill', gx: MILL[0], gy: MILL[1] });
-  for (const k in (state.deco || {})){ const v = state.deco[k], [gx, gy] = k.split(',').map(Number); if (gx < NX && gy < NY && FARM_DECO.has(v) && (FARM_BLOCK.has(v) ? grid[gy][gx] === 'X' : FARM_GROUND.includes(grid[gy][gx]))) objects.push({ k: gx + gy + (FARM_BIG.has(v) ? 2.4 : .4), type:'fbuild', kind: v, gx, gy }); }
+  for (const k in (state.deco || {})){ const v = state.deco[k], [gx, gy] = k.split(',').map(Number), inG = gx >= 0 && gy >= 0 && gx < NX && gy < NY;
+    if (!inG && v === 's' && landDeco(gx, gy) === 's'){ objects.push({ k: gx + gy + gx * .01, type:'plot', gx, gy, plot: plots.get(k) }); continue; }
+    if ((inG ? FARM_DECO.has(v) && (FARM_BLOCK.has(v) ? grid[gy][gx] === 'X' : FARM_GROUND.includes(grid[gy][gx])) : FARM_DECO.has(v) && landOpen(gx, gy))) objects.push({ k: gx + gy + (FARM_BIG.has(v) ? 2.4 : .4), type:'fbuild', kind: v, gx, gy }); }
   worldObjects();
   objects.sort((a, c2) => a.k - c2.k);
 }
@@ -2045,13 +2084,18 @@ function draw(){
   b.globalCompositeOperation = 'source-over'; b.globalAlpha = 1;
   const [vx, vy] = camView(), vw = VW / cam.z, vh = VH / cam.z, whole = W <= VW && H <= VH;
   const tiny = cam.z < .55;
+  // far out on a big map: bake the ground and every still thing into one layer every few seconds, then only redraw what moves
+  const farOK = cam.z < .8 && W * H > 2.2e6 && !capturing;
+  const farSig = farOK ? [objects.length, OX, OY, W, H, staticN, WORLD.ver, ROT, (otherView() || {}).NX | 0].join('|') : '';
+  const farUse = farOK && farC && farC.width === W && farC.height === H && FAR.sig === farSig && !FAR.dirty && T - FAR.at < 6;
+  const farBake = farOK && !farUse;
   const VR = whole ? [0, 0, W, H] : [Math.floor(vx) - 2, Math.floor(vy) - 2, Math.ceil(vw) + 4, Math.ceil(vh) + 4];
   const vis = (x, y, m) => whole || (x > vx - (m || 60) && x < vx + vw + (m || 60) && y > vy - 40 && y < vy + vh + (m || 60) + 40);
   const blit = c => { if (whole) return b.drawImage(c, 0, 0); const x = clampN(Math.floor(vx) - 2, 0, W), y = clampN(Math.floor(vy) - 2, 0, H), w = Math.min(W - x, Math.ceil(vw) + 4), h = Math.min(H - y, Math.ceil(vh) + 4); if (w > 0 && h > 0) b.drawImage(c, x, y, w, h, x, y, w, h); };
-  blit(groundC);
+  if (farUse) blit(farC); else if (farBake) b.drawImage(groundC, 0, 0); else blit(groundC);
   // water shimmer (Water speeds and brightens it)
   const speed = .3 + wat * 2.2, shim = 2 + Math.round(wat * 6);
-  for (const t of waterTiles){
+  if (!farOK) for (const t of waterTiles){
     if (!vis(t.sx, t.sy, 20)) continue;
     for (let k = 0; k < shim; k++){
       const ph = (T * speed * .35 + h2(t.gx * 5 + k, t.gy * 9)) % 1;
@@ -2079,17 +2123,27 @@ function draw(){
   const dnc = partyK('dance'), sway = (s) => Math.round(Math.sin(T * 1.6 + s * 6) * (.3 + nat * (1.2 + gust * 2.2)) + Math.sin(T * 5.5 + s * 9) * 3 * dnc);
   const wk = walkerPos(), acts = actorList(); let ai = 0; winGlow = [];
   cultGlow();
-  const OV = otherView(), ofs = OV && OV.anyVis ? otherOff() : null, drawOV = () => drawOther(OV, ofs, sway, mus, fx, nat, vis, whole, tiny);
+  const OV = otherView(), ofs = OV && OV.anyVis ? otherOff() : null, drawOV = () => drawOther(OV, ofs, farBake ? () => 0 : sway, mus, fx, nat, vis, whole || farBake, tiny, farOK);
+  if (farUse){ for (const a of acts) drawActor(a); ai = acts.length; if (OV && ofs) drawOtherActors(OV, ofs); }
+  else {
   if (ofs && ofs[0] + ofs[1] < 0) drawOV();
   for (const o of objects){
-    while (ai < acts.length && acts[ai].k < o.k) drawActor(acts[ai++]);
-    if (!whole && o.gx !== undefined){ const q = ctr(o.gx, o.gy); if (!vis(q[0], q[1], o.type === 'struct' ? 120 : 60)) continue; }
+    while (ai < acts.length && acts[ai].k < o.k){ if (!farBake) drawActor(acts[ai]); ai++; }
+    if (!whole && !farBake && o.gx !== undefined){ const q = ctr(o.gx, o.gy); if (!vis(q[0], q[1], o.type === 'struct' ? 120 : 60)) continue; }
     if (tiny && (o.type === 'flowers' || o.type === 'lily' || o.type === 'junk')) continue; // too small to see from this far out
-    drawOne(o, sway, mus, fx, nat);
+    drawOne(o, farBake ? () => 0 : sway, mus, fx, nat);
   }
   wires();
-  while (ai < acts.length) drawActor(acts[ai++]);
   if (ofs && ofs[0] + ofs[1] >= 0) drawOV();
+  if (farBake){
+    if (!farC){ farC = document.createElement('canvas'); }
+    if (farC.width !== W || farC.height !== H){ farC.width = W; farC.height = H; }
+    const fc = farC.getContext('2d'); fc.clearRect(0, 0, W, H); fc.drawImage(buf, 0, 0);
+    FAR.sig = farSig; FAR.at = T; FAR.dirty = false;
+    for (const a of acts) drawActor(a); ai = acts.length; if (OV && ofs) drawOtherActors(OV, ofs);
+  }
+  else while (ai < acts.length) drawActor(acts[ai++]);
+  }
   bulletsDraw();
   blit(frontC);
   insideIcon(); buildBar(); placeGhost();
@@ -3388,10 +3442,17 @@ function raiderTick(r, dt){
   else if (r.st === 'come'){
     if (!r.route.length){
       const pl = r.goal && plots.get(r.goal);
-      if (pl && Math.floor(r.gx) === pl.gx && Math.floor(r.gy) === pl.gy){ if (pl.p > .3){ pl.p = 0; r.loot = true; burst(r.x, r.y - 6, 6, 'dust'); if (A) thud(); if (!nudged.stole){ nudged.stole = true; toast('A raider grabbed a crop! Shoot him before he gets away with it.'); } } raiderFlee(r); }
+      if (pl && Math.floor(r.gx) === pl.gx && Math.floor(r.gy) === pl.gy && (pl.p > .3 || (r.prowl | 0) >= 4)){ if (pl.p > .3){ pl.p = 0; r.loot = true; burst(r.x, r.y - 6, 6, 'dust'); if (A) thud(); if (!nudged.stole){ nudged.stole = true; toast('A raider grabbed a crop! Shoot him before he gets away with it.'); } } raiderFlee(r); }
       else {
-        const [sx, sy] = tileOf(r), path = bfs(sx, sy, (x, y) => { const p = plots.get(x + ',' + y); return p && p.p > .3; }, 40);
+        const [sx, sy] = tileOf(r), path = bfs(sx, sy, (x, y) => { const p = plots.get(x + ',' + y); return p && p.p > .3; }, 140);
         if (path){ const [tx, ty] = path[path.length - 1]; r.goal = tx + ',' + ty; r.route = path.map(([x, y]) => [x + .5, y + .5]); }
+        else if ((r.prowl | 0) < 4 && T < raid.until - 5){
+          // nothing ripe to grab: prowl toward the farmer and the houses, shooting as they go
+          r.prowl = (r.prowl | 0) + 1; r.goal = null;
+          const tg = Math.random() < .6 && trav.on && !trav.inside ? [trav.gx, trav.gy] : folks.length ? (q => [q.gx, q.gy])(folks[Math.random() * folks.length | 0]) : [NX / 2, NY / 2];
+          const rad = 2.5 + Math.random() * 2, p2 = bfs(sx, sy, (x, y) => Math.hypot(x + .5 - tg[0], y + .5 - tg[1]) < rad, 140);
+          if (p2 && p2.length > 1) r.route = p2.map(([x, y]) => [x + .5, y + .5]); else { r.wait = 1.2; r.prowl++; }
+        }
         else raiderFlee(r);
       }
     }
@@ -3886,14 +3947,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 6.8 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 6.9 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 6.8, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 6.9, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -4183,7 +4244,7 @@ btnSettings.addEventListener('click', () => openPanel('settings'));
 document.getElementById('btnJump').addEventListener('click', () => { if (typeof v3jump === 'function') v3jump(); });
 btnMixer.addEventListener('click', () => openPanel('mixer'));
 btnJournal.addEventListener('click', () => openPanel('journal'));
-skyBtn.addEventListener('click', () => { const up = night > .5; dayTarget = up ? 0.02 : 0.5; if (up) did('sunrise'); });
+skyBtn.addEventListener('click', () => { const up = night > .5; dayTarget = up ? 0.02 : 0.5; if (up) did('sunrise'); if (coopWorld() && coop.link && coop.link.open) coopSend({ t:'sky', tg: dayTarget }); });
 
 let toastT = 0;
 const toastQ = [], NEWS = []; let toastBusy = false, toastShownAt = 0;
@@ -4207,6 +4268,7 @@ function renderNews(){
 }
 function addDot(){ if (journalEl.hidden && !btnJournal.querySelector('.dot')){ const d = document.createElement('i'); d.className = 'dot'; btnJournal.appendChild(d); } }
 function addGrain(n, x, y){
+  FAR.dirty = true;
   state.grain += n; save(); setGrain();
   for (let i = 0; i < n; i++) spawn({ kind:'text', x: x + i * 6, y: y - i * 3, vx: 0, vy: -10, life: 1.1, max: 1.1 });
 }
@@ -4270,7 +4332,7 @@ const FARM_ITEMS = [
 ];
 // open grass that no building, plot or path is using
 function farmFree(gx, gy){
-  if (!(gx >= 0 && gy >= 0 && gx < NX && gy < NY)) return false;
+  if (!(gx >= 0 && gy >= 0 && gx < NX && gy < NY)) return landOpen(gx, gy) && !(state.deco && state.deco[gx + ',' + gy]);
   const k = gx + ',' + gy; if (blocked.has(k) || (state.deco && state.deco[k]) || !FARM_GROUND.includes(grid[gy][gx])) return false;
   if (gx <= 4 && gy <= 3) return false;
   for (const id in SITES) for (const [x, y] of SITES[id].concat(EXTRA_BLOCK[id] || [])) if (x === gx && y === gy) return false;
@@ -4281,14 +4343,19 @@ function plotDist(gx, gy){ let best = 99; for (const p of plots.values()){ const
 // tiles the traveler can walk to from the cottage, so a new field never lands across the brook
 function farmReach(){
   const R = new Set(), q = [];
-  for (let y = 0; y < Math.min(NY, 6); y++) for (let x = 0; x < Math.min(NX, 7); x++) if (grid[y][x] === 'p' && walkable(x, y)){ q.push([x, y]); R.add(x + ',' + y); }
-  while (q.length){ const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy, k = nx + ',' + ny; if (!R.has(k) && nx >= 0 && ny >= 0 && nx < NX && ny < NY && walkable(nx, ny)){ R.add(k); q.push([nx, ny]); } } }
+  WALKER = trav;
+  try {
+    for (let y = 0; y < Math.min(NY, 6); y++) for (let x = 0; x < Math.min(NX, 7); x++) if (grid[y][x] === 'p' && walkable(x, y)){ q.push([x, y]); R.add(x + ',' + y); }
+    while (q.length && R.size < 9000){ const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy, k = nx + ',' + ny; if (!R.has(k) && walkable(nx, ny)){ R.add(k); q.push([nx, ny]); } } }
+  } finally { WALKER = null; }
   return R;
 }
 function farmSpot(id){
   const RCH = farmReach(), near = (x, y) => RCH.has(x + ',' + y), out = [], N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const touch = tiles => tiles.some(([x, y]) => N4.some(([dx, dy]) => near(x + dx, y + dy)));
-  for (let gy = 0; gy < NY; gy++) for (let gx = 0; gx < NX; gx++){
+  const cand = []; for (let gy = 0; gy < NY; gy++) for (let gx = 0; gx < NX; gx++) cand.push([gx, gy]);
+  for (const [x, y] of freeLand()) cand.push([x, y]);
+  for (const [gx, gy] of cand){
     let tiles, d;
     if (id === 'field' || FARM_BIG.has(id)){
       tiles = [[gx, gy], [gx + 1, gy], [gx, gy + 1], [gx + 1, gy + 1]];
@@ -4309,6 +4376,12 @@ function farmSpot(id){
   return out.sort((a, b) => a.d - b.d).map(o => o.tiles);
 }
 // every plot and every building door still has a way in
+function freeLand(){
+  const out = [], seen = new Set(), push = (x, y) => { const k = x + ',' + y; if (!seen.has(k) && landOpen(x, y)){ seen.add(k); out.push([x, y]); } };
+  for (const [x, y] of backTiles(0, state.backCut | 0)) push(x, y);
+  if (!SWAP && WORLD.seen.size){ const a = adOrigin(); for (const [k, v] of WORLD.seen){ if (v !== 2) continue; const i = k.indexOf(','); push(+k.slice(0, i) - a[0], +k.slice(i + 1) - a[1]); if (out.length > 4000) break; } }
+  return out;
+}
 function farmOK(){ const R = farmReach(); for (const p of plots.values()) if (!R.has(p.gx + ',' + p.gy)) return false; return true; }
 function farmPut(id, tiles){
   const v = id === 'field' || id === 'expand' ? 's' : id;
@@ -4365,7 +4438,7 @@ function decoUI(){
 function decoDone(){ decoMode = null; decoUI(); }
 // open grass for a small build: anywhere on your land that nothing else is using
 function decoFree(gx, gy){
-  if (!(gx >= 0 && gy >= 0 && gx < NX && gy < NY)) return false;
+  if (!(gx >= 0 && gy >= 0 && gx < NX && gy < NY)) return landOpen(gx, gy) && !(state.deco && state.deco[gx + ',' + gy]);
   const k = gx + ',' + gy; if (blocked.has(k) || (state.deco && state.deco[k]) || !FARM_GROUND.includes(grid[gy][gx])) return false;
   for (const id in SITES) if (state.upgrades[id] || state.queued.includes(id)) for (const [x, y] of SITES[id].concat(EXTRA_BLOCK[id] || [])) if (x === gx && y === gy) return false;
   return true;
@@ -4804,7 +4877,7 @@ function onTap(e, at){
   if (!tgt) for (const off of [2, 7, -1]){ const [gx, gy] = pick(bx, by + off); if (plots.has(gx + ',' + gy)){ tgt = [gx, gy]; break; } }
   if (!tgt) tgt = tallAt(bx, by);
   if (!tgt){ const [gx, gy] = pick(bx, by); if (csiteAt(gx, gy)){ toast('Still a building site. The traveler gets to it in turn.'); return; } }
-  if (!tgt){ const [gx, gy] = pick(bx, by); if (gx >= 0 && gy >= 0 && gx < NX && gy < NY) tgt = [gx, gy]; else if (wildTile(gx, gy) || (inOther(gx, gy) && otherVis(gx, gy))) tgt = [gx, gy]; }
+  if (!tgt){ const [gx, gy] = pick(bx, by); if (gx >= 0 && gy >= 0 && gx < NX && gy < NY) tgt = [gx, gy]; else if (wildTile(gx, gy) || backOpen(gx, gy) || (inOther(gx, gy) && otherVis(gx, gy))) tgt = [gx, gy]; }
   if (!tgt){ const [gx, gy] = pick(bx, by); if (gx >= 0 && gy >= 0 && gx < MAXN && gy < MAXN) toast('That land is still under the clouds. Keep building and the farm will grow into it.'); if (A) thud(); return; }
   queueJob({ kind:'go', gx: tgt[0], gy: tgt[1] });
 }
@@ -5084,7 +5157,7 @@ function coopUI(){
 function coopSend(m){ if (coop.link && coop.link.open) try { coop.link.send(m); CDEV.out++; if (m && m.t !== 'p') cdevLog('out', m); } catch (e) { cdevLog('err', { t: 'send failed' }); } }
 function coopStatus(){
   const m = me(), tm = []; for (const id in (m.team || {})) if (m.team[id].me) tm.push(id);
-  coopSend({ t:'st', v: 6, nm: myName || undefined, wg: coop.role === 'host' ? coop.wg : undefined, trail: coop.visiting ? coop.myTrail : (state.trail | 0), page: m.page, fl: m.flavor || 'a', lv: ALL4.map(k => +state.levels[k].toFixed(2)), tm }); coopUI();
+  coopSend({ t:'st', v: 6, nm: myName || undefined, wg: coop.role === 'host' ? coop.wg : undefined, trail: coop.visiting ? coop.myTrail : (state.trail | 0), page: m.page, fl: m.flavor || 'a', lv: ALL4.map(k => +state.levels[k].toFixed(2)), tm, dp: coop.role === 'host' && !intro ? +dayP.toFixed(4) : undefined }); coopUI();
 }
 // the two Journals get different tunes: if both have the same set, the friend who joined switches
 function coopFlavor(fl){
@@ -5202,6 +5275,10 @@ function coopData(m){
   if (t === 'po'){ if (m.n === CDEV.pingN && CDEV.pingAt){ CDEV.rtt = Math.round(performance.now() - CDEV.pingAt); CDEV.pingAt = 0; } return; }
   if (t === 'dv'){ if (m.a === 'visit'){ if (coop.met && !coop.visiting && !coop.hosting){ toast('Your friend called you over. Walking down the road…'); coopVisit(); } else if (!coop.met) toast('Your friend called you over, but your towns haven’t met yet. Press Meet now in developer mode.'); } return; }
   if (t === 'st'){
+    if (coop.role === 'guest' && coopWorld() && !intro && typeof m.dp === 'number' && dayTarget === null){
+      const want = ((m.dp % 1) + 1) % 1; let d = want - dayP; d -= Math.round(d);
+      if (Math.abs(d) > .02) dayTarget = want; else dayP = ((dayP + d * .5) % 1 + 1) % 1;
+    }
     const lv = Array.isArray(m.lv) && m.lv.length === 4 ? m.lv.map(v => Math.max(0, Math.min(1, +v || 0))) : null;
     coop.friend = { trail: cInt(m.trail, 0, 999), page: cInt(m.page, 0, 11), lv, nm: cleanName(m.nm) };
     { const was = coopWorld(); coop.fv = cInt(m.v, 0, 99);
@@ -5222,6 +5299,7 @@ function coopData(m){
     else viewPlots(V, sn.pl);
   }
   else if (t === 'fk'){ if (coop.fview && !coop.visiting) viewFolks(coop.fview, m.f); }
+  else if (t === 'sky'){ if (typeof m.tg === 'number' && !intro){ dayTarget = Math.max(0, Math.min(.999, m.tg)); } }
   else if (t === 'rd'){
     if (!coopWorld() || coop.visiting || raid || intro || state.page < 3 || !trav.on) return;
     if (perk('ward') || cult.on){ toast('Raiders hit your friend’s farm, but your ward kept them off yours.'); return; }
@@ -5379,7 +5457,7 @@ function wildGen(wx, wy){
   if (wood < .3 && r < .3) return 'f';
   return r < .04 ? 'b' : '.';
 }
-const allSeen = () => WORLD.devAll || (coopWorld() && (me().page | 0) >= 11);
+const allSeen = () => WORLD.devAll || (coopWorld() && (me().page | 0) >= 11 && worldFound());
 function wseen(lx, ly){ const a = adOrigin(), v = WORLD.seen.get(wkey(lx + a[0], ly + a[1])); return v || (allSeen() ? 1 : 0); }
 function otherView(){ return coopWorld() ? (coop.visiting ? coop.mview : coop.fview) || null : null; }
 function inOther(lx, ly, back){ const V = otherView(); if (!V) return false; const o = otherOff(), x = lx - o[0], y = ly - o[1], b = back ? V.bd + 1 : 0; return x >= -b && y >= -b && x < V.NX && y < V.NY; }
@@ -5408,7 +5486,9 @@ function wideWalk(gx, gy){
     const o = otherOff(), x = gx - o[0], y = gy - o[1];
     return !!V.grid[y] && WALK_OK.includes(V.grid[y][x]) && !V.blocked.has(x + ',' + y);
   }
-  const w = wildTile(gx, gy); return !!w && '.fpBR'.includes(w);
+  const dc = landDeco(gx, gy); if (dc) return '.fpsRB'.includes(dc);
+  const w = wildTile(gx, gy); if (w) return '.fpBR'.includes(w);
+  return backOpen(gx, gy);
 }
 function worldRect(){
   const bd = backD() + 1; let x0 = -bd, y0 = -bd, x1 = NX, y1 = NY;
@@ -5540,7 +5620,7 @@ function viewState(s){
   st.backCut = cInt(s.backCut, 0, 10); st.dead = cInt(s.dead, 0, 50);
   for (const k of ['torn', 'rebuilt', 'lampOff']) if (s[k] && typeof s[k] === 'object') for (const id in s[k]) if (s[k][id] === true && id.length < 24) st[k][id] = true;
   if (s.place && typeof s.place === 'object') for (const id in s.place){ const v = s.place[id]; if (MOVABLE.has(id) && Array.isArray(v) && v.length === 2) st.place[id] = [cInt(v[0], -120, 120), cInt(v[1], -120, 120)]; }
-  if (s.deco && typeof s.deco === 'object') for (const k in s.deco){ const v = s.deco[k]; if (/^\d{1,3},\d{1,3}$/.test(k) && typeof v === 'string' && v.length < 12) st.deco[k] = v; }
+  if (s.deco && typeof s.deco === 'object') for (const k in s.deco){ const v = s.deco[k]; if (/^-?\d{1,3},-?\d{1,3}$/.test(k) && typeof v === 'string' && v.length < 12) st.deco[k] = v; }
   if (Array.isArray(s.graves)) st.graves = s.graves.slice(0, 30).filter(g => g && Number.isFinite(g.gx) && Number.isFinite(g.gy)).map(g => ({ gx: g.gx | 0, gy: g.gy | 0, n: String(g.n || 'A neighbor').slice(0, 20) }));
   return st;
 }
@@ -5630,10 +5710,10 @@ function fellGrove(dir){
   const tiles = [];
   for (let i = 0; i < 12; i++){
     if (i && i % 4 === 0){ const w = (h2(cx * 7 + i, cy * 3 + 11) * 3 | 0) - 1; if (H) cy += w; else cx += w; }
-    for (let w = -2; w <= 2; w++) tiles.push([H ? cx : cx + w, H ? cy + w : cy, Math.abs(w) <= 1 ? 2 : 1, i]);
+    for (let w = -3; w <= 3; w++) tiles.push([H ? cx : cx + w, H ? cy + w : cy, Math.abs(w) <= 2 ? 2 : 1, i]);
     if (H) cx += sg; else cy += sg;
   }
-  for (let w = -3; w <= 3; w++) for (let k = 0; k < 2; k++) tiles.push([H ? cx + k * sg : cx + w, H ? cy + w : cy + k * sg, 1, 12]);
+  for (let w = -4; w <= 4; w++) for (let k = 0; k < 3; k++) tiles.push([H ? cx + k * sg : cx + w, H ? cy + w : cy + k * sg, Math.abs(w) <= 3 && k < 2 ? 2 : 1, 12]);
   m.wildEnds[dir] = [cx, cy];
   state.picks--; save(); pickIdle = 0;
   WORLD.fell = { tiles, t0: T, dir, n: 0 };
@@ -5744,11 +5824,19 @@ function axeTap(bx, by){
   return false;
 }
 // the friend's farm drawn into the same world, with its own buildings, crops, animals and neighbors
-function drawOther(V, of, sway, mus, fx, nat, vis, whole, tiny){
+// the other farm's people and animals alone, drawn over the baked far-out layer
+function drawOtherActors(V, of){
+  withView(V, () => {
+    const show = (x, y) => otherVis(x + of[0], y + of[1]);
+    for (const a of folks) if (show(Math.floor(a.gx), Math.floor(a.gy))) walker(a);
+    for (const a of animals) if (show(Math.floor(a.gx), Math.floor(a.gy))) animal(a);
+  });
+}
+function drawOther(V, of, sway, mus, fx, nat, vis, whole, tiny, noActs){
   withView(V, () => {
     const show = (x, y) => otherVis(x + of[0], y + of[1]);
     const acts = [...folks.map(a => ({ k: a.k, a, walker: true })), ...animals.map(a => ({ k: a.k, a, animal: true }))].sort((p, q) => p.k - q.k); let ai = 0;
-    const actor = e => { if (show(Math.floor(e.a.gx), Math.floor(e.a.gy))) drawActor(e); };
+    const actor = e => { if (!noActs && show(Math.floor(e.a.gx), Math.floor(e.a.gy))) drawActor(e); };
     for (const o of objects){
       while (ai < acts.length && acts[ai].k < o.k) actor(acts[ai++]);
       if (o.type === 'find') continue;
@@ -6556,6 +6644,16 @@ function v3pick(rc){
   }
   return null;
 }
+// talking to a neighbor in Step in: they stop, turn and say something
+const FOLK_CHAT = ['Lovely day for it.', 'The radio has been sounding good lately.', 'I heard knocking under that old trapdoor again.', 'Mind the raiders out past the trees.', 'Have you tried the dials at night? Funny things happen.', 'My knees say rain is coming.', 'The train is late again. Or early. Hard to say.', 'Someone keeps leaving turnips on my step.', 'I found a feather this big yesterday. Well, this big.', 'Thank you for fixing the place up.'];
+function folkChat(f){
+  const d = Math.hypot(f.gx - trav.gx, f.gy - trav.gy);
+  if (d > 6){ queueJob({ kind:'go', gx: Math.floor(f.gx), gy: Math.floor(f.gy) }); V3.letGo = false; V3.goal = null; return; }
+  const lines = FOLK_CHAT.slice(); if (cult.on || cultActive()) lines.push('The cathedral bells are calling. You should come and listen.');
+  if (coop.met) lines.push('Your friend over the way is good people.'); if (raid) lines.push('Get behind me! Actually, no. You go first.');
+  f.talkT = T + 3; f.route = []; f.scaredT = 0;
+  toast(`${f.name || 'A neighbor'}: “${lines[Math.random() * lines.length | 0]}”`); if (A) chime([72, 76, 79], .04);
+}
 function v3use(h){
   const k = h.key;
   if (V3.room){ if (k === 'door') leaveInside(); else if (ROOM_SAY[k]){ toast(ROOM_SAY[k]); if (A) chime([72, 76], .04); } return true; }
@@ -6568,6 +6666,8 @@ function v3use(h){
     if (raid && raid.raiders.includes(k)){ travShoot(k); return true; }
     if (k === trav) return true;
     if (folks.includes(k) && k.ritual && cult.on){ serviceAsk(); return true; }
+    if (folks.includes(k)){ folkChat(k); return true; }
+    if (coop.ghosts && k === coop.ghosts.friend){ toast(`${frLabel()} waves back at you.`); if (A) chime([76, 79], .05); return true; }
     if (animals.includes(k) || critters.includes(k)){ queueJob({ kind:'pet', who: k, gx: Math.floor(k.gx), gy: Math.floor(k.gy) }); V3.letGo = false; V3.goal = null; return true; }
     if (k.gx === undefined) return false; gx = Math.floor(k.gx); gy = Math.floor(k.gy);
   }
@@ -6584,7 +6684,7 @@ function v3pads(dt){ // headset controllers
   const stick = g => { if (!g) return [0, 0]; const a = g.axes; return Math.abs(a[2] || 0) + Math.abs(a[3] || 0) > Math.abs(a[0] || 0) + Math.abs(a[1] || 0) ? [a[2] || 0, a[3] || 0] : [a[0] || 0, a[1] || 0]; };
   const [lx, ly] = stick(L), [rx, ry] = stick(R), cam = V3.ren.xr.getCamera();
   // smooth walk with the left stick, toward where you look
-  if (Math.hypot(lx, ly) > .15){ const f = new T3.Vector3(); cam.getWorldDirection(f); f.y = 0; f.normalize(); const sd = new T3.Vector3(-f.z, 0, f.x), sp = 2.6 * dt;
+  if (Math.hypot(lx, ly) > .15){ const f = new T3.Vector3(); cam.getWorldDirection(f); f.y = 0; f.normalize(); const sd = new T3.Vector3(-f.z, 0, f.x), sp = 4.2 * dt;
     v3manual(); v3move((f.x * -ly + sd.x * lx) * sp, (f.z * -ly + sd.z * lx) * sp); V3.vig = Math.min(1, V3.vig + dt * 4); } else V3.vig = Math.max(0, V3.vig - dt * 3);
   // snap turn on the right stick
   if (Math.abs(rx) > .7 && V3.snapArmed){ V3.snapArmed = false; const [hx, hz] = v3where(), a = rx > 0 ? -Math.PI / 4 : Math.PI / 4, r = V3.rig;
@@ -6786,10 +6886,10 @@ function v3frameBody(t, xf){
     let cs = ''; for (const [k, pl] of plots) cs += k + (pl.p >= 1 ? 2 : pl.p >= .45 ? 1 : 0); if (cs !== V3.cropSig){ V3.cropSig = cs; v3crops(); }
     if (V3.xr){ v3pads(dt); if (v3follow(dt)) V3.vigM.material.opacity = V3.vig * .85; }
     else {
-      const k = V3.keys, f = (k.w || k.arrowup ? 1 : 0) - (k.s || k.arrowdown ? 1 : 0), sd = (k.d || k.arrowright ? 1 : 0) - (k.a || k.arrowleft ? 1 : 0), sp = (k.shift ? 5 : 3) * dt, cy = Math.cos(V3.yaw), sy = Math.sin(V3.yaw);
+      const k = V3.keys, f = (k.w || k.arrowup ? 1 : 0) - (k.s || k.arrowdown ? 1 : 0), sd = (k.d || k.arrowright ? 1 : 0) - (k.a || k.arrowleft ? 1 : 0), sp = (k.shift ? 8.5 : 5.2) * dt, cy = Math.cos(V3.yaw), sy = Math.sin(V3.yaw);
       if (f || sd){ V3.goal = null; V3.ride = false; v3manual(); v3move((-sy * f + cy * sd) * sp, (-cy * f - sy * sd) * sp); }
       else if (v3follow(dt)){}
-      else if (V3.goal){ const r = V3.rig.position, dx = V3.goal[0] - r.x, dz = V3.goal[1] - r.z, d = Math.hypot(dx, dz); if (d < .1) V3.goal = null; else { const s = Math.min(d, 3 * dt), bx = r.x, bz = r.z; v3move(dx / d * s, dz / d * s); if (Math.hypot(r.x - bx, r.z - bz) < s * .2) V3.goal = null; } }
+      else if (V3.goal){ const r = V3.rig.position, dx = V3.goal[0] - r.x, dz = V3.goal[1] - r.z, d = Math.hypot(dx, dz); if (d < .1) V3.goal = null; else { const s = Math.min(d, 5.2 * dt), bx = r.x, bz = r.z; v3move(dx / d * s, dz / d * s); if (Math.hypot(r.x - bx, r.z - bz) < s * .2) V3.goal = null; } }
       V3.rig.rotation.y = V3.yaw; V3.cam.rotation.set(V3.pitch, 0, 0, 'YXZ');
       // the zoom from the map down to your eyes, and back up
       const an = V3.anim; if (an){ if (an.t0 == null) an.t0 = t; const p = v3ease((t - an.t0) / an.dur), q = an.k === 'in' ? 1 - p : p;
@@ -7110,9 +7210,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 6.8, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 6.9, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 6.8' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 6.9' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
