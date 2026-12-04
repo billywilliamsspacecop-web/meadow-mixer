@@ -405,6 +405,22 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
 #pages.turn-next{animation:jturnN .32s ease-out}#pages.turn-prev{animation:jturnP .32s ease-out}
 @keyframes jturnN{0%{transform:perspective(900px) rotateY(0);opacity:1}45%{transform:perspective(900px) rotateY(-14deg) translateX(-10px);opacity:.35}100%{transform:none;opacity:1}}
 @keyframes jturnP{0%{transform:perspective(900px) rotateY(0);opacity:1}45%{transform:perspective(900px) rotateY(14deg) translateX(10px);opacity:.35}100%{transform:none;opacity:1}}
+/* 7.9 Journal readability: bigger, darker small labels and disabled text, and a cue when a page scrolls */
+#journal .jsec,#journal .sumh{font-size:11px;color:#3a2814;letter-spacing:1.2px}
+#journal .leafnav span{font-size:11px;color:#3a2814}
+#journal .chip,#journal .tag{font-size:10px;padding:3px 6px;letter-spacing:.8px}
+#journal .chip{background:#bfa06a;color:#2a1a0a}
+#journal .pgnav.chap,#journal .pgnav.leafb{font-size:11.5px}
+#journal .pgnav.chap:disabled{background:#d8c49a;color:#4a3420;border-color:#8a6a42;opacity:1}
+#journal .pgnav.leafb:disabled{opacity:.75;color:#5a4428}
+#journal .buy:disabled{background:#d6c193;color:#4a3420;opacity:1}
+#journal .jkey{font-size:12.5px;color:#4a3420}
+#journal .jitem p{color:#3a2814}
+#journal .jitem p.who{opacity:1;color:#5a4428}
+#journal .page.more{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 34px),rgba(0,0,0,.25));mask-image:linear-gradient(180deg,#000 calc(100% - 34px),rgba(0,0,0,.25))}
+#journal .pages{position:relative}
+#journal .morecue{position:absolute;bottom:2px;font-family:var(--label);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#fff6e0;background:#8a4f1c;border-radius:2px;padding:2px 7px;pointer-events:none;animation:mcue 1.4s ease-in-out infinite}
+@keyframes mcue{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .bldtip{position:fixed;z-index:30;max-width:230px;padding:6px 9px 7px;background:var(--panel-hi);color:var(--ink);border:2px solid var(--amber);border-radius:3px;box-shadow:0 3px 0 var(--shadow);font-size:12px;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .15s}
 .bldtip[data-show="true"]{opacity:1}
 .bldtip b{display:block;font-family:var(--display);font-size:14px;color:var(--amber);margin-bottom:2px;text-shadow:-1px 0 0 #000,1px 0 0 #000,0 -1px 0 #000,0 1px 0 #000}
@@ -441,8 +457,8 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
     <button class="tmus" id="tMusic" type="button" aria-pressed="true">Music on</button>
-    <p class="tver">Version 7.9</p>
-    <div class="tnew" id="whatsNew"><b>New in Version 7.9</b><ul>
+    <p class="tver">Version 8.0</p>
+    <div class="tnew" id="whatsNew"><b>New in Version 8.0</b><ul>
       <li>Settings opens right here on the title screen, fits any window, and has Audio, Graphics, Controls and Aesthetic sections.</li>
       <li>Frame rate choices: 24, 30, 60, 100 or Uncapped. Plus volume, resolution, menu size, zoom speed and keyboard panning.</li>
       <li>Pan the camera with the arrow keys or WASD. Journal pages flip when you turn them.</li>
@@ -4126,14 +4142,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 7.9 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 8.0 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 7.9, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 8.0, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -4993,6 +5009,18 @@ window.addEventListener('resize', () => { if (!journalEl.hidden) showLeaf(); });
 document.getElementById('lfPrev').addEventListener('click', () => { if (viewLeaf > 0){ viewLeaf = Math.max(0, viewLeaf - (spreadOn() ? 2 : 1)); showLeaf(); pageTurn(-1); if (A) chime([72], .03); } });
 document.getElementById('lfNext').addEventListener('click', () => { const st = spreadOn() ? 2 : 1; if (viewLeaf + st < leaves.length){ viewLeaf += st; showLeaf(); pageTurn(1); if (A) chime([76], .03); } });
 document.getElementById('pgNext').addEventListener('click', () => { viewPage = Math.min(state.page, viewPage + 1); renderJournal(); pageTurn(1); });
+function moreCue(){
+  const wrap = document.getElementById('pages'); if (!wrap) return;
+  for (const id of ['pageL', 'pageR']){
+    const pg = document.getElementById(id); if (!pg) continue;
+    const more = pg.childElementCount && pg.scrollHeight - pg.scrollTop - pg.clientHeight > 6;
+    pg.classList.toggle('more', !!more);
+    let cue = wrap.querySelector('.morecue[data-for="' + id + '"]');
+    if (more && !cue){ cue = document.createElement('span'); cue.className = 'morecue'; cue.dataset.for = id; cue.textContent = 'Scroll for more ▾'; wrap.appendChild(cue); }
+    if (cue){ if (!more) cue.remove(); else { const wr = wrap.getBoundingClientRect(), r = pg.getBoundingClientRect(); cue.style.left = (r.left - wr.left + r.width / 2) + 'px'; cue.style.marginLeft = '-' + (cue.offsetWidth / 2) + 'px'; } }
+  }
+}
+try { for (const id of ['pageL', 'pageR']){ const pg = document.getElementById(id); if (pg) pg.addEventListener('scroll', moreCue, { passive: true }); } setInterval(() => { if (!journalEl.hidden) moreCue(); }, 700); } catch (e){}
 function pageTurn(d){ if (RM || PREFS.turn === false) return; const el = document.getElementById('pages'); if (!el) return; el.classList.remove('turn-next', 'turn-prev'); void el.offsetWidth; el.classList.add(d > 0 ? 'turn-next' : 'turn-prev'); if (A) try { const c = A.ctx, t = c.currentTime, n = Math.floor(c.sampleRate * .18), bf = c.createBuffer(1, n, c.sampleRate), dd = bf.getChannelData(0); for (let i = 0; i < n; i++) dd[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n) * .5; const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); src.buffer = bf; f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = .7; g.gain.value = .22; src.connect(f); f.connect(g); g.connect(A.master); src.start(t); } catch (e){} }
 document.getElementById('turnBtn').addEventListener('click', advancePage);
 const me = () => coop.visiting && coop.mine ? coop.mine : state;
@@ -5501,7 +5529,7 @@ if (state.introSeen){
   row('Curiosities', `${Object.keys(state.finds || {}).length} of ${FINDS.length}`);
 }
 // a new version on the site: offer a reload, with the farm saved first
-const GAME_VER = 'Version 7.9'.replace('Version ', '');
+const GAME_VER = 'Version 8.0'.replace('Version ', '');
 let verSeen = '';
 function verCheck(){
   if (typeof fetch !== 'function' || !/^https?:/.test(location.protocol)) return;
@@ -7846,9 +7874,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 7.9, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 8.0, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 7.9' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 8.0' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
