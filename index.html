@@ -235,7 +235,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .start .ttl{font-size:clamp(42px,9vw,72px);-webkit-text-stroke:2px #2a160c;paint-order:stroke fill;text-shadow:0 4px 0 #2a160c,0 7px 0 rgba(0,0,0,.45),0 0 24px rgba(0,0,0,.55)}
 .start .tsub{font-size:clamp(13px,2.6vw,16px);letter-spacing:2.5px;color:#ffd36b}
 .start p{font-size:clamp(15px,2.9vw,18px);line-height:1.5;color:#fff6e4}
-.start .credit{font-size:clamp(12px,2.4vw,14px);color:#f2e6cc}
+.start .credit{font-size:clamp(15px,3vw,19px);letter-spacing:2px;color:#f2e6cc;display:flex;align-items:center;justify-content:center;gap:2px}
 .start .credit b{color:#fff}
 .start p,.start .tsub,.start .credit{text-shadow:-2px 0 0 #1a0e10,2px 0 0 #1a0e10,0 -2px 0 #1a0e10,0 2px 0 #1a0e10,-1px -1px 0 #1a0e10,1px -1px 0 #1a0e10,-1px 1px 0 #1a0e10,1px 1px 0 #1a0e10,0 0 12px rgba(0,0,0,.7)}
 .start button{font-size:20px;padding:11px 24px}
@@ -246,10 +246,10 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .start .tsave b{display:block;font-family:var(--label);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#ffd36b;margin-bottom:6px}
 .start .tsave dl{display:grid;grid-template-columns:auto auto;gap:3px 18px;margin:0;text-align:left;font-size:14px}
 .start .tsave dt{color:#cdbb96}.start .tsave dd{margin:0;text-align:right;font-weight:600}
-.start .pblogo{display:inline-flex;flex-direction:column;align-items:center;gap:1px;vertical-align:-2px;margin-right:7px}
-.start .pblogo i{display:block;height:3px;width:12px;background:#91c897}
-.start .pblogo i:nth-child(2){width:10px;background:#2d7a2f}
-.start .pblogo i:nth-child(3){width:8px;background:#0b3ab5}
+.start .pblogo{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin-right:10px;filter:drop-shadow(0 0 1px #000) drop-shadow(0 2px 0 rgba(0,0,0,.5))}
+.start .pblogo i{display:block;height:8px;width:32px;background:#91c897}
+.start .pblogo i:nth-child(2){width:27px;background:#2d7a2f}
+.start .pblogo i:nth-child(3){width:22px;background:#0b3ab5}
 #start>.tmus{position:fixed;left:12px;bottom:8px;margin:0;font-family:var(--label);font-size:11px;letter-spacing:1px;text-transform:uppercase;background:rgba(26,14,20,.6);color:#f2e6cc;box-shadow:none;padding:5px 10px;border-radius:4px}
 #start>.tmus[aria-pressed="false"]{opacity:.6}
 .start .tnew{margin:14px 0 0;max-width:min(380px,100%);padding:10px 14px;text-align:left;background:rgba(8,16,11,.78);border:2px solid #3a2a1e;box-shadow:inset 0 0 0 1px rgba(255,211,107,.18);font-size:12.5px;line-height:1.45;color:#f2e6cc}
@@ -392,7 +392,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
 
 /* 7.4 toon outline: hard 1px black, pixel style. Paper and amber areas keep their dark ink clean. */
 body:not(.nooutline) :where(*){text-shadow:-1px 0 0 #000,1px 0 0 #000,0 -1px 0 #000,0 1px 0 #000}
-body :where(#journal,.askcard,#mixer .rplate,#mixer h2,#mixer .tip,#mixer .dial,#mixer .strip output,.nb,.buy,.start button,.askb button,.bldtip b,.chip) :where(*),body :where(#journal,.askcard,#mixer .rplate,#mixer h2,#mixer .tip,#mixer .dial,#mixer .strip output,.nb,.buy,.start button,.askb button,.chip){text-shadow:none}
+body:not(.nooutline) :where(#journal,.askcard,#mixer .rplate,#mixer h2,#mixer .tip,#mixer .dial,#mixer .strip output,.nb,.buy,.start button,.askb button,.bldtip b,.chip) :where(*),body:not(.nooutline) :where(#journal,.askcard,#mixer .rplate,#mixer h2,#mixer .tip,#mixer .dial,#mixer .strip output,.nb,.buy,.start button,.askb button,.chip){text-shadow:-1px 0 0 rgba(255,246,220,.85),1px 0 0 rgba(255,246,220,.85),0 -1px 0 rgba(255,246,220,.85),0 1px 0 rgba(255,246,220,.85)}
 body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.setlist li,.start .tsave,.start .tnew,.zoom button,.buy,.start button,.askb button:not(.quiet),.pgnav,.caption,.mg,.raidpop,.bldtip,#journal){outline:1px solid #000;outline-offset:0}
 .setlist li.sethead{background:none;border:0;padding:8px 2px 0;border-bottom:2px solid var(--line);border-radius:0;outline:0}
 .setlist li.sethead b{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--amber)}
@@ -441,12 +441,15 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
     <button class="tmus" id="tMusic" type="button" aria-pressed="true">Music on</button>
-    <p class="tver">Version 7.5</p>
-    <div class="tnew" id="whatsNew"><b>New in Version 7.5</b><ul>
+    <p class="tver">Version 7.6</p>
+    <div class="tnew" id="whatsNew"><b>New in Version 7.6</b><ul>
       <li>Settings opens right here on the title screen, no need to start the game.</li>
       <li>New settings sections: Audio, Graphics, Controls and Aesthetic. Volume, resolution, frame rate, menu size, zoom speed, keyboard panning and more.</li>
       <li>Pan the camera with the arrow keys or WASD.</li>
       <li>Journal pages flip with a little paper sound when you turn them.</li>
+      <li>Bigger Print-Brick credit and logo, and more travelers in different colored coats pass by on the title screen.</li>
+      <li>Dark words on paper and buttons get a soft cream outline instead of black.</li>
+      <li>Bridges only show up where a road crosses a brook, and they face across the water. Clearing land no longer bridges the whole brook.</li>
       <li>Last time: clearer Journal buttons, the Print-Brick logo, text outlines and building names on hover.</li>
     </ul></div>
   </div>
@@ -1172,7 +1175,8 @@ function paintTile0(gx, gy, sx, sy, t){
   }
   if (t === 'B'){
     diamond(sx, sy, PAL.water);
-    const Q = (a, c2) => isoP(gx + a, gy + c2), r1a = Q(-.2, .22), r1b = Q(1.2, .22), r2a = Q(-.2, .78), r2b = Q(1.2, .78);
+    const wet = q => q === 'w' || q === 'o' || q === 'B', along = wet(tileAt(gx - 1, gy)) || wet(tileAt(gx + 1, gy)), across = wet(tileAt(gx, gy - 1)) || wet(tileAt(gx, gy + 1));
+    const Q = along && !across ? (a, c2) => isoP(gx + c2, gy + a) : (a, c2) => isoP(gx + a, gy + c2), r1a = Q(-.2, .22), r1b = Q(1.2, .22), r2a = Q(-.2, .78), r2b = Q(1.2, .78);
     poly([r1a, r1b, r2b, r2a], '#a57b52');
     for (let f = -.1; f < 1.2; f += .2) line(Q(f, .22), Q(f, .78), '#7d5a3a');
     line([r1a[0], r1a[1] - 3], [r1b[0], r1b[1] - 3], '#5a3d26'); line([r2a[0], r2a[1] - 3], [r2b[0], r2b[1] - 3], '#5a3d26');
@@ -4124,14 +4128,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 7.5 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 7.6 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 7.5, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 7.6, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -4327,7 +4331,7 @@ function artFrame(cv, mode){
   if (!end){
     for (let i = 0; i < 6; i++){ const tw = .5 + .5 * Math.sin(artT * (1 + h2(i, 2)) + i * 3); if (tw > .85) R(h2(i, 17) * w, h2(19, i) * h * .12, 1, 1, '#f4e8ff'); }
     for (let i = 0; i < 10; i++){ const x = (h2(i, 23) * w + Math.sin(artT * .6 + i) * 6 + w) % w, y = fy - 6 + Math.sin(artT * .9 + i * 2) * 4 + h2(29, i) * 10; if (Math.sin(artT * 2 + i * 5) > -.2) R(x, y, 1, 1, '#f4e36a'); }
-    artTraveler(R, w, h, fy);
+    artTravelers(R, w, h, fy);
   } else {
     const cx = Math.round(w * .63), cy = fy + 2;
     for (let i = 0; i < 4; i++){ const p = ((artT * .25 + i * .25) % 1); g.globalAlpha = 1 - p; R(cx + 11 + p * 6, cy - 19 - p * 14, 2 + p * 3, 2, '#e8e8e8'); } g.globalAlpha = 1;
@@ -4343,18 +4347,30 @@ function artFrame(cv, mode){
   }
 }
 let artTv = null;
-function artTraveler(R, w, h, fy){ // the traveler wandering along the meadow in front of the title
-  const tv = artTv || (artTv = { x: w * .12, d: 1, wait: 0, step: 0 });
-  const lo = w * .05, hi = w * .93; tv.x = Math.min(hi, Math.max(lo, tv.x));
-  if (tv.wait > 0) tv.wait--;
-  else {
-    tv.x += tv.d * .55; tv.step += .55;
-    if (tv.x >= hi){ tv.d = -1; tv.wait = 30; } else if (tv.x <= lo){ tv.d = 1; tv.wait = 30; }
-    else if (Math.random() < .005) tv.wait = 25 + Math.floor(Math.random() * 45);
+// travelers in different colored coats, like co-op farmers, passing along the meadow under the title
+const ART_COATS = [['#46628a', '#33496a'], ['#a83a2e', '#7c2a22'], ['#3f7a3a', '#2c5a28'], ['#c99a2e', '#94701e'], ['#6a4a8a', '#4c3466'], ['#2f7f86', '#215c62']];
+function artTravelers(R, w, h, fy){
+  if (!artTv){ artTv = []; const cs = ART_COATS.slice(1).sort(() => Math.random() - .5); artTv.push({ x: w * .12, d: 1, wait: 0, step: 0, coat: ART_COATS[0], sp: .55, home: true }); for (let i = 0; i < 3; i++) artTv.push({ x: i % 2 ? w + 20 + i * 90 : -20 - i * 140, d: i % 2 ? -1 : 1, wait: 0, step: 0, coat: cs[i], sp: .4 + Math.random() * .35, home: false, lane: i + 1 }); }
+  for (const tv of artTv) artTraveler(R, w, h, fy, tv);
+}
+function artTraveler(R, w, h, fy, tv){
+  const lo = w * .05, hi = w * .93;
+  if (tv.home){
+    tv.x = Math.min(hi, Math.max(lo, tv.x));
+    if (tv.wait > 0) tv.wait--;
+    else {
+      tv.x += tv.d * tv.sp; tv.step += tv.sp;
+      if (tv.x >= hi){ tv.d = -1; tv.wait = 30; } else if (tv.x <= lo){ tv.d = 1; tv.wait = 30; }
+      else if (Math.random() < .005) tv.wait = 25 + Math.floor(Math.random() * 45);
+    }
+  } else { // just passing through, then someone new comes along later
+    if (tv.wait > 0) tv.wait--; else { tv.x += tv.d * tv.sp; tv.step += tv.sp; }
+    if (tv.x > w + 30 || tv.x < -30){ const cs = ART_COATS.slice(1); tv.coat = cs[Math.floor(Math.random() * cs.length)]; tv.d = Math.random() < .5 ? 1 : -1; tv.x = tv.d > 0 ? -12 : w + 12; tv.sp = .4 + Math.random() * .35; tv.wait = 120 + Math.floor(Math.random() * 600); }
+    if (tv.x < -12 || tv.x > w + 12) return;
   }
   const sunX = w * .74, d = tv.wait > 0 ? (tv.x < sunX ? 1 : -1) : tv.d, x = Math.round(tv.x);
-  const yb = fy + Math.max(4, Math.min(16, Math.round((h - fy) * .5))), walk = tv.wait <= 0, f = walk ? Math.floor(tv.step / 2.2) % 2 : 0, bob = walk && f ? 1 : 0;
-  const C = { hat:'#5a3622', hatD:'#3e2416', skin:'#c8906c', coat:'#46628a', coatD:'#33496a', leg:'#2c2434', pack:'#6a4528', stick:'#4a2e1a', rim:'#f2a654' }, top = yb - 12 + bob, bk = d > 0 ? -1 : 1;
+  const yb = fy + Math.max(4, Math.min(16, Math.round((h - fy) * .5))) + (tv.lane ? (tv.lane % 2 ? 4 : -3) : 0), walk = tv.wait <= 0, f = walk ? Math.floor(tv.step / 2.2) % 2 : 0, bob = walk && f ? 1 : 0;
+  const C = { hat:'#5a3622', hatD:'#3e2416', skin:'#c8906c', coat: tv.coat[0], coatD: tv.coat[1], leg:'#2c2434', pack:'#6a4528', stick:'#4a2e1a', rim:'#f2a654' }, top = yb - 12 + bob, bk = d > 0 ? -1 : 1;
   R(x - 4, yb, 9, 1, '#1a130d'); // shadow
   if (walk && !f){ R(x - 1, yb - 3, 1, 3, C.leg); R(x + 1, yb - 3, 1, 3, C.leg); } else { R(x, yb - 3, 1, 3, C.leg); R(x - bk * 0, yb - 3, 1, 3, C.leg); R(x + d, yb - 1, 1, 1, C.leg); }
   R(x - 1, top + 4, 3, 6, C.coat); R(x + bk, top + 4, 1, 6, C.coatD); // coat, shaded on the back
@@ -5487,7 +5503,7 @@ if (state.introSeen){
   row('Curiosities', `${Object.keys(state.finds || {}).length} of ${FINDS.length}`);
 }
 // a new version on the site: offer a reload, with the farm saved first
-const GAME_VER = 'Version 7.5'.replace('Version ', '');
+const GAME_VER = 'Version 7.6'.replace('Version ', '');
 let verSeen = '';
 function verCheck(){
   if (typeof fetch !== 'function' || !/^https?:/.test(location.protocol)) return;
@@ -6065,6 +6081,7 @@ function inOther(lx, ly, back){ const V = otherView(); if (!V) return false; con
 function otherVis(lx, ly){ const V = otherView(); if (!V || !V.anyVis) return false; if (V.vis.all) return true; const o = otherOff(); return V.vis.has(wkey(lx - o[0], ly - o[1])); }
 function inMyBack(lx, ly){ const d = backDepth(lx, ly); return d > 0 && d <= backD() + 1 && lx < NX && ly < NY; }
 function laneAt(gx, gy){ if (gx === 4 && gy >= NY) return 'p'; if (gx === 8 && gy < 0) return 'w'; if (gy === 7 && gx >= NX) return 'w'; if (gy === 15 && state.upgrades.railway && NY > 15) return 'R'; return null; }
+function roadCross(lx, ly, wx, wy){ const R = WORLD.roads; if (!R.has(wkey(wx, wy))) return false; return ly === 7 && lx >= NX ? (R.has(wkey(wx, wy - 1)) || R.has(wkey(wx, wy + 1))) : (R.has(wkey(wx - 1, wy)) || R.has(wkey(wx + 1, wy))); }
 function wildTile(lx, ly){
   if (SWAP || (!WORLD.seen.size && !allSeen())) return null;
   if (lx >= 0 && ly >= 0 && lx < NX && ly < NY) return null;
@@ -6073,10 +6090,10 @@ function wildTile(lx, ly){
   const a = adOrigin(), wx = lx + a[0], wy = ly + a[1], road = WORLD.roads.has(wkey(wx, wy));
   if (inMyBack(lx, ly) || inOther(lx, ly, true)) return road ? 'p' : v === 2 ? '.' : null;
   const ln = laneAt(lx, ly);
-  if (ln === 'w') return road || v === 2 ? 'B' : 'w';
+  if (ln === 'w') return roadCross(lx, ly, wx, wy) ? 'B' : 'w';
   if (ln) return ln;
   let t = wildGen(wx, wy);
-  if (v === 2) t = t === 'T' || t === 'b' ? '.' : t === 'o' ? 'B' : t;
+  if (v === 2 && (t === 'T' || t === 'b')) t = '.';
   return t;
 }
 const wildCut = (lx, ly) => { const t = !SWAP && (lx < 0 || ly < 0) && wildTile(lx, ly); return t === '.' || t === 'p'; };
@@ -7537,9 +7554,9 @@ const FOG = { on:false, at:'', last:'', foes:[], n:0, hits:0, next:0, safe:0, re
 const BANDIT_PAL = { shirt:'#5a4a6a', shirtD:'#463a54', skin:'#c99a74', hat:'#1a1a1a' };
 function fogTile(lx, ly){
   const a = adOrigin(), wx = lx + a[0], wy = ly + a[1], k = wkey(wx, wy), v = WORLD.seen.get(k) || 0, road = WORLD.roads.has(k), ln = laneAt(lx, ly);
-  if (ln === 'w') return road || v === 2 ? 'B' : 'w';
+  if (ln === 'w') return roadCross(lx, ly, wx, wy) ? 'B' : 'w';
   if (ln) return ln;
-  let t = wildGen(wx, wy); if (v === 2) t = t === 'T' || t === 'b' ? '.' : t === 'o' ? 'B' : t; return t;
+  let t = wildGen(wx, wy); if (v === 2 && (t === 'T' || t === 'b')) t = '.'; return t;
 }
 const fogZone = (gx, gy) => (gx >= NX || gy >= NY) && gx >= -1 && gy >= -1 && gx < 800 && gy < 800 && !inOther(gx, gy, true);
 function fogOK(gx, gy){ return !SWAP && !coop.visiting && !V3.room && fogZone(gx, gy) && '.fpBRb'.includes(fogTile(gx, gy)); }
@@ -7831,9 +7848,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 7.5, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 7.6, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 7.5' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 7.6' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
