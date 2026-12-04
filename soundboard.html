@@ -7,105 +7,137 @@
 <meta name="description" content="Hear every sound in Meadow Mixer on its own and mark what to keep, cut, swap or change.">
 <style>
 :root{
-  --paper:#f3e9d2; --card:#fbf5e6; --ink:#3b2a1a; --ink2:#6b5440; --line:#d9c7a3; --accent:#7a4e1f;
-  --keep:#3d7a3a; --cut:#a33b2b; --swap:#2f5f8f; --chip:#efe3c6; --play:#e0b866;
-}
-@media (prefers-color-scheme: dark){
-  :root{ --paper:#1f1a14; --card:#2a231b; --ink:#f0e3c8; --ink2:#bfae8f; --line:#4a3d2d; --accent:#e0b866;
-    --keep:#7fc27a; --cut:#ef8a78; --swap:#8fb8e6; --chip:#352c22; --play:#a07a2c; }
+  --panel:rgba(20,7,28,.86); --edge:#5b2a66; --edge2:#3b1846; --pink:#ff4fb6; --pinkD:#b93a8a; --cyan:#55f0ff; --amber:#ffb347; --amberD:#a8742a;
+  --ink:#f6e3f2; --ink2:#b693b2; --keep:#5ff0a4; --cut:#ff5f72; --swap:#5cc8ff; --field:#110518;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 Georgia,'Iowan Old Style','Palatino Linotype',serif}
-main{max-width:860px;margin:0 auto;padding:20px 16px 120px}
-h1{font-size:28px;margin:4px 0 2px;letter-spacing:.3px}
-.sub{color:var(--ink2);margin:0 0 14px}
-.how{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 14px}
-.how ol{margin:6px 0 0;padding-left:20px}
-.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 0;margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+html,body{margin:0;min-height:100%;color:var(--ink);background:radial-gradient(ellipse at 55% -10%,#4b1a4d 0%,#26102c 42%,#110713 100%) fixed;font:13px/1.45 'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,79,182,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,79,182,.035) 1px,transparent 1px);background-size:24px 24px}
 button,select,input{font:inherit;color:inherit}
-.btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer}
-.btn:hover{border-color:var(--accent)}
-.btn.main{background:var(--accent);color:var(--paper);border-color:var(--accent)}
-.tog{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.tog button{border:0;background:var(--card);padding:6px 10px;cursor:pointer}
-.tog button[aria-pressed="true"]{background:var(--accent);color:var(--paper)}
-label.chk{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
-.count{margin-left:auto;color:var(--ink2);font-size:14px}
-h2{font-size:19px;margin:22px 0 4px}
-.secnote{color:var(--ink2);margin:0 0 8px;font-size:14px}
-.row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin:6px 0;display:grid;grid-template-columns:44px 1fr auto;gap:6px 10px;align-items:center}
-.row.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
-.pl{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:16px;line-height:1}
-.row.on .pl{background:var(--play)}
-.nm b{display:block}
-.nm span{color:var(--ink2);font-size:13px}
+.wrap{position:relative;display:grid;grid-template-columns:250px minmax(0,1fr) 290px;gap:14px;max-width:1520px;margin:0 auto;padding:14px 16px 90px}
+.side{position:sticky;top:14px;align-self:start;max-height:calc(100vh - 28px);overflow:auto;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}
+.pnl{background:var(--panel);border:1px solid var(--edge);border-radius:3px;padding:9px 10px 10px;box-shadow:0 0 0 1px rgba(0,0,0,.45) inset,0 0 18px rgba(255,79,182,.07)}
+.pnl h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--ink)}
+.hint{margin:0 0 8px;font-size:11px;color:var(--ink2)}
+.kv{display:grid;grid-template-columns:1fr auto;row-gap:4px;font-size:10px;letter-spacing:.17em;text-transform:uppercase}
+.kv b{color:var(--amber);font-weight:600;letter-spacing:.06em;text-transform:none;text-align:right}
+.nb{background:transparent;border:1px solid var(--pinkD);color:var(--pink);font-size:10px;font-weight:700;line-height:1;letter-spacing:.16em;text-transform:uppercase;padding:7px 8px;border-radius:2px;cursor:pointer;transition:box-shadow .15s}
+.nb:hover{box-shadow:0 0 9px rgba(255,79,182,.45)}
+.nb[aria-pressed="true"],.nb.on{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset,0 0 10px rgba(85,240,255,.35)}
+.nb.amb{border-color:var(--amberD);color:var(--amber)}
+.nb.amb:hover{box-shadow:0 0 9px rgba(255,179,71,.4)}
+.nb.wide{width:100%;margin-top:8px;padding:8px}
+.btns{display:flex;flex-wrap:wrap;gap:5px}
+.pages .nb{min-width:34px;text-align:center}
+.ctl{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:6px;margin:6px 0;font-size:10px;letter-spacing:.17em;text-transform:uppercase}
+input[type=range]{width:100%;accent-color:var(--pink);margin:0}
+select{width:100%;background:var(--field);border:1px solid var(--edge);color:var(--ink);font-size:11px;padding:4px 6px;border-radius:2px}
+.title{text-align:center;padding:16px 10px 12px;margin-bottom:10px}
+.title h1{margin:0;font-size:clamp(26px,4.4vw,52px);font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--pink);text-shadow:0 0 10px rgba(255,79,182,.85),0 0 28px rgba(255,79,182,.45)}
+.title p{margin:6px 0 0;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink2)}
+.how{font-size:12px;color:var(--ink2);margin:0 0 10px}
+.how ol{margin:4px 0 0;padding-left:18px}
+.how b{color:var(--ink)}
+.bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:8px 10px;margin:0 0 6px}
+.count{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber)}
+h2{margin:18px 0 4px;font-size:11px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--pink)}
+.secnote{margin:0 0 6px;font-size:11px;color:var(--ink2)}
+.row{background:var(--panel);border:1px solid var(--edge2);border-radius:3px;padding:8px 9px;margin:5px 0;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+.row.on{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset,0 0 12px rgba(85,240,255,.2)}
+.pl{width:40px;height:40px;border:1px solid var(--pinkD);border-radius:2px;background:transparent;color:var(--pink);cursor:pointer;font-size:14px;line-height:1}
+.row.on .pl{border-color:var(--cyan);color:var(--cyan)}
+.nm b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.nm span{color:var(--ink2);font-size:11px}
 .picks{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{border:0;background:transparent;padding:5px 9px;cursor:pointer;font-size:14px}
-.seg button+button{border-left:1px solid var(--line)}
-.seg button.k[aria-pressed="true"]{background:var(--keep);color:var(--card)}
-.seg button.c[aria-pressed="true"]{background:var(--cut);color:var(--card)}
-.seg button.s[aria-pressed="true"]{background:var(--swap);color:var(--card)}
-.vol{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px}
-.vol button{border:0;background:transparent;width:30px;height:30px;cursor:pointer;font-size:16px}
-.vol output{min-width:50px;text-align:center;font-size:13px;color:var(--ink2)}
-.note{grid-column:2 / 4;width:100%;border:1px solid var(--line);border-radius:8px;background:transparent;padding:5px 8px;font-size:14px}
-.note:placeholder-shown{opacity:.75}
-.out{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:22px}
-textarea{width:100%;min-height:180px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:8px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace}
-.small{font-size:13px;color:var(--ink2)}
-@media (max-width:620px){
-  .row{grid-template-columns:44px 1fr}
-  .picks{grid-column:1 / 3;justify-content:flex-start}
-  .note{grid-column:1 / 3}
-  h1{font-size:24px}
+.seg{display:inline-flex;gap:4px}
+.seg button{background:transparent;border:1px solid var(--edge);color:var(--ink2);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 7px;border-radius:2px;cursor:pointer}
+.seg button.k[aria-pressed="true"]{border-color:var(--keep);color:var(--keep);box-shadow:0 0 8px rgba(95,240,164,.3)}
+.seg button.c[aria-pressed="true"]{border-color:var(--cut);color:var(--cut);box-shadow:0 0 8px rgba(255,95,114,.3)}
+.seg button.s[aria-pressed="true"]{border-color:var(--swap);color:var(--swap);box-shadow:0 0 8px rgba(92,200,255,.3)}
+.vol{display:inline-flex;align-items:center;border:1px solid var(--edge);border-radius:2px}
+.vol button{border:0;background:transparent;color:var(--pink);width:28px;height:28px;cursor:pointer;font-size:15px}
+.vol output{min-width:48px;text-align:center;font-size:11px;color:var(--amber)}
+.note{grid-column:2 / 4;width:100%;border:1px solid var(--edge2);border-radius:2px;background:var(--field);padding:5px 8px;font-size:12px}
+.note::placeholder{color:#7d5f7a}
+.out{margin-top:18px}
+textarea{width:100%;min-height:170px;border:1px solid var(--edge);border-radius:2px;background:var(--field);color:var(--ink);padding:8px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.small{font-size:11px;color:var(--ink2)}
+.drop{display:block;border:1px dashed var(--pinkD);border-radius:2px;padding:12px 8px;text-align:center;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);cursor:pointer}
+.drop.over{border-color:var(--cyan);color:var(--cyan)}
+.drop u{color:var(--pink)}
+.bpm{font-size:10px;letter-spacing:.2em;color:var(--ink2)} .bpm b{color:var(--amber)}
+.file{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:5px;align-items:center;margin-top:6px;font-size:11px}
+.file .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file .nb{padding:5px 6px}
+.file .pl{width:28px;height:28px;font-size:11px}
+.file.on .pl{border-color:var(--cyan);color:var(--cyan)}
+.planrow{display:grid;grid-template-columns:86px minmax(0,1fr);gap:6px;align-items:center;margin:4px 0;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.planrow.sep{margin-top:10px}
+@media (max-width:1180px){ .wrap{grid-template-columns:250px minmax(0,1fr)} .side.right{grid-column:1 / 3;position:static;max-height:none;display:grid;grid-template-columns:1fr 1fr} }
+@media (max-width:760px){
+  .wrap{grid-template-columns:minmax(0,1fr);padding:10px 12px 80px} .side{position:static;max-height:none} .side.right{grid-column:auto;display:flex}
+  .row{grid-template-columns:40px minmax(0,1fr)} .picks{grid-column:1 / 3;justify-content:flex-start} .note{grid-column:1 / 3}
 }
-.gate{position:fixed;inset:0;z-index:20;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:16px}
-.gate form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:340px;width:100%;text-align:center}
-.gate input{width:100%;margin:12px 0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-size:18px;text-align:center;letter-spacing:4px}
-.gate .err{color:var(--cut);min-height:1.4em;margin:0;font-size:14px}
-body.locked main{display:none}
+.gate{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 0%,#4b1a4d 0%,#160a1c 70%)}
+.gate form{max-width:340px;width:100%;text-align:center;padding:18px}
+.gate h1{margin:0 0 4px;font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:var(--pink);text-shadow:0 0 10px rgba(255,79,182,.7)}
+.gate input{width:100%;margin:12px 0;padding:9px 10px;border:1px solid var(--edge);border-radius:2px;background:var(--field);font-size:18px;text-align:center;letter-spacing:4px}
+.gate .err{color:var(--cut);min-height:1.4em;margin:6px 0 0;font-size:12px}
+body.locked .wrap{display:none}
 </style>
 </head>
 <body class="locked">
-<div class="gate" id="gate"><form id="gateForm" autocomplete="off">
-  <h1 style="font-size:22px">Meadow Mixer Sound Board</h1>
-  <p class="sub" style="margin:0">Enter the pass code Bryce gave you.</p>
+<div class="gate" id="gate"><form id="gateForm" class="pnl" autocomplete="off">
+  <h1>Sound Board</h1>
+  <p class="hint" style="margin:0">Enter the pass code Bryce gave you.</p>
   <input id="gateCode" type="password" inputmode="numeric" maxlength="12" aria-label="Pass code" autofocus>
-  <button class="btn main" type="submit">Open</button>
+  <button class="nb wide" type="submit">Open</button>
   <p class="err" id="gateErr"></p>
 </form></div>
+<div class="wrap">
+<aside class="side left">
+  <section class="pnl"><h3>Music is hearing</h3><div class="kv" id="hearKv"></div></section>
+  <section class="pnl"><h3>Go to page</h3><p class="hint">Plays the farm the way it sounds on that Journal page.</p><div class="btns pages" id="goPages"></div></section>
+  <section class="pnl"><h3>Hold &amp; fire</h3>
+    <div class="ctl"><span>Era</span><select id="eraSel" aria-label="Era"><option value="follow">Follow page</option><option value="farm">Farm days</option><option value="iron">Iron age</option></select></div>
+    <div class="ctl"><span>Music</span><input type="range" min="0" max="100" value="80" data-mix="music" aria-label="Music level"></div>
+    <div class="ctl"><span>Nature</span><input type="range" min="0" max="100" value="80" data-mix="nature" aria-label="Nature level"></div>
+    <div class="ctl"><span>Water</span><input type="range" min="0" max="100" value="80" data-mix="water" aria-label="Water level"></div>
+    <div class="ctl"><span>Effects</span><input type="range" min="0" max="100" value="80" data-mix="effects" aria-label="Effects level"></div>
+    <div class="ctl"><span>Groove</span><div><button class="nb" id="grooveBtn" aria-pressed="false">Off</button></div></div>
+    <div class="ctl" style="align-items:start"><span style="padding-top:6px">Fire</span><div class="btns" id="fireBtns"></div></div>
+    <button class="nb wide" id="stopAll">Stop everything</button>
+  </section>
+</aside>
 <main>
-  <h1>Meadow Mixer Sound Board</h1>
-  <p class="sub">Every sound in the game, one at a time. Built from Version 5.1 of the game, so these are the real sounds.</p>
-  <div class="how">
+  <section class="pnl title"><h1>Meadow Mixer</h1><p>Sound board · built from Version 6.6</p></section>
+  <div class="how pnl">
     <b>How to use it</b>
     <ol>
-      <li>Press ▶ on any row to hear it. Press again to stop. You can play several at once to hear how they sit together.</li>
+      <li>Press ▶ on any row to hear it. Press again to stop. Play several at once to hear how they sit together.</li>
       <li>Mark each one <b>Keep</b>, <b>Cut</b> or <b>Swap</b>, and nudge its volume with − and +. Add a note if you like.</li>
+      <li>Drop your own songs in <b>Files</b>, and choose what plays on each page in <b>What plays when</b>.</li>
       <li>When you're done, press <b>Copy my picks</b> at the bottom and send the text to Bryce.</li>
     </ol>
-    <p class="small">Your picks stay in this browser, so you can come back later.</p>
   </div>
-
-  <div class="bar">
-    <button class="btn main" id="stopAll">■ Stop all</button>
-    <span class="tog" role="group" aria-label="Era">
-      <button id="eraFarm" aria-pressed="true">Farm days</button><button id="eraIron" aria-pressed="false">Iron age</button>
-    </span>
-    <label class="chk"><input type="checkbox" id="groove"> Play over the base groove</label>
-    <span class="count" id="count">0 of 0 marked</span>
-  </div>
-
+  <div class="bar pnl"><span class="small">Your picks stay in this browser, so you can come back later.</span><span class="count" id="count">0 of 0 marked</span></div>
   <div id="list"></div>
-
-  <div class="out">
-    <h2 style="margin-top:0">Your picks</h2>
-    <p class="secnote">This is what Bryce gets. It fills in as you mark rows.</p>
+  <div class="out pnl">
+    <h3>Your picks</h3>
+    <p class="hint">This is what Bryce gets. It fills in as you mark rows and plan pages.</p>
     <textarea id="summary" readonly></textarea>
-    <p><button class="btn main" id="copy">Copy my picks</button> <button class="btn" id="clear">Clear all picks</button> <span class="small" id="copied"></span></p>
+    <p class="btns" style="margin:8px 0 0"><button class="nb" id="copy">Copy my picks</button> <button class="nb amb" id="clear">Clear all picks</button> <span class="small" id="copied"></span></p>
   </div>
 </main>
+<aside class="side right">
+  <section class="pnl"><h3>Files <span class="bpm">BPM <b id="bpmOut">64</b></span></h3>
+    <label class="drop" id="drop">Drop songs or stems here, or <u>pick files</u><input type="file" id="fileIn" accept="audio/*,video/mp4,.mp4,.m4a,.mp3,.wav,.ogg" multiple hidden></label>
+    <div id="files"></div>
+    <p class="hint" style="margin:8px 0 0">Files stay on this computer. To get one into the game, send it to Bryce.</p>
+  </section>
+  <section class="pnl"><h3>What plays when</h3><p class="hint">Choose what each Journal page and moment should play. It goes into your picks for Bryce, who puts it in the game.</p><div id="plan"></div></section>
+</aside>
+</div>
 <script>
 'use strict';
 // ---- game clock, matching the game ----
@@ -342,7 +374,7 @@ function initAudio(){
   ws.curve = cv; ws.oversample = '2x'; const dlp = c.createBiquadFilter(); dlp.type = 'lowpass'; dlp.frequency.value = 2800;
   const dout = c.createGain(); dout.gain.value = .13; R.distIn.connect(ws); ws.connect(dlp); dlp.connect(dout); dout.connect(R.ch.music.g); dout.connect(ms);
   R.white = noiseBuf(c, false);
-  REAL = R; A = rowGraph();
+  REAL = R; A = rowGraph(); if (typeof applyMix === 'function') applyMix();
   next = c.currentTime + .15;
   setInterval(tick, 25);
   if (c.state !== 'running') c.resume();
@@ -387,7 +419,7 @@ function step(i, t){
   const bar = Math.floor(i / 8), st = i % 8, ch = PROG[bar % 4];
   if (i % 64 === 0 || !MOTIF) genMotifNow();
   const run = new Set(playing);
-  if (document.getElementById('groove').checked && playing.size)
+  if (GROOVE && playing.size)
     for (const r of ROWS) if (r.groove === 'both' || r.groove === ERA) run.add(r.id);
   for (const id of run){ const r = BYID[id]; if (!r.loop) continue; A = rowA(r); try { r.loop(st, bar, ch, t, i); } catch (e) { console.error(r.id, e); } }
   while (queued.length){ const r = queued.shift(); A = rowA(r); try { r.once(t, ch); } catch (e) { console.error(r.id, e); } }
@@ -399,8 +431,7 @@ function setEra(e){
   BPM = iron ? 62 : 64; SPB = 60 / BPM; STEP = SPB / 2; SWING = iron ? .04 : .17;
   SCALE = iron ? SCALE_R : SCALE_L; PROG = iron ? PROG_R : PROG_L; MOTIF = null;
   for (const r of ROWS) if (r.A) r.A.bus.frequency.value = iron ? 4200 : 2400;
-  document.getElementById('eraFarm').setAttribute('aria-pressed', String(!iron));
-  document.getElementById('eraIron').setAttribute('aria-pressed', String(iron));
+  if (typeof paintHear === 'function') paintHear();
 }
 
 // ---- page ----
@@ -431,7 +462,7 @@ function paint(id){
 function paintPlay(id){ const el = document.getElementById('r-' + id), on = playing.has(id); el.classList.toggle('on', on); el.querySelector('.pl').textContent = on ? '■' : '▶'; }
 
 function summary(){
-  const lines = ['Meadow Mixer sound picks (' + 'Version 5.1' + ')', ''];
+  const lines = ['Meadow Mixer sound picks (' + 'Version 6.6' + ')', ''];
   const by = m => ROWS.filter(r => PICKS[r.id] && PICKS[r.id].mark === m);
   const one = r => { const p = PICKS[r.id], bits = [];
     if (p.db) bits.push((p.db > 0 ? 'louder ' : 'softer ') + Math.abs(p.db) + ' dB');
@@ -441,6 +472,8 @@ function summary(){
   const loose = ROWS.filter(r => PICKS[r.id] && !PICKS[r.id].mark && (PICKS[r.id].db || PICKS[r.id].note));
   if (loose.length){ lines.push('Other notes:'); loose.forEach(r => lines.push(one(r))); lines.push(''); }
   const marked = ROWS.filter(r => PICKS[r.id] && PICKS[r.id].mark).length;
+  const plan = PLAN_SLOTS.filter(([k]) => PLAN[k]);
+  if (plan.length){ lines.push('What plays when:'); plan.forEach(([k, label]) => lines.push('- ' + label + ': ' + (PLAN[k] === 'silence' ? 'Silence' : PLAN[k].replace(/^f:/, 'my file ')))); lines.push(''); }
   if (lines.length === 2) lines.push('Nothing marked yet.');
   document.getElementById('summary').value = lines.join('\n').trim();
   document.getElementById('count').textContent = marked + ' of ' + ROWS.length + ' marked';
@@ -450,10 +483,10 @@ list.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.play){
     initAudio(); const r = BYID[b.dataset.play];
-    if (r.once){ queued.push(r); const el = document.getElementById('r-' + r.id); el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 500); return; }
+    if (r.once){ queued.push(r); HEAR.last = r.name; paintHear(); const el = document.getElementById('r-' + r.id); el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 500); return; }
     if (playing.has(r.id)){ playing.delete(r.id); if (r.bed) stopBed(r); }
-    else { playing.add(r.id); if (r.bed) startBed(r); }
-    paintPlay(r.id); return;
+    else { playing.add(r.id); if (r.bed) startBed(r); HEAR.last = r.name; }
+    paintPlay(r.id); paintHear(); return;
   }
   const id = b.dataset.id; if (!id) return; const p = pk(id);
   if (b.dataset.mark){ p.mark = p.mark === b.dataset.mark ? '' : b.dataset.mark; }
@@ -461,15 +494,105 @@ list.addEventListener('click', e => {
   savePicks(); paint(id); summary();
 });
 list.addEventListener('input', e => { const id = e.target.dataset.note; if (!id) return; pk(id).note = e.target.value.slice(0, 300); savePicks(); summary(); });
-document.getElementById('stopAll').onclick = () => { for (const id of [...playing]){ playing.delete(id); const r = BYID[id]; if (r.bed) stopBed(r); paintPlay(id); } };
-document.getElementById('eraFarm').onclick = () => setEra('farm');
-document.getElementById('eraIron').onclick = () => setEra('iron');
+function stopRows(){ for (const id of [...playing]){ playing.delete(id); const r = BYID[id]; if (r.bed) stopBed(r); paintPlay(id); } }
+document.getElementById('stopAll').onclick = () => { stopRows(); stopFiles(); HEAR.page = 0; paintPages(); paintHear(); };
 document.getElementById('copy').onclick = async () => {
   const ta = document.getElementById('summary'), msg = document.getElementById('copied');
   try { await navigator.clipboard.writeText(ta.value); msg.textContent = 'Copied. Paste it in a text or email to Bryce.'; }
   catch (e) { ta.removeAttribute('readonly'); ta.select(); try { document.execCommand('copy'); msg.textContent = 'Copied.'; } catch (e2) { msg.textContent = 'Select the text above and copy it.'; } ta.setAttribute('readonly', ''); }
 };
-document.getElementById('clear').onclick = () => { if (!confirm('Clear every pick and note?')) return; PICKS = {}; savePicks(); ROWS.forEach(r => paint(r.id)); summary(); };
+document.getElementById('clear').onclick = () => { if (!confirm('Clear every pick, note and page plan?')) return; PICKS = {}; savePicks(); PLAN = {}; savePlan(); renderPlan(); ROWS.forEach(r => paint(r.id)); summary(); };
+// ---- Tommy panels: what the board is hearing, page mixes, holds, files and the page plan ----
+let GROOVE = false;
+const HEAR = { page: 0, last: '' };
+const MIX = { music: .8, nature: .8, water: .8, effects: .8 };
+const pageOf = r => { const m = /page (\d+)/.exec(r.from || ''); return m ? +m[1] : 0; };
+function paintHear(){
+  const el = document.getElementById('hearKv'); if (!el) return;
+  const nf = FILES.filter(f => f.audio && !f.audio.paused).length;
+  const kv = [['Page', HEAR.page ? 'Journal ' + HEAR.page : '-'], ['Era', ERA === 'iron' ? 'Iron age' : 'Farm days'], ['Tempo', BPM + ' bpm'], ['Groove', GROOVE ? 'on' : 'off'], ['Playing', playing.size + (nf ? ' + ' + nf + ' file' + (nf > 1 ? 's' : '') : '')], ['Last', HEAR.last || '-']];
+  el.innerHTML = kv.map(([k, v]) => `<span>${k}</span><b>${esc(v)}</b>`).join('');
+  const bo = document.getElementById('bpmOut'); if (bo) bo.textContent = BPM;
+}
+function paintPages(){ for (const b of document.querySelectorAll('#goPages .nb')) b.setAttribute('aria-pressed', String(+b.dataset.page === HEAR.page)); }
+function eraFor(n){ const v = document.getElementById('eraSel').value; return v === 'follow' ? (n >= 5 ? 'iron' : 'farm') : v; }
+function playPage(n){
+  initAudio(); stopRows(); setEra(eraFor(n));
+  for (const r of ROWS){
+    let on = false;
+    if (r.sec === 'base') on = r.id === 'shimmer' ? n >= 3 : r.from === 'Farm days' ? ERA === 'farm' : r.from === 'Iron age' ? ERA === 'iron' : true;
+    else if (r.sec === 'up') on = pageOf(r) > 0 && pageOf(r) <= n;
+    else if (r.bed === 'wind' || r.bed === 'brook') on = true;
+    if (on && !r.once){ playing.add(r.id); if (r.bed) startBed(r); paintPlay(r.id); }
+  }
+  HEAR.page = n; HEAR.last = 'Page ' + n + ' mix'; paintPages(); paintHear();
+}
+document.getElementById('goPages').innerHTML = Array.from({ length: 12 }, (_, i) => `<button class="nb" data-page="${i + 1}" aria-pressed="false" aria-label="Play Journal page ${i + 1}">${i + 1}</button>`).join('');
+document.getElementById('goPages').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (!b) return; const n = +b.dataset.page; if (HEAR.page === n){ stopRows(); HEAR.page = 0; paintPages(); paintHear(); } else playPage(n); });
+document.getElementById('eraSel').addEventListener('change', e => { const v = e.target.value; if (v !== 'follow') setEra(v); else if (HEAR.page) setEra(HEAR.page >= 5 ? 'iron' : 'farm'); if (HEAR.page) playPage(HEAR.page); });
+for (const inp of document.querySelectorAll('[data-mix]')) inp.addEventListener('input', () => { MIX[inp.dataset.mix] = inp.value / 100; applyMix(); });
+function applyMix(){ if (!REAL) return; const now = REAL.ctx.currentTime; for (const k in MIX) if (REAL.ch[k]) REAL.ch[k].g.gain.setTargetAtTime(curve(MIX[k]), now, .05); }
+document.getElementById('grooveBtn').addEventListener('click', e => { GROOVE = !GROOVE; e.currentTarget.setAttribute('aria-pressed', String(GROOVE)); e.currentTarget.textContent = GROOVE ? 'On' : 'Off'; paintHear(); });
+const FIRE = ['beatfound', 'grain', 'built', 'payout', 'whistle', 'thunder', 'lute', 'horn'].filter(id => BYID[id]);
+document.getElementById('fireBtns').innerHTML = FIRE.map(id => `<button class="nb amb" data-fire="${id}">${esc(BYID[id].name.replace(/ chime$/, '').replace(/^Traveler’s /, ''))}</button>`).join('');
+document.getElementById('fireBtns').addEventListener('click', e => { const b = e.target.closest('[data-fire]'); if (!b) return; initAudio(); applyMix(); const r = BYID[b.dataset.fire]; queued.push(r); HEAR.last = r.name; paintHear(); });
+
+// files: kept in this browser (IndexedDB), played with plain audio players
+let FILES = [], DB = null;
+function dbOpen(){ return new Promise(res => { try { const q = indexedDB.open('mm-sb-files', 1); q.onupgradeneeded = () => q.result.createObjectStore('f', { keyPath: 'id' }); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); } }); }
+function dbAll(){ return new Promise(res => { if (!DB) return res([]); try { const q = DB.transaction('f').objectStore('f').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); } catch (e) { res([]); } }); }
+function dbPut(f){ try { DB && DB.transaction('f', 'readwrite').objectStore('f').put(f); } catch (e) {} }
+function dbDel(id){ try { DB && DB.transaction('f', 'readwrite').objectStore('f').delete(id); } catch (e) {} }
+function stopFiles(){ for (const f of FILES) if (f.audio){ f.audio.pause(); f.audio.currentTime = 0; } renderFiles(); }
+function renderFiles(){
+  const el = document.getElementById('files'); if (!el) return;
+  el.innerHTML = FILES.map(f => { const on = f.audio && !f.audio.paused; return `<div class="file${on ? ' on' : ''}"><button class="pl" data-fplay="${f.id}" aria-label="Play ${esc(f.name)}">${on ? '■' : '▶'}</button><span class="fn" title="${esc(f.name)}">${esc(f.name)}</span><button class="nb" data-floop="${f.id}" aria-pressed="${!!f.loop}">Loop</button><button class="nb amb" data-fdel="${f.id}" aria-label="Remove ${esc(f.name)}">×</button></div>`; }).join('') || '<p class="hint" style="margin:8px 0 0">No files yet.</p>';
+  renderPlan(); paintHear();
+}
+function addFiles(list){
+  for (const file of list){
+    if (!/^(audio|video)\//.test(file.type) && !/\.(mp3|wav|ogg|m4a|mp4|aac|flac)$/i.test(file.name)) continue;
+    if (file.size > 80e6){ alert(file.name + ' is over 80 MB. Send that one straight to Bryce.'); continue; }
+    const f = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: file.name.slice(0, 80), type: file.type, blob: file, loop: false };
+    FILES.push(f); dbPut({ id: f.id, name: f.name, type: f.type, blob: f.blob, loop: f.loop });
+  }
+  renderFiles();
+}
+const dropEl = document.getElementById('drop'), fileIn = document.getElementById('fileIn');
+fileIn.addEventListener('change', () => { addFiles([...fileIn.files]); fileIn.value = ''; });
+dropEl.addEventListener('dragover', e => { e.preventDefault(); dropEl.classList.add('over'); });
+dropEl.addEventListener('dragleave', () => dropEl.classList.remove('over'));
+dropEl.addEventListener('drop', e => { e.preventDefault(); dropEl.classList.remove('over'); addFiles([...(e.dataTransfer && e.dataTransfer.files || [])]); });
+document.getElementById('files').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const id = b.dataset.fplay || b.dataset.floop || b.dataset.fdel, f = FILES.find(x => x.id === id); if (!f) return;
+  if (b.dataset.fplay){
+    if (!f.audio){ f.url = URL.createObjectURL(f.blob); f.audio = new Audio(f.url); f.audio.addEventListener('ended', renderFiles); }
+    f.audio.loop = !!f.loop;
+    if (f.audio.paused){ f.audio.play().catch(() => alert('This browser can’t play ' + f.name + '.')); HEAR.last = f.name; } else f.audio.pause();
+  }
+  if (b.dataset.floop){ f.loop = !f.loop; if (f.audio) f.audio.loop = f.loop; dbPut({ id: f.id, name: f.name, type: f.type, blob: f.blob, loop: f.loop }); }
+  if (b.dataset.fdel){ if (!confirm('Remove ' + f.name + ' from this board?')) return; if (f.audio) f.audio.pause(); if (f.url) URL.revokeObjectURL(f.url); FILES = FILES.filter(x => x !== f); dbDel(f.id); }
+  setTimeout(renderFiles, 30);
+});
+
+// the plan: what each page and moment should play
+const PLAN_K = 'mm-soundboard-plan-v1';
+const PLAN_SLOTS = Array.from({ length: 12 }, (_, i) => ['p' + (i + 1), 'Journal page ' + (i + 1)]).concat([['title', 'Title screen'], ['night', 'Night'], ['raid', 'Raid'], ['train', 'Riding the train'], ['fog', 'Fog walk'], ['visit', 'Visiting a friend']]);
+let PLAN = {}; try { PLAN = JSON.parse(localStorage.getItem(PLAN_K) || '{}') || {}; } catch (e) { PLAN = {}; }
+function savePlan(){ try { localStorage.setItem(PLAN_K, JSON.stringify(PLAN)); } catch (e) {} }
+function renderPlan(){
+  const el = document.getElementById('plan'); if (!el) return;
+  const names = FILES.map(f => f.name);
+  el.innerHTML = PLAN_SLOTS.map(([k, label], i) => {
+    const cur = PLAN[k] || '', extra = cur.startsWith('f:') && !names.includes(cur.slice(2)) ? [cur.slice(2) + ' (not on this computer)'] : [];
+    const opts = [['', 'Game music'], ['silence', 'Silence']].concat(names.map(n => ['f:' + n, n]), extra.map(n => [cur, n]));
+    return `<div class="planrow${i === 12 ? ' sep' : ''}"><span>${esc(label.replace('Journal page', 'Page'))}</span><select data-plan="${k}" aria-label="${esc(label)}">${opts.map(([v, t]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
+  }).join('');
+}
+document.getElementById('plan').addEventListener('change', e => { const k = e.target.dataset.plan; if (!k) return; if (e.target.value) PLAN[k] = e.target.value; else delete PLAN[k]; savePlan(); summary(); });
+dbOpen().then(async db => { DB = db; FILES = (await dbAll()).map(f => ({ id: f.id, name: f.name, type: f.type, blob: f.blob, loop: !!f.loop })); renderFiles(); });
+renderPlan(); paintHear();
 ROWS.forEach(r => paint(r.id)); summary();
 
 // ---- pass code: only keeps casual visitors out, it is checked in the page ----
