@@ -457,8 +457,9 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
     <button class="tmus" id="tMusic" type="button" aria-pressed="true">Music on</button>
-    <p class="tver">Version 8.1</p>
-    <div class="tnew" id="whatsNew"><b>New in Version 8.1</b><ul>
+    <p class="tver">Version 8.2</p>
+    <div class="tnew" id="whatsNew"><b>New in Version 8.2</b><ul>
+      <li>Clear trees anywhere. In Farm builds, pick Clear trees and mark trees or brush on the farm or out in the wild. The traveler cuts a way through, so you can go around rivers and lakes.</li>
       <li>The traveler has health in fights now. Five hits and the traveler faints, drops a little grain and wakes up at the farmhouse, then heals between raids.</li>
       <li>Once you have beehives, the bees now and then chase a neighbor or the traveler around.</li>
       <li>Settings opens right here on the title screen, fits any window, and has Audio, Graphics, Controls and Aesthetic sections.</li>
@@ -1778,8 +1779,8 @@ function doJob(j){
     return;
   }
   if (j.kind === 'chop'){
-    if (tileAt(j.gx, j.gy) !== 'T') return;
-    trav.chop = { gx: j.gx, gy: j.gy, t0: T, until: T + 2.1, hits: 0, dir: ctr(j.gx, j.gy)[0] >= trav.x ? 1 : -1 };
+    const tt = tileAt(j.gx, j.gy); if (tt !== 'T' && !(j.axe && tt === 'b')) return;
+    trav.chop = { gx: j.gx, gy: j.gy, t0: T, until: T + (tt === 'b' ? 1.2 : 2.1), hits: 0, dir: ctr(j.gx, j.gy)[0] >= trav.x ? 1 : -1, axe: !!j.axe };
     return;
   }
   const t = tileAt(j.gx, j.gy), [cx, cy] = ctr(j.gx, j.gy);
@@ -1933,17 +1934,50 @@ function chopTick(a = trav){
     chopSnd();
   }
   if (T >= c.until){
-    const k = c.gx + ',' + c.gy; a.chop = null;
-    if (!state.chopped.includes(k)) state.chopped.push(k); save();
+    const k = c.gx + ',' + c.gy, out = !inFarm(c.gx, c.gy); a.chop = null;
+    if (c.axe){ const i = AXEQ.findIndex(q => q[0] === c.gx && q[1] === c.gy); if (i >= 0) AXEQ.splice(i, 1); state.grain = Math.max(0, state.grain - 1); setGrain(); if (decoMode && decoMode.kind === 'axe') decoUI(); if (!AXEQ.length && !nudged.axeDone){ nudged.axeDone = true; toast('All the marked trees are down.'); } }
+    if (out) axeCut(c.gx, c.gy); else if (!state.chopped.includes(k)) state.chopped.push(k); save();
     for (let i = 0; i < 14; i++) spawn({ kind:'dust', x: cx + rnd(-10, 10), y: cy - rnd(0, 16), vx: rnd(-16, 16), vy: rnd(-26, -8), life: rnd(.6, 1.1), max: 1.1 });
     for (let i = 0; i < 10; i++) spawn({ kind:'leaf', x: cx + rnd(-10, 10), y: cy - rnd(8, 24), vx: rnd(-8, 8), vy: rnd(2, 8), life: 2.4, max: 2.4, s: Math.random() * 6, c: Math.random() < .6 ? '#9cc25a' : '#5c9a45' });
-    fellSnd(); buildMap(); buildObjects(); a.wait = a === trav ? .8 : rnd(1, 2.5);
+    fellSnd(); if (!out){ buildMap(); buildObjects(); } a.wait = a === trav ? .8 : rnd(1, 2.5);
     if (!fellTargets().length && !nudged.cleared){ nudged.cleared = true; toast('The new land is cleared.'); }
   }
 }
 function fellClaimed(gx, gy){
   const m = c => c && c.gx === gx && c.gy === gy;
   return m(trav.chop) || (trav.job && trav.job.kind === 'chop' && m(trav.job)) || folks.some(f => m(f.chop) || m(f.fell));
+}
+// 8.2 clear trees anywhere: mark trees and brush, on the farm or out in the wild, and the traveler cuts a way through
+const AXEQ = [];
+const inFarm = (gx, gy) => gx >= 0 && gy >= 0 && gx < NX && gy < NY;
+function axeOK(gx, gy){ const t = tileAt(gx, gy); return inFarm(gx, gy) ? t === 'T' : (t === 'T' || t === 'b') && !inOther(gx, gy, true); }
+function axeMark(gx, gy, toggle){
+  const i = AXEQ.findIndex(q => q[0] === gx && q[1] === gy);
+  if (i >= 0){ if (toggle){ AXEQ.splice(i, 1); decoUI(); } return; }
+  if (!axeOK(gx, gy)){ if (toggle) toast('Pick a tree or a patch of brush.'); return; }
+  if (AXEQ.length >= 80){ if (toggle) toast('That is plenty marked for now. Let the traveler catch up.'); return; }
+  AXEQ.push([gx, gy]); decoUI(); const [cx, cy] = ctr(gx, gy); burst(cx, cy - 8, 2, 'dust'); if (A && toggle) chime([79], .04);
+}
+function nextAxe(){
+  if (!AXEQ.length) return false;
+  if (state.grain < 1){ if (!nudged.axeBroke){ nudged.axeBroke = true; toast('Out of grain. Clearing picks up again once you have more.'); } return false; }
+  for (let i = AXEQ.length - 1; i >= 0; i--) if (!axeOK(AXEQ[i][0], AXEQ[i][1])) AXEQ.splice(i, 1);
+  const [sx, sy] = tileOf(trav), d = q => Math.abs(q[0] - sx) + Math.abs(q[1] - sy);
+  AXEQ.sort((a, c2) => d(a) - d(c2));
+  let tries = 0;
+  for (const q of AXEQ){ if (fellClaimed(q[0], q[1])) continue; if (startJob({ kind:'chop', gx: q[0], gy: q[1], axe: true })) return true; if (++tries >= 4) break; }
+  if (AXEQ.length && !nudged.axeFar){ nudged.axeFar = true; toast('The traveler can’t reach the marked trees yet. Mark the ones next to open ground first.'); }
+  return false;
+}
+function axeCut(gx, gy){
+  const m = me(); if (!m.wild) m.wild = {}; const a = adOrigin(), mo = myOrigin(), add = [];
+  const put = (x, y, v) => { const lx = x + a[0] - mo[0], ly = y + a[1] - mo[1]; if (inFarm(lx, ly)) return; const k = wkey(lx, ly); if ((m.wild[k] || 0) < v){ m.wild[k] = v; add.push([lx, ly, v]); } };
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) put(gx + dx, gy + dy, 1);
+  put(gx, gy, 2); save(); wildSend(add); worldRebuild(true);
+}
+function axeMarks(){
+  if (!AXEQ.length) return;
+  for (const [gx, gy] of AXEQ){ const [x, y] = ctr(gx, gy), X = Math.round(x), Y = Math.round(y) - 17 + ((T * 2 + gx) % 2 | 0); rect(X - 3, Y - 1, 7, 4, '#2a1d14'); rect(X - 2, Y, 5, 2, '#e0503a'); px(X - 2, Y + 2, '#c0402a'); px(X + 2, Y + 2, '#a8301e'); }
 }
 function nextFell(){
   const [sx, sy] = tileOf(trav);
@@ -1971,7 +2005,7 @@ function travTick(dt){
     else if (jobs.length){ while (jobs.length && !startJob(jobs.shift())); }
     else if (padHold()){}
     else if (trav.manualT > T){ trav.route = []; }
-    else { trav.wait -= dt; if (trav.wait <= 0 && !intro && nextFell()){} else if (trav.wait <= 0){ const [sx, sy] = tileOf(trav); if (!routeTo(trav, wanderGoal(sx, sy), 7)) trav.wait = 2; } }
+    else { trav.wait -= dt; if (trav.wait <= 0 && !intro && (nextAxe() || nextFell())){} else if (trav.wait <= 0){ const [sx, sy] = tileOf(trav); if (!routeTo(trav, wanderGoal(sx, sy), 7)) trav.wait = 2; } }
   } else stepAgent(trav, dt, (trav.job ? 2.5 : .75) * (perk('prophet') ? 2 : 1));
   placeAgent(trav);
   if (!trav.route.length && !trav.job && trav.wait <= 0) trav.wait = rnd(2, 5);
@@ -2331,7 +2365,7 @@ function draw(){
   }
   bulletsDraw();
   blit(frontC);
-  insideIcon(); buildBar(); lvPips(); placeGhost(); fGhost();
+  insideIcon(); buildBar(); axeMarks(); lvPips(); placeGhost(); fGhost();
   blit(edgeC);
   for (const c of edgeClouds){
     const x = c.x + Math.sin(T * .07 + c.s * 6.3) * 10, y = c.y + Math.sin(T * .05 + c.s * 4) * 3; if (!vis(x, y, c.r * 2 + 10)) continue;
@@ -4173,14 +4207,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 8.1 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 8.2 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 8.1, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 8.2, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -4752,6 +4786,9 @@ function renderFarmBuilds(ul, away){
   wl.innerHTML = `<div class="row"><b>Reshape the water</b><span class="chip">2 grain a tile</span></div><p>Dig new brook into open grass, or fill brook and pond back in to tidy the farm. Tap or drag. Bridges and the wharf stay put.</p><div class="hintrow">` +
     `<button class="hintbtn" type="button" data-deco="wd" ${state.grain < 2 ? 'disabled' : ''}>Dig water</button><button class="hintbtn" type="button" data-deco="wf" ${state.grain < 2 ? 'disabled' : ''}>Fill in water</button></div>`;
   ul.appendChild(wl);
+  const al = document.createElement('li'); al.className = 'jitem';
+  al.innerHTML = `<div class="row"><b>Clear trees</b><button class="buy" type="button" data-deco="axe">Choose</button></div><p>Mark trees and brush on the farm or out in the wild, and the traveler cuts a way through, nearest first. Use it to go around rivers and lakes. 1 grain a tree.</p>`;
+  ul.appendChild(al);
   const ml = document.createElement('li'); ml.className = 'jitem';
   ml.innerHTML = `<div class="row"><b>Move something</b><button class="buy" type="button" data-deco="mv">Choose</button></div><p>Tap a field, silo, barn, mill or Journal building, then pick its new spot. Moving is free.</p>`;
   ul.appendChild(ml);
@@ -4771,6 +4808,7 @@ function decoUI(){
   decoBar.hidden = false;
   const k = decoMode.kind, c = decoCost(k);
   decoTxt.textContent = k === 'rm' ? 'Tap something you built on the farm to take it down.' : k === 'mv' ? `Tap a field, silo, barn, mill or building to move it. A move costs ${MOVE_F} grain, ${MOVE_J} for a village building.`
+    : k === 'axe' ? `Tap or drag over trees and brush to mark them. The traveler clears the nearest first, 1 grain a tree. ${AXEQ.length} marked, ${state.grain} grain left. Tap a mark to take it off.`
     : k === 'wd' ? `Tap or drag over open grass to dig water. 2 grain a tile, ${state.grain} left.` : k === 'wf' ? `Tap or drag over brook or pond to fill it in. 2 grain a tile, ${state.grain} left.`
     : PATHS.has(k) ? `Tap or drag to lay ${decoName(k).toLowerCase()}. ${c} grain a tile, ${state.grain} left. Shift-drag or two fingers to look around.`
     : `Tap open grass to place a ${decoName(k).toLowerCase()}. 1 grain each, ${state.grain} left.`;
@@ -4790,6 +4828,7 @@ let paintDirty = 0;
 function decoPaint(gx, gy){
   if (!decoMode) return; const kind = decoMode.kind, k = gx + ',' + gy, cur = state.deco[k], cost = decoCost(kind);
   if (WATER_T.has(kind)){ waterEdit(gx, gy, kind, false); return; }
+  if (kind === 'axe'){ axeMark(gx, gy, false); return; }
   if (!PATHS.has(kind) || cur === kind || state.grain < cost) return;
   if (cur && !PATHS.has(cur)) return;
   if (!cur && !decoFree(gx, gy)) return;
@@ -4831,6 +4870,7 @@ function decoTap(gx, gy){
     toast('Nothing there that can move. Try a field, silo, barn, mill or building.'); return;
   }
   if (WATER_T.has(decoMode.kind)){ waterEdit(gx, gy, decoMode.kind, true); return; }
+  if (decoMode.kind === 'axe'){ axeMark(gx, gy, true); return; }
   if (cur === decoMode.kind){ delete state.deco[k]; buildMap(); renderStatic(); save(); burst(cx, cy - 4, 4, 'dust'); decoUI(); return; }
   const cost = decoCost(decoMode.kind);
   if (cur && PATHS.has(cur) && PATHS.has(decoMode.kind)){ if (state.grain < cost){ toast('Out of grain for now.'); return; } state.deco[k] = decoMode.kind; state.grain -= cost; buildMap(); renderStatic(); setGrain(); save(); decoUI(); burst(cx, cy - 4, 4, 'spark'); return; }
@@ -5465,7 +5505,7 @@ cv.addEventListener('pointerdown', e => {
   }
   try { cv.setPointerCapture(e.pointerId); } catch (err) {}
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (ptrs.size === 1){ drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, at: A ? A.ctx.currentTime : 0 }; pinch = null; if (placing){ const q = toBuf(e); drag.site = siteDragHit(q.bx, q.by); } if (fplace){ const q = toBuf(e); drag.fsite = fDragHit(q.bx, q.by); } if (decoMode && (PATHS.has(decoMode.kind) || WATER_T.has(decoMode.kind)) && !e.shiftKey){ drag.paint = true; drag.last = ''; } }
+  if (ptrs.size === 1){ drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, at: A ? A.ctx.currentTime : 0 }; pinch = null; if (placing){ const q = toBuf(e); drag.site = siteDragHit(q.bx, q.by); } if (fplace){ const q = toBuf(e); drag.fsite = fDragHit(q.bx, q.by); } if (decoMode && (PATHS.has(decoMode.kind) || WATER_T.has(decoMode.kind) || decoMode.kind === 'axe') && !e.shiftKey){ drag.paint = true; drag.last = ''; } }
   else if (ptrs.size === 2){ drag = null; cv.classList.remove('drag'); const [p1, p2] = [...ptrs.values()]; pinch = { d: Math.max(20, Math.hypot(p1.x - p2.x, p1.y - p2.y)), z: cam.z, mx: (p1.x + p2.x) / 2, my: (p1.y + p2.y) / 2 }; }
 });
 // 7.4 hover a building for a moment to see its name and what it does
@@ -5560,7 +5600,7 @@ if (state.introSeen){
   row('Curiosities', `${Object.keys(state.finds || {}).length} of ${FINDS.length}`);
 }
 // a new version on the site: offer a reload, with the farm saved first
-const GAME_VER = 'Version 8.1'.replace('Version ', '');
+const GAME_VER = 'Version 8.2'.replace('Version ', '');
 let verSeen = '';
 function verCheck(){
   if (typeof fetch !== 'function' || !/^https?:/.test(location.protocol)) return;
@@ -7905,9 +7945,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 8.1, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 8.2, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 8.1' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 8.2' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
