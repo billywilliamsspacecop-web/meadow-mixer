@@ -368,7 +368,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 5.4</p>
+    <p class="tver">Version 5.5</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -1897,6 +1897,7 @@ function update(dt){
   const L = state.levels;
   const duetUp = !intro && state.flavor !== 'b' && !me().beats.duet && A && state.all && L.music >= .4 && L.water >= .4;
   if (duetUp && Math.abs(L.music - L.water) > .1 && !nudged.duetClose && Math.abs(L.music - L.water) < .3){ nudged.duetClose = true; tipEl.textContent = 'The brook is humming along. Bring the two closer together…'; }
+  if (!intro && !(A && state.all) && !nudged.allOff) for (const bt of BEATS){ if (bt.hold && !me().beats[bt.id] && bt.page <= me().page && bt.test(L)){ nudged.allOff = true; tipEl.textContent = A ? 'Turn All sound on in the Mixer. Hidden beats only answer when the radio is playing.' : 'Tap the farm to start the sound first. Hidden beats only answer when the radio is playing.'; break; } }
   if (!intro && A && state.all) for (const bt of BEATS){
     if (!bt.hold || me().beats[bt.id] || bt.page > me().page) continue;
     if (bt.test(L)){
@@ -3628,14 +3629,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 5.4 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 5.5 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 5.4, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 5.5, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -4002,7 +4003,7 @@ function renderJournal(){
   if (away){ const li = document.createElement('li'); li.className = 'jitem away'; li.innerHTML = `<p>You’re visiting. These beats and errands are from your own Journal, page ${bp + 1}. What you find here waits for you at home.</p>`; bl.appendChild(li); }
   for (const bt of pageBeats(bp)){
     const f = !!m.beats[bt.id], li = document.createElement('li'); li.className = 'jitem' + (f ? '' : ' hidden');
-    const lv = away ? 0 : state.hints[bt.id] || 0;
+    const lv = away ? 0 : bp === 0 ? 2 : state.hints[bt.id] || 0;
     li.innerHTML = `<div class="row"><b>${f ? bt.name : 'Undiscovered beat'}</b><span class="chip${f ? ' found' : ''}">${f ? 'Found' : 'Hidden'}</span></div>` +
       (f ? `<p>${bt.done}</p>` : `<p>${bt.hints[0]}</p>` + (lv >= 1 ? `<p class="h2">${bt.hints[1]}</p>` : '') + (lv >= 2 ? `<p class="h2 ob">${bt.obvious}</p>` : '') +
         (lv < 2 && !away ? '<div class="hintrow">' + (lv < 1 ? `<button class="hintbtn" type="button" data-hint="${bt.id}" data-lvl="1" data-cost="1" ${state.grain < 1 ? 'disabled' : ''}>Another hint · 1 grain</button>` : '') +
@@ -5716,7 +5717,7 @@ function v3drawJournal(p){
   g.font = '16px ' + V3_FONT; g.fillStyle = soft; let y = v3wrap(g, P0.story, 24, 74, W - 48, 20) + 6;
   g.fillStyle = '#8a6542'; g.font = '15px ' + V3_FONT; g.fillText('BEATS', 24, y); y += 22;
   for (const bt of pageBeats(pg)){
-    const f = !!state.beats[bt.id], lv = state.hints[bt.id] || 0;
+    const f = !!state.beats[bt.id], lv = bt.page === 0 ? 2 : state.hints[bt.id] || 0;
     g.fillStyle = ink; g.font = '600 18px ' + V3_FONT; g.fillText(f ? bt.name : 'Undiscovered beat', 24, y);
     g.fillStyle = f ? '#4f7a3a' : '#8a7a5a'; g.font = '15px ' + V3_FONT; g.fillText(f ? 'Found' : 'Hidden', W - 24 - g.measureText(f ? 'Found' : 'Hidden').width, y + 2); y += 22;
     g.fillStyle = soft; g.font = '15px ' + V3_FONT;
@@ -5936,9 +5937,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 5.4, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 5.5, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 5.4' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 5.5' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
