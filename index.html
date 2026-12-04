@@ -368,7 +368,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 5.2</p>
+    <p class="tver">Version 5.3</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -2387,7 +2387,7 @@ function schedule(){
   if (A.next < c.currentTime - .05) A.next = c.currentTime + .05;
   const stp = Math.max(STEP, GRID_MIN);
   let guard = 0;
-  while (A.next < c.currentTime + .12 && guard++ < 8){ const t = A.next + (A.step % 2 ? stp * SWING : 0); A.grid.push(t); if (A.grid.length > 12) A.grid.shift(); stepping = true; try { step(A.step, t); } finally { stepping = false; } A.next += stp; A.step++; }
+  while (A.next < c.currentTime + .2 && guard++ < 10){ const t = A.next + (A.step % 2 ? stp * SWING : 0); A.grid.push(t); if (A.grid.length > 12) A.grid.shift(); stepping = true; try { step(A.step, t); } catch (e){ if (!A.err){ A.err = 1; console.warn('music step', e); } } finally { stepping = false; } A.next += stp; A.step++; }
 }
 function genMotif(){ const m = []; let d = 5; for (let s = 0; s < 16; s++){ if (Math.random() < (s % 2 ? .78 : .45)){ m.push(null); continue; } d += [-2,-1,-1,0,1,1,2][Math.random() * 7 | 0]; d = Math.max(2, Math.min(SCALE.length - 1, d)); m.push(d); } return m; }
 function step(i, t){
@@ -2398,7 +2398,7 @@ function step(i, t){
   if (jam) jamMusic(st, bar, chord, t);
   if (RESOLVE && st === 0){ pad(chord.slice(1, 4).map(n => n + 12), t, STEP * 8); for (let k = 0; k < 3; k++) bell(chord[1 + k] + 24, t + k * STEP * .5, .03); }
   if (i % 4 === 0){ A.beats.push(t); if (A.beats.length > 16) A.beats.shift(); if (bellCue()) bellTick(t); }
-  if (i % 64 === 0){ if (!A.motif) A.motif = genMotif(); else { const m = genMotif(); for (let k = 0; k < 5; k++){ const j = Math.random() * 16 | 0; A.motif[j] = m[j]; } } }
+  if (!A.motif) A.motif = genMotif(); else if (i % 64 === 0){ { const m = genMotif(); for (let k = 0; k < 5; k++){ const j = Math.random() * 16 | 0; A.motif[j] = m[j]; } } }
   if (rock){
     // the iron age: heavier drums, fuzz power chords, eighth-note bass
     // a heavy, slow stomp: everything on the quarter notes, nothing on the in-between eighths
@@ -3628,14 +3628,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 5.2 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 5.3 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 5.2, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 5.3, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -5936,9 +5936,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 5.2, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 5.3, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 5.2' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 5.3' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
