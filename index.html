@@ -369,7 +369,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 6.3</p>
+    <p class="tver">Version 6.4</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -437,7 +437,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
       <li class="savecode dev" id="devRow" hidden><div><b>Developer mode</b><p>Testing tools. Changes here save to your farm.</p></div>
         <div class="devtools"><select id="devPage" aria-label="Journal page"></select><button class="buy" type="button" data-dev="jump">Go to page</button><button class="buy" type="button" data-dev="finish">Finish this page</button></div>
         <div class="devtools"><button class="buy" type="button" data-dev="grain">+50 grain</button><button class="buy" type="button" data-dev="coal">+20 coal</button><button class="buy" type="button" data-dev="picks">+5 land picks</button><button class="buy" type="button" data-dev="land">Open all land</button></div>
-        <div class="devtools"><button class="buy" type="button" data-dev="raid">Start a raid</button><button class="buy" type="button" data-dev="raidH">Start a hard raid</button><button class="buy" type="button" data-dev="night">Day / night</button><button class="buy" type="button" data-dev="ending">Show ending</button><button class="buy" type="button" data-dev="off">Lock developer mode</button></div>
+        <div class="devtools"><button class="buy" type="button" data-dev="raid">Start a raid</button><button class="buy" type="button" data-dev="raidH">Start a hard raid</button><button class="buy" type="button" data-dev="train">Send a train</button><button class="buy" type="button" data-dev="night">Day / night</button><button class="buy" type="button" data-dev="ending">Show ending</button><button class="buy" type="button" data-dev="off">Lock developer mode</button></div>
         <div class="devtools"><button class="buy" type="button" data-dev="sound">Open the sound board</button></div><div class="devco"><b>Co-op testing</b><pre id="devCoop" class="devcoop">Not connected.</pre></div><div class="devtools"><button class="buy" type="button" data-dev="cMeet">Meet now</button><button class="buy" type="button" data-dev="cVisit">Visit friend</button><button class="buy" type="button" data-dev="cCall">Call friend over</button><button class="buy" type="button" data-dev="cHome">Head home</button></div><div class="devtools"><button class="buy" type="button" data-dev="cFind">Find friend</button><button class="buy" type="button" data-dev="cTo">Jump to friend</button><button class="buy" type="button" data-dev="cMe">Find me</button><button class="buy" type="button" data-dev="cTags" aria-pressed="false">Name tags</button></div><div class="devtools"><button class="buy" type="button" data-dev="cPing">Ping</button><button class="buy" type="button" data-dev="cLog">Copy co-op log</button></div><div class="devtools"><button class="buy" type="button" data-dev="wAll">Reveal world</button><button class="buy" type="button" data-dev="wFell">Fell grove to friend</button><button class="buy" type="button" data-dev="wPost">Go to trading post</button></div></li>
       <li class="savecode notes" id="notesRow" hidden><details id="notesBox"><summary><b>Notes</b><span>Your own notes, and a little message board.</span></summary>
         <div class="ntabs" role="tablist"><button class="buy" type="button" data-nt="mine" aria-pressed="true">My notes</button><button class="buy" type="button" data-nt="board" aria-pressed="false">Board</button><button class="buy" type="button" data-nt="claude" aria-pressed="false">For Claude</button></div>
@@ -659,7 +659,7 @@ const UPGRADES = [
   { id:'market',   page:3, name:'Open a market stall',desc:'Sells your extra produce for a grain every half minute. Adds accordion.', cost:5, needs:'bell' },
   { id:'well',     page:3, name:'Dig a village well', desc:'Fresh water for everyone, so crops grow a bit faster. Adds deep drops on the beat.', cost:4, needs:null },
   { id:'factory',  page:4, name:'Build a mill works', desc:'A brick factory. Every harvest gives one more grain, but it puffs smog. Adds chugging guitars.', cost:8, needs:'whistle' },
-  { id:'railway',  page:4, name:'Lay the railway',    desc:'A train rolls through now and then and drops off two grain. Adds driving hi-hats.', cost:7, needs:'groove' },
+  { id:'railway',  page:4, name:'Lay the railway',    desc:'A train rolls through now and then and drops off two grain. Tap it to ride. Adds driving hi-hats.', cost:7, needs:'groove' },
   { id:'lamps',    page:4, name:'Put up street lamps',desc:'Iron lamps for the village streets. Adds crash cymbals.', cost:5, needs:null },
   { id:'watertower',page:5, name:'Raise a water tower',desc:'Water on tap for the whole town, so crops grow faster. Adds a fuzz bass.', cost:8, needs:'storm' },
   { id:'townhall', page:5, name:'Build the town hall', desc:'A clock tower over the square. Adds a big bell and tom fills.', cost:10, needs:'quiet' },
@@ -1394,6 +1394,11 @@ function animal(a){
     const rows = CHICK, w = 4; for (let r = 0; r < rows.length; r++) for (let i = 0; i < w; i++){ const ch = rows[r][i]; if (ch === '.') continue; px(x - 2 + (f > 0 ? i : w - 1 - i), y - 4 + r + (ch !== 'd' && i >= 2 ? peck : 0), { r:'#d33a2c', w:'#f4efe4', o:'#e8a03a', d:'#c98a3a' }[ch]); } }
   else { rect(x - 3, y, 7, 1, 'rgba(8,20,10,.3)'); const rows = SHEEP, w = 7; for (let r = 0; r < rows.length; r++) for (let i = 0; i < w; i++){ const ch = rows[r][i]; if (ch === '.') continue; px(x - 3 + (f > 0 ? i : w - 1 - i), y - 4 + r, { w: (i + r) % 3 ? '#efeadf' : '#dcd5c6', k:'#2d2620', d:'#2d2620' }[ch]); } }
 }
+function haltSign(h){
+  const p = isoP(h + .5, 14.92), x = Math.round(p[0]), y = Math.round(p[1]);
+  rect(x - 7, y - 1, 15, 2, '#8a6a48'); rect(x - 7, y + 1, 15, 1, '#5e4630');
+  rect(x + 5, y - 13, 1, 13, '#3a2a1c'); rect(x + 1, y - 15, 9, 5, '#e8dcc4'); rect(x + 1, y - 15, 9, 1, '#9a2a20'); rect(x + 3, y - 13, 5, 1, '#5a4a3e'); rect(x + 3, y - 11, 4, 1, '#5a4a3e');
+}
 function trainCar(c){
   const g0 = c.gx, len = c.loco ? 1.5 : 1.3, gyA = 15.2, gyB = 15.8;
   const P = [isoP(g0, gyA), isoP(g0 + len, gyA), isoP(g0 + len, gyB), isoP(g0, gyB)], up = (p, z) => [p[0], p[1] - z];
@@ -1401,7 +1406,7 @@ function trainCar(c){
   // chassis and buffer beam
   poly([P[3], P[2], up(P[2], 3), up(P[3], 3)], '#26262a'); poly([P[2], P[1], up(P[1], 3), up(P[2], 3)], '#1c1c20');
   facePatch(P[2], P[1], .1, .9, 2, 3, '#8a2a20');
-  const wheels = c.loco ? [.18, .45, .72] : [.2, .8], spin = T * 9 + g0 * 3;
+  const wheels = c.loco ? [.18, .45, .72] : [.2, .8], spin = g0 * 6.5;
   for (const f of wheels){ const p = W(f, 0); circle(p[0], p[1] - 2, 2, '#1a1a1c'); px(p[0] + Math.round(Math.cos(spin) * 1.5), p[1] - 2 + Math.round(Math.sin(spin) * 1.5), '#b8b8b8'); px(p[0], p[1] - 2, '#6a6a6a'); }
   if (c.loco){
     const ro = Math.round(Math.sin(spin) * 1.5), a = W(.18, 0), z = W(.72, 0); line([a[0], a[1] - 2 + ro], [z[0], z[1] - 2 + ro], '#c0c0c0');
@@ -1461,15 +1466,18 @@ function actorList(){
   for (const c of critters) L.push({ k: c.k, a: c });
   for (const a of animals) L.push({ k: a.k, a, animal: true });
   if (train.on) for (const c of train.cars) L.push({ k: c.gx + 1.2 + 15.5, a: c, train: true });
+  if (trainHalts()) for (const h of [HALT_W, haltE()]) L.push({ k: h + 14 + .95, a: { h }, sign: true });
   for (const v of [barge, tram]) if (v.on) L.push({ k: v.k, a: v, veh: true });
   return L.sort((p, q) => p.k - q.k);
 }
-function drawActor(e){ if (e.grave) graveSprite(e.a); else if (e.walker) walker(e.a); else if (e.animal) animal(e.a); else if (e.train) trainCar(e.a); else if (e.veh) vehicle(e.a); else critter(e.a); }
+function drawActor(e){ if (e.sign) haltSign(e.a.h); else if (e.grave) graveSprite(e.a); else if (e.walker) walker(e.a); else if (e.animal) animal(e.a); else if (e.train) trainCar(e.a); else if (e.veh) vehicle(e.a); else critter(e.a); }
 
 /* ---------------- traveler, critters, camera ---------------- */
 const trav = { on:false, gx:3.5, gy:3.5, route:[], wait:2, x:0, y:0, k:0, step:false, t:0, job:null };
 const critters = [], jobs = []; let folks = [], animals = [];
-const train = { on:false, gx:-6, next:0, cars:[], paid:false };
+const train = { on:false, gx:-6, next:0, cars:[], paid:false, stopT:0, halt:-1, stopped:{} };
+const HALT_W = 2; const haltE = () => NX - 4; const trainHalts = () => !!state.upgrades.railway && NX >= 12 && NY > 16;
+function trainCoach(){ return train.on && train.cars.find(c => c.type === 'coach'); }
 let gmillAt = 0, siloAt = 0, rabbitAt = 0, millA = 0, showUntil = 0, showFocus = null, eggAt = 0, marketAt = 0, flash = 0;
 /* a found tune makes the farm celebrate for a few seconds, a different way each time */
 let party = null, tuneF = 0;
@@ -1509,6 +1517,7 @@ function travStart(){ trav.inside = null; trav.chop = null; trav.build = null; t
 function sameJob(a, c2){ return a && c2 && a.kind === c2.kind && a.gx === c2.gx && a.gy === c2.gy && a.who === c2.who; }
 function queueJob(j){
   if (!trav.on || trav.inside) return;
+  if (trav.onTrain){ toast('Riding the train. He hops off at the east halt.'); return; }
   if (sameJob(trav.job, j) || jobs.some(x => sameJob(x, j))) return;
   if (j.kind === 'go'){ for (let i = jobs.length - 1; i >= 0; i--) if (jobs[i].kind === 'go') jobs.splice(i, 1); if (trav.job && trav.job.kind === 'go'){ trav.job = null; trav.route = []; } }
   if (!trav.job && !trav.chop){ if (!startJob(j)) noReach(); }
@@ -1532,6 +1541,12 @@ function startJob(j){
 }
 function burst(x, y, n, kind, c){ for (let i = 0; i < n; i++) spawn({ kind, x: x + rnd(-6, 6), y: y - rnd(0, 8), vx: rnd(-16, 16), vy: rnd(-24, -6), life: rnd(.5, 1), max: 1, c, s: Math.random() * 6 }); }
 function doJob(j){
+  if (j.kind === 'board'){
+    trav.awaitTrain = true; trav.awaitUntil = T + 90;
+    if (train.on && train.stopT > T && train.halt === HALT_W) boardTrain();
+    else if (!nudged.waitTrain){ nudged.waitTrain = true; toast('Waiting at the west halt. Tap anywhere else to give up on the train.'); }
+    return;
+  }
   if (j.kind === 'chop'){
     if (tileAt(j.gx, j.gy) !== 'T') return;
     trav.chop = { gx: j.gx, gy: j.gy, t0: T, until: T + 2.1, hits: 0, dir: ctr(j.gx, j.gy)[0] >= trav.x ? 1 : -1 };
@@ -1707,6 +1722,8 @@ function nextFell(){
 }
 function travTick(dt){
   if (!trav.on) return;
+  if (trav.onTrain){ const c = trainCoach(); if (!c){ leaveTrain(false); return; } trav.gx = c.gx + .65; trav.gy = 15.5; trav.route = []; trav.t += dt; placeAgent(trav); trav.k = c.gx + 1.2 + 15.5 + .05; return; }
+  if (trav.awaitTrain){ if (trav.job || jobs.length || state.queued.length || T > trav.awaitUntil) trav.awaitTrain = false; else { trav.route = []; placeAgent(trav); return; } }
   if (trav.down > T){ trav.route = []; placeAgent(trav); return; }
   if (trav.inside){ if (state.queued.length) leaveInside(); else { insideTick(); return; } }
   if (trav.chop){ chopTick(); placeAgent(trav); return; }
@@ -1793,15 +1810,43 @@ function trainTick(dt){
   if (!state.upgrades.railway) return;
   if (!train.on){
     if (!train.next) train.next = T + 8;
-    if (T >= train.next){ train.on = true; train.gx = -7; train.paid = false; if (A) whistle(A.ctx.currentTime + .05); }
+    if (T >= train.next){ train.on = true; train.gx = -7; train.paid = false; train.stopT = 0; train.halt = -1; train.stopped = {}; if (A) whistle(A.ctx.currentTime + .05); }
     return;
   }
-  train.gx += 2.6 * dt;
+  if (train.stopT > T){ // standing at a halt
+    if (train.halt === HALT_W && (trav.awaitTrain || (trav.job && trav.job.kind === 'board')) && T < train.holdMax) train.stopT = Math.max(train.stopT, T + .4);
+    if (train.halt !== HALT_W && trav.onTrain && T > train.stopT - .8) leaveTrain(true);
+    if (train.halt === HALT_W && trav.awaitTrain && !trav.onTrain && Math.hypot(trav.gx - HALT_W - .5, trav.gy - 15.5) < 2.2) boardTrain();
+  } else {
+    const prev = train.gx; train.gx += 2.6 * dt;
+    if (trainHalts()) for (const h of [HALT_W, haltE()]){ const at = h + 2.7; if (prev < at && train.gx >= at && !train.stopped[h] && (h === HALT_W || trav.onTrain)){ train.gx = at; train.stopped[h] = 1; train.halt = h; train.stopT = T + (h === HALT_W ? 5 : 1.6); train.holdMax = T + 16; if (A) whistle(A.ctx.currentTime + .02); if (h === HALT_W && !nudged.halt && !trav.onTrain){ nudged.halt = true; toast('The train stopped at the west halt. Tap the train to ride it.'); } } }
+  }
   train.cars = [{ gx: train.gx, loco: true }, { gx: train.gx - 1.45, col:'#5a5a62', colD:'#46464c', type:'coal' }, { gx: train.gx - 2.85, col:'#8a4b32', colD:'#6e3b28', type:'coach' }, { gx: train.gx - 4.25, col:'#6a7a5a', colD:'#556347' }];
   if (state.upgrades.locoworks) train.cars.push({ gx: train.gx - 5.65, col:'#5a5a62', colD:'#46464c', type:'coal' }, { gx: train.gx - 7.05, col:'#2f4a6a', colD:'#243a54', type:'coach' }, { gx: train.gx - 8.6, loco: true, alt: true });
-  const st0 = isoP(train.gx + 1.1, 15.3); if (Math.random() < dt * 14) spawn({ kind:'smoke', x: st0[0], y: st0[1] - 17, vx: -6, vy: -10, life: 2, max: 2 });
+  const st0 = isoP(train.gx + 1.1, 15.3); if (Math.random() < dt * (train.stopT > T ? 4 : 14)) spawn({ kind:'smoke', x: st0[0], y: st0[1] - 17, vx: -6, vy: -10, life: 2, max: 2 });
   if (!train.paid && train.gx > NX / 2){ train.paid = true; const [cx, cy] = ctr(train.gx, 15); addGrain(2, cx, cy - 16); if (A) whistle(A.ctx.currentTime + .02); }
-  if (train.gx > NX + 15){ train.on = false; train.cars = []; train.next = T + rnd(25, 40); }
+  if (train.gx > NX + 15){ train.on = false; train.cars = []; train.next = T + rnd(25, 40); if (trav.onTrain) leaveTrain(false); }
+}
+function haltSpot(h){ for (const y of [14, 16, 15]) if (walkable(h, y)) return [h, y]; return [h, 15]; }
+function trainTap(){
+  if (trav.onTrain){ toast('Already riding. He hops off at the east halt.'); return; }
+  if (!trainHalts()){ toast('The line needs a bigger farm before the train can stop for riders.'); return; }
+  const [hx, hy] = haltSpot(HALT_W);
+  trav.awaitTrain = false; queueJob({ kind:'board', gx: hx, gy: hy });
+  if (!(trav.job && trav.job.kind === 'board') && !jobs.some(j => j.kind === 'board')) return;
+  toast(train.on && train.gx <= HALT_W + 2.7 + .01 ? 'Off to the west halt to catch the train.' : 'Off to the west halt. He will wait there for the next train.');
+}
+function boardTrain(){
+  trav.awaitTrain = false; trav.onTrain = true; trav.route = []; trav.job = null; jobs.length = 0; trav.chop = null;
+  train.stopT = Math.min(train.stopT, T + .8); train.holdMax = 0;
+  if (A) chime([72, 79, 84], .06);
+  toast('All aboard. Riding up top to the east halt.'); did('ride');
+}
+function leaveTrain(atHalt){
+  const c = trainCoach(), gx = c ? c.gx + .65 : trav.gx; trav.onTrain = false; trav.route = []; trav.awaitTrain = false;
+  const tx = Math.max(0, Math.min(NX - 1, Math.floor(gx))), sp = haltSpot(tx); trav.gx = Math.min(NX - .5, Math.max(.5, gx)); trav.gy = sp[1] + .5; trav.wait = 2; trav.manualT = 0;
+  if (atHalt){ const [cx, cy] = ctr(tx, sp[1]); addGrain(2, cx, cy - 16); toast('Off at the east halt. The conductor tips two grain for helping unload.'); if (A) chime([84, 79], .06); }
+  placeAgent(trav);
 }
 function critterTick(dt, nat){
   const lanes = [.5, 1.5, 4.5, 5.5, 6.5, 7.5, 12.5, 15.5].filter(v => v < NX && !(state.upgrades.mill && v === 1.5) && !(state.upgrades.river && v === 7.5) && !(v === 12.5 && state.upgrades.greenhouse) && !(v >= 12 && state.page >= 4));
@@ -2171,8 +2216,8 @@ function walker(w){
     if (w.kind === 'raider'){ const c = `rgba(235,70,50,${(.45 + .25 * Math.sin(T * 7)).toFixed(2)})`; rect(hx - 4, hy - 1, 9, 1, c); rect(hx - 4, hy + 1, 9, 1, c); px(hx - 5, hy, c); px(hx + 5, hy, c); rect(hx, hy - 20, 1, 3, '#ff6a4a'); }
     else if (w.scaredT > T){ rect(hx, hy - 20, 1, 3, '#ffe27a'); px(hx, hy - 16, '#ffe27a'); }
   }
-  const hp = partyHop(w) + (w.ride ? 5 : 0), x = Math.round(w.x), y = Math.round(w.y) - hp, lift = w.step ? 1 : 0, pl = w.pal || TRAV_PAL;
-  if (!w.ride) rect(x - 3, y + hp, 7, 1, 'rgba(8,20,10,.3)');
+  const hp = partyHop(w) + (w.ride ? 5 : 0) + (w === trav && trav.onTrain ? 10 : 0), x = Math.round(w.x), y = Math.round(w.y) - hp, lift = w.step ? 1 : 0, pl = w.pal || TRAV_PAL;
+  if (!w.ride && !(w === trav && trav.onTrain)) rect(x - 3, y + hp, 7, 1, 'rgba(8,20,10,.3)');
   const fl = y - 1 - lift, fr = y - 1 - (1 - lift);
   rect(x - 1, y - 3, 1, fl - (y - 3), '#4a3527'); rect(x - 2, fl, 2, 1, '#2a1d14');
   rect(x + 1, y - 3, 1, fr - (y - 3), '#4a3527'); rect(x + 1, fr, 2, 1, '#2a1d14');
@@ -3746,14 +3791,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 6.3 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 6.4 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 6.3, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 6.4, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -3764,6 +3809,7 @@ settingsEl.addEventListener('click', e => {
   else if (k === 'picks'){ state.picks = Math.min(40, (state.picks | 0) + 5); save(); toast('+5 land picks. Look for the arrows at the edges.'); }
   else if (k === 'land'){ state.grow = { e: MAXN, s: MAXN }; const ox = NX, oy = NY; devRefresh(); openLand(ox, oy); }
   else if (k === 'raid'){ if (raid) toast('A raid is already on.'); else { startRaid(); if (!raid) toast('No open edge for raiders to come from.'); } }
+  else if (k === 'train'){ if (!state.upgrades.railway) toast('Lay the railway first.'); else if (train.on) toast('A train is already on the line.'); else { train.next = T + .1; toast('A train is on its way.'); } }
   else if (k === 'raidH'){ if (raid) toast('A raid is already on.'); else { startRaid(true); if (!raid) toast('No open edge for raiders to come from.'); else if (coopWorld() && coop.link && coop.link.open) coopSend({ t:'rd', hard: 1, pg: state.page }); } }
   else if (k === 'night') document.getElementById('btnSky').click();
   else if (k === 'ending') showEnding();
@@ -4590,7 +4636,7 @@ function finishBuild(id){
     toast('The windmill is up. Turn up Nature to spin it, and harvests give double grain.');
   } else if (id === 'lanterns') toast('Lanterns are up along the path. Wait for dark, then turn up the music.');
   else {
-    const MSG = { barn:'The red barn is up. Harvests sometimes give a bonus grain now.', coop:'The hens have moved in. Every so often they lay an egg worth a grain.', bridge:'The bridge is down. Four new plots wait on the far bank.', sheep:'The flock is in its pen. Tap a sheep and the traveler will go pet it.', orchard:'Four fruit trees. Tap a full tree to send the traveler to shake it.', hives:'The bees are out, and every crop grows a little faster.', greenhouse:'The greenhouse glows on the far bank. Crops grow faster still.', houses:'Three neighbors moved in. They harvest ripe crops for you.', market:'The market stall is open and sells a grain every half minute.', well:'The village well is dug. Listen for the drops on the beat.', factory:'The mill works is running. Every harvest gives one more grain.', railway:'The railway is laid. Watch for the train, it brings two grain each time.', lamps:'Street lamps for the village. Hear the cymbals?', watertower:'The water tower is up, and crops grow faster.', townhall:'The town hall bell rings over the square.', rowhouses:'The rowhouses are full. Three more neighbors help with the harvest.', mine:'The mine is open. Coal turns up by itself now and then. Tap the headframe to send the traveler digging.', canal:'The wharf is built. Watch for barges on the east brook, they drop off coal.', miners:'Two miners moved in. They wave with very dusty hands.', textile:'The textile mill is clattering away. The market sells twice as fast now.', telegraph:'The telegraph is strung. Telegrams will arrive with news.', clothier:'The clothier is open. Everyone looks very sharp.', gasworks:'The gasworks is up. Crops grow faster at night now.', gaslamps:'Gas lamps glow along the far streets.', bandstand:'The bandstand is up. Turn the Music up loud to hear the band.', steelworks:'The steelworks is roaring. Every harvest gives one more grain.', ironbridge:'The iron bridge spans the east brook.', locoworks:'The locomotive works is open. The train is longer now and carries coal.', powerstation:'The power station hums. The market and the mine run faster.', elights:'Electric lights all over town. Wait for night.', tram:'The tram is running on the south road.', exhibition:'The Exhibition Hall is open. The whole world came to see your farm.', airship:'An airship is moored over the farm. Watch the sky for falling grain.', fireworks:'Fireworks are ordered. Wait for night.' };
+    const MSG = { barn:'The red barn is up. Harvests sometimes give a bonus grain now.', coop:'The hens have moved in. Every so often they lay an egg worth a grain.', bridge:'The bridge is down. Four new plots wait on the far bank.', sheep:'The flock is in its pen. Tap a sheep and the traveler will go pet it.', orchard:'Four fruit trees. Tap a full tree to send the traveler to shake it.', hives:'The bees are out, and every crop grows a little faster.', greenhouse:'The greenhouse glows on the far bank. Crops grow faster still.', houses:'Three neighbors moved in. They harvest ripe crops for you.', market:'The market stall is open and sells a grain every half minute.', well:'The village well is dug. Listen for the drops on the beat.', factory:'The mill works is running. Every harvest gives one more grain.', railway:'The railway is laid. The train brings two grain each time. Tap it to ride from the west halt.', lamps:'Street lamps for the village. Hear the cymbals?', watertower:'The water tower is up, and crops grow faster.', townhall:'The town hall bell rings over the square.', rowhouses:'The rowhouses are full. Three more neighbors help with the harvest.', mine:'The mine is open. Coal turns up by itself now and then. Tap the headframe to send the traveler digging.', canal:'The wharf is built. Watch for barges on the east brook, they drop off coal.', miners:'Two miners moved in. They wave with very dusty hands.', textile:'The textile mill is clattering away. The market sells twice as fast now.', telegraph:'The telegraph is strung. Telegrams will arrive with news.', clothier:'The clothier is open. Everyone looks very sharp.', gasworks:'The gasworks is up. Crops grow faster at night now.', gaslamps:'Gas lamps glow along the far streets.', bandstand:'The bandstand is up. Turn the Music up loud to hear the band.', steelworks:'The steelworks is roaring. Every harvest gives one more grain.', ironbridge:'The iron bridge spans the east brook.', locoworks:'The locomotive works is open. The train is longer now and carries coal.', powerstation:'The power station hums. The market and the mine run faster.', elights:'Electric lights all over town. Wait for night.', tram:'The tram is running on the south road.', exhibition:'The Exhibition Hall is open. The whole world came to see your farm.', airship:'An airship is moored over the farm. Watch the sky for falling grain.', fireworks:'Fireworks are ordered. Wait for night.' };
     toast(MSG[id] || 'Built!');
     const sp = SHOW[id]; if (sp){ const [cx, cy] = ctr(sp[0], sp[1]); for (let i = 0; i < 18; i++) spawn({ kind:'dust', x: cx + rnd(-10, 10), y: cy - rnd(0, 16), vx: rnd(-14, 14), vy: rnd(-26, -8), life: rnd(.6, 1.1), max: 1.1 }); }
   }
@@ -4649,6 +4695,7 @@ function onTap(e, at){
   if (landTap(bx, by)) return;
   const rr = raiderAt(bx, by); if (rr){ travShoot(rr); return; }
   if (trav.inside){ leaveInside(); return; }
+  if (train.on && train.cars.some(c => { const p = isoP(c.gx + .65, 15.5); return Math.hypot(bx - p[0], by - (p[1] - 6)) < 13; })){ trainTap(); return; }
   let near = null, best = 8;
   for (const c of [...(trav.on && !trav.inside ? [trav] : []), ...critters, ...animals, ...folks]){ const d = Math.hypot(bx - c.x, by - (c.y - 5)); if (d < best){ best = d; near = c; } }
   if (near){
@@ -6687,9 +6734,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 6.3, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 6.4, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 6.3' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 6.4' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
