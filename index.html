@@ -258,7 +258,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .setlist li.danger{border-color:#7a3430}
 .setlist li.savecode{flex-direction:column;align-items:stretch}
 /* DEV MODE (remove this line, the devRow item and the DEV MODE script block to take it out) */
-.setlist li.dev{border-style:dashed}.setlist li[hidden]{display:none}.devtools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.devtools select{font:inherit;padding:4px}.devtools .buy{font-size:12px;padding:4px 8px}
+.setlist li.dev{border-style:dashed}.setlist li[hidden]{display:none}.devtools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.devtools select{font:inherit;padding:4px}.devtools .buy{font-size:12px;padding:4px 8px}.devco{margin-top:10px}.devcoop{margin:4px 0 0;font:11px/1.35 ui-monospace,monospace;white-space:pre-wrap;background:rgba(0,0,0,.14);border:1px solid var(--line);border-radius:3px;padding:5px 6px;max-height:none}.ctag{position:fixed;z-index:6;pointer-events:none;transform:translate(-50%,-100%);font:600 12px/1 system-ui,sans-serif;padding:3px 6px;border-radius:3px;color:#fff;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35)}.ctag.me{background:#3c6e3c}.ctag.fr{background:#8e434b}.ctag.off{transform:translate(-50%,-50%)}
 .savecode textarea{width:100%;margin-top:6px;font:11px/1.3 ui-monospace,monospace;background:var(--night);color:var(--ink);border:2px solid var(--line);border-radius:3px;padding:4px;resize:vertical;word-break:break-all}
 .savebtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .coopcode{width:100%;margin-top:6px;font:16px/1.2 ui-monospace,monospace;letter-spacing:.3em;text-transform:uppercase;background:var(--night);color:var(--ink);border:2px solid var(--line);border-radius:3px;padding:4px 6px}
@@ -281,7 +281,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .done-note{margin:8px 0 4px;font-size:12px;line-height:1.45;color:var(--amber)}
 @media (prefers-reduced-motion:reduce){.caption{transition:none}}
 @media (min-width:760px) and (min-aspect-ratio:13/10){.padhint{bottom:22px}.mg{bottom:62px}}
-#newsList{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;max-height:180px;overflow-y:auto}
+#newsList{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;max-height:120px;overflow-y:auto}
 #newsList li{display:block;font-size:12.5px;line-height:1.4;padding:4px 6px;border-left:3px solid var(--amber);background:rgba(0,0,0,.12)}
 #newsList li.none{border-left-color:transparent;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.toggle span,.toggle span::after,.toast{transition:none}}
@@ -305,7 +305,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
 #start>.tver{position:fixed;right:12px;bottom:8px;margin:0;max-width:none;font-family:var(--label);font-size:11px;letter-spacing:1px;color:#f2e6cc;opacity:.75;text-shadow:0 1px 0 #1a0e10;background:none;padding:0}
 .start .tsub{color:#ffd36b;margin-top:6px}
 .start #startBlurb{margin-top:12px;font-weight:600}
-#newsList{overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#a8885a rgba(0,0,0,.15);padding-right:4px}
+#newsList{overscroll-behavior:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#a8885a rgba(0,0,0,.15);padding-right:4px}
 #newsList::-webkit-scrollbar{width:10px}#newsList::-webkit-scrollbar-thumb{background:#a8885a;border-radius:5px;border:2px solid transparent;background-clip:padding-box}
 .railed{padding-right:28px!important;scrollbar-width:none}.railed::-webkit-scrollbar{display:none}
 .srail{position:absolute;width:16px;display:none;flex-direction:column;gap:2px;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -368,7 +368,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 5.1</p>
+    <p class="tver">Version 5.2</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -437,7 +437,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
         <div class="devtools"><select id="devPage" aria-label="Journal page"></select><button class="buy" type="button" data-dev="jump">Go to page</button><button class="buy" type="button" data-dev="finish">Finish this page</button></div>
         <div class="devtools"><button class="buy" type="button" data-dev="grain">+50 grain</button><button class="buy" type="button" data-dev="coal">+20 coal</button><button class="buy" type="button" data-dev="picks">+5 land picks</button><button class="buy" type="button" data-dev="land">Open all land</button></div>
         <div class="devtools"><button class="buy" type="button" data-dev="raid">Start a raid</button><button class="buy" type="button" data-dev="night">Day / night</button><button class="buy" type="button" data-dev="ending">Show ending</button><button class="buy" type="button" data-dev="off">Lock developer mode</button></div>
-        <div class="devtools"><button class="buy" type="button" data-dev="sound">Open the sound board</button></div></li>
+        <div class="devtools"><button class="buy" type="button" data-dev="sound">Open the sound board</button></div><div class="devco"><b>Co-op testing</b><pre id="devCoop" class="devcoop">Not connected.</pre></div><div class="devtools"><button class="buy" type="button" data-dev="cMeet">Meet now</button><button class="buy" type="button" data-dev="cVisit">Visit friend</button><button class="buy" type="button" data-dev="cCall">Call friend over</button><button class="buy" type="button" data-dev="cHome">Head home</button></div><div class="devtools"><button class="buy" type="button" data-dev="cFind">Find friend</button><button class="buy" type="button" data-dev="cTo">Jump to friend</button><button class="buy" type="button" data-dev="cMe">Find me</button><button class="buy" type="button" data-dev="cTags" aria-pressed="false">Name tags</button></div><div class="devtools"><button class="buy" type="button" data-dev="cPing">Ping</button><button class="buy" type="button" data-dev="cLog">Copy co-op log</button></div></li>
       <li class="savecode notes" id="notesRow" hidden><details id="notesBox"><summary><b>Notes</b><span>Your own notes, and a little message board.</span></summary>
         <div class="ntabs" role="tablist"><button class="buy" type="button" data-nt="mine" aria-pressed="true">My notes</button><button class="buy" type="button" data-nt="board" aria-pressed="false">Board</button><button class="buy" type="button" data-nt="claude" aria-pressed="false">For Claude</button></div>
         <div class="npane" data-np="mine"><p>Saved on this device only.</p><textarea id="myNotes" rows="6" spellcheck="true" placeholder="Ideas, sounds to try, bugs you spotted..."></textarea></div>
@@ -1798,7 +1798,7 @@ function camTick(dt){
 }
 function followIt(c){
   cam.follow = c; cam.tz = Math.max(cam.tz, 2.4); cam.rate = 2.4; setFollowBtn();
-  const name = c === trav ? 'the traveler' : (c.kind === 'neighbor' ? 'a neighbor' : 'the ' + c.kind);
+  const name = c === trav ? 'the traveler' : (c.kind === 'neighbor' ? 'a neighbor' : c.kind === 'coop' ? 'your friend' : 'the ' + c.kind);
   if (!nudged['follow' + name]){ nudged['follow' + name] = true; toast(`Following ${name}. Drag the farm or press Fit to look around.`); }
 }
 
@@ -3534,12 +3534,110 @@ function devFinish(){
   const q = devSettle(); devAutoPlace(devNew.filter(id => state.upgrades[id])); devNew = []; devRefresh(); devShowAll(); checkPage();
   toast(`Page ${state.page + 1} played out: ${r.n} builds, land opened ${r.opened} times, ${q.felled} trees felled` + (q.found ? `, ${q.found} curiosities found.` : '.'));
 }
+/* co-op testing tools (developer mode) */
+const CDEV = { inn: 0, out: 0, lastIn: 0, rtt: 0, pingN: 0, pingAt: 0, log: [], tags: false, since: 0 };
+function cdevLog(dir, m){
+  const d = new Date(), ts = d.toTimeString().slice(0, 8);
+  let x = ''; try { const c = Object.assign({}, m); if (c.s) c.s = '…'; x = JSON.stringify(c).slice(0, 120); } catch (e) {}
+  CDEV.log.push(ts + ' ' + dir + ' ' + x); if (CDEV.log.length > 60) CDEV.log.shift();
+}
+function cdevPing(){ if (!coop.link || !coop.link.open){ toast('Not connected to a friend.'); return; } CDEV.pingN++; CDEV.pingAt = performance.now(); coopSend({ t:'pg', n: CDEV.pingN }); }
+function cdevGhost(){ const g = coop.ghosts.friend; return g && g.on && g.gx < NX && g.gy < NY ? g : null; }
+function cdevWhere(){ return coop.visiting ? 'visiting your friend' : coop.hosting ? 'friend visiting you' : 'at home'; }
+function cdevText(){
+  if (!coop.role) return 'Not connected. Host or Join in the Co-op row above.';
+  const L = [], link = coop.link, open = !!(link && link.open), pc = link && link.peerConnection;
+  L.push('Role: ' + coop.role + '   Room: ' + (coop.code || '?'));
+  L.push('Link: ' + (open ? 'open' : 'closed') + (pc ? '   ICE: ' + pc.iceConnectionState : '') + (coop.peer && coop.peer.disconnected ? '   (lost the room server)' : ''));
+  const age = CDEV.lastIn ? ((performance.now() - CDEV.lastIn) / 1000).toFixed(1) + 's ago' : 'never';
+  L.push('Ping: ' + (CDEV.rtt ? CDEV.rtt + ' ms' : CDEV.pingAt ? 'waiting' : 'press Ping') + '   Last heard: ' + age);
+  L.push('Messages: ' + CDEV.inn + ' in, ' + CDEV.out + ' out');
+  const f = coop.friend;
+  L.push(f ? 'Friend: page ' + (f.page + 1) + ', ' + f.trail + ' rows east' : 'Friend: no status yet');
+  L.push('You: page ' + (me().page + 1) + ', ' + (coop.visiting ? coop.myTrail : (state.trail | 0)) + ' rows east');
+  L.push('Towns: ' + (coop.met ? 'met' : coopGap() + ' rows apart') + '   You are ' + cdevWhere());
+  const g = cdevGhost();
+  L.push('Same farm: ' + (g ? 'yes, friend at ' + g.gx.toFixed(1) + ', ' + g.gy.toFixed(1) : 'no'));
+  L.push('You at ' + trav.gx.toFixed(1) + ', ' + trav.gy.toFixed(1));
+  return L.join('\n');
+}
+function cdevMeet(){
+  if (!coop.link || !coop.link.open){ toast('Connect to a friend first.'); return false; }
+  if (coop.met) return true;
+  if (coop.visiting){ toast('Head home first.'); return false; }
+  const need = TRAIL_GAP - (coop.friend ? coop.friend.trail : 0);
+  if ((state.trail | 0) < need) state.trail = need;
+  save(); coopStatus(); checkMet();
+  if (coop.met) toast('Towns joined. Your friend’s game catches up within a few seconds.');
+  return coop.met;
+}
+function cdevFind(){
+  const g = cdevGhost();
+  if (g){ followIt(g); cam.tz = Math.max(cam.tz, 2.4); return; }
+  if (!coop.link || !coop.link.open){ toast('Not connected to a friend.'); return; }
+  toast(coop.met ? 'Your friend is on their own farm. Press Visit friend, or Call friend over, to share one.' : 'Your friend is on their own farm, ' + coopGap() + ' rows east. Press Meet now, then Visit friend.');
+}
+function cdevTo(){
+  const g = cdevGhost(); if (!g){ cdevFind(); return; }
+  if (trav.inside) leaveInside();
+  trav.build = null; trav.chop = null; trav.route = []; trav.job = null; trav.on = true;
+  trav.gx = Math.max(.5, Math.min(NX - .5, g.gx + .6)); trav.gy = Math.max(.5, Math.min(NY - .5, g.gy + .3)); travTick(0);
+  followIt(trav); toast('Jumped next to your friend.');
+}
+const CTAG = {};
+function ctagEl(k, txt){ let e = CTAG[k]; if (!e){ e = CTAG[k] = document.createElement('div'); e.className = 'ctag ' + k; e.textContent = txt; document.body.appendChild(e); } return e; }
+function ctagPut(e, a, label){
+  const r = cv.getBoundingClientRect();
+  if (!a || !r.width || cv.hidden || (typeof V3 !== 'undefined' && V3.on)){ e.style.display = 'none'; return; }
+  const [x0, y0] = camView(), k = cam.z * S / DPR;
+  let x = r.left + (a.x - x0) * k, y = r.top + (a.y - 22 - y0) * k;
+  const pad = 18, off = x < r.left + pad || x > r.right - pad || y < r.top + pad || y > r.bottom - pad;
+  if (off){
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2, dx = x - cx, dy = y - cy;
+    const s = Math.min((r.width / 2 - pad * 2) / Math.max(1, Math.abs(dx)), (r.height / 2 - pad * 2) / Math.max(1, Math.abs(dy)));
+    x = cx + dx * s; y = cy + dy * s;
+    const ar = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? '▶' : '◀') : (dy > 0 ? '▼' : '▲');
+    e.textContent = label + ' ' + ar;
+  } else e.textContent = label;
+  e.classList.toggle('off', off); e.style.display = 'block'; e.style.left = x + 'px'; e.style.top = y + 'px';
+}
+(function ctagLoop(){
+  try {
+    const on = CDEV.tags && window.MM_DEV;
+    if (on || CTAG.me){
+      ctagPut(ctagEl('me', 'You'), on && trav.on && !trav.inside ? trav : null, 'You');
+      ctagPut(ctagEl('fr', 'Friend'), on ? cdevGhost() : null, 'Friend');
+    }
+  } catch (e) {}
+  requestAnimationFrame(ctagLoop);
+})();
+setInterval(() => {
+  try {
+    const el = document.getElementById('devCoop');
+    if (!el || devRow.hidden || settingsEl.hidden) return;
+    const t = cdevText(); if (el.textContent !== t) el.textContent = t;
+    if (coop.link && coop.link.open && !CDEV.pingAt && (!CDEV.lastPing || Date.now() - CDEV.lastPing > 3000)){ CDEV.lastPing = Date.now(); cdevPing(); }
+  } catch (e) {}
+}, 500);
 settingsEl.addEventListener('click', e => {
   const btn = e.target && e.target.closest ? e.target.closest('[data-dev]') : null; if (!btn) return;
   const k = btn.dataset.dev;
   if (!window.MM_DEV) return;
   if (k === 'off'){ devOn(false); toast('Developer mode locked. Tap Settings five times and enter the pass code to open it again.'); return; }
   if (k === 'sound'){ try { localStorage.setItem('mm-soundboard-ok', SB_H); } catch (e) {} window.open('soundboard.html', '_blank', 'noopener'); return; }
+  if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
+    if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
+    else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 5.2 too.'); } }
+    else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
+    else if (k === 'cFind') cdevFind();
+    else if (k === 'cTo') cdevTo();
+    else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
+    else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
+    else if (k === 'cPing') cdevPing();
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 5.2, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    return;
+  }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
   if (k === 'jump') devJump(+devPage.value);
   else if (k === 'finish') devFinish();
@@ -3657,6 +3755,16 @@ function railTick(o){
   r.style.zIndex = z === 'auto' ? 5 : (+z + 1);
   o.thumb.style.height = th + 'px'; o.thumb.style.top = tt + 'px';
 }
+function wheelChain(panel){
+  panel.addEventListener('wheel', e => {
+    if (e.ctrlKey) return;
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? panel.clientHeight : 1); if (!dy) return;
+    let n = e.target, hit = false; while (n && n !== panel){ if (n.nodeType === 1 && n.scrollHeight > n.clientHeight + 2){ const cs = getComputedStyle(n).overflowY; if (cs === 'auto' || cs === 'scroll'){ const atEnd = dy > 0 ? n.scrollTop + n.clientHeight >= n.scrollHeight - 1 : n.scrollTop <= 0; if (!atEnd) return; hit = true; } } n = n.parentNode; }
+    if (!hit || panel.scrollHeight <= panel.clientHeight + 2) return;
+    e.preventDefault(); panel.scrollTop += dy;
+  }, { passive: false });
+}
+try { for (const el of [mixerEl, journalEl, settingsEl]) if (el) wheelChain(el); } catch (e) {}
 try { for (const el of [mixerEl, journalEl, settingsEl, document.getElementById('start'), document.getElementById('endCard')]) if (el) SCROLLERS.push(railFor(el)); } catch (e){ console.warn('scroll bars', e); }
 (function railLoop(){ for (const o of SCROLLERS){ try { railTick(o); } catch (e){} } requestAnimationFrame(railLoop); })();
 
@@ -4501,7 +4609,7 @@ function coopUI(){
   else if (coop.met){ coopEl.n.textContent = '2'; coopEl.word.textContent = coop.visiting ? 'visiting' : coop.hosting ? 'guests' : 'neighbors'; }
   else { coopEl.n.textContent = coopGap(); coopEl.word.textContent = 'rows apart'; }
 }
-function coopSend(m){ if (coop.link && coop.link.open) try { coop.link.send(m); } catch (e) {} }
+function coopSend(m){ if (coop.link && coop.link.open) try { coop.link.send(m); CDEV.out++; if (m && m.t !== 'p') cdevLog('out', m); } catch (e) { cdevLog('err', { t: 'send failed' }); } }
 function coopStatus(){
   const m = me(), tm = []; for (const id in (m.team || {})) if (m.team[id].me) tm.push(id);
   coopSend({ t:'st', trail: coop.visiting ? coop.myTrail : (state.trail | 0), page: m.page, fl: m.flavor || 'a', lv: ALL4.map(k => +state.levels[k].toFixed(2)), tm }); coopUI();
@@ -4609,6 +4717,10 @@ function coopTick(dt){
 function coopData(m){
   if (!m || typeof m !== 'object') return;
   const t = m.t;
+  CDEV.inn++; CDEV.lastIn = performance.now(); if (t !== 'p') cdevLog('in', m);
+  if (t === 'pg'){ coopSend({ t:'po', n: m.n }); return; }
+  if (t === 'po'){ if (m.n === CDEV.pingN && CDEV.pingAt){ CDEV.rtt = Math.round(performance.now() - CDEV.pingAt); CDEV.pingAt = 0; } return; }
+  if (t === 'dv'){ if (m.a === 'visit'){ if (coop.met && !coop.visiting && !coop.hosting){ toast('Your friend called you over. Walking down the road…'); coopVisit(); } else if (!coop.met) toast('Your friend called you over, but your towns haven’t met yet. Press Meet now in developer mode.'); } return; }
   if (t === 'st'){
     const lv = Array.isArray(m.lv) && m.lv.length === 4 ? m.lv.map(v => Math.max(0, Math.min(1, +v || 0))) : null;
     coop.friend = { trail: cInt(m.trail, 0, 999), page: cInt(m.page, 0, 11), lv }; checkMet(); coopUI();
@@ -4688,10 +4800,12 @@ function coopGift(){
   state.grain -= 5; save(); setGrain(); coopSend({ t:'gift', g: 5 }); toast('You send 5 grain down the road.'); did('gift');
 }
 function coopLinked(c){
+  cdevLog('in', { t: 'link open' }); CDEV.since = Date.now();
   coop.link = c; coop.friend = null; coop.met = false; coop.stT = 0;
   c.on('data', coopData);
   const drop = () => {
     if (coop.link !== c) return;
+    cdevLog('err', { t: 'link dropped' });
     coop.link = null; coop.friend = null; coop.met = false; coop.hosting = false; coop.awaitHi = false; delete coop.ghosts.friend;
     if (coop.visiting) coopHome(false);
     toast('Your friend’s connection dropped.');
@@ -5822,9 +5936,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 5.1, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 5.2, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 5.1' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 5.2' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
