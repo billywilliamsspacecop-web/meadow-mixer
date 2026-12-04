@@ -297,6 +297,21 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 @media (prefers-reduced-motion:reduce){.toggle span,.toggle span::after,.toast{transition:none}}
 /* SCROLLING: every panel and overlay scrolls by wheel, swipe, a draggable bar or the arrow buttons */
 .panel{max-height:calc(100% - 168px - env(safe-area-inset-bottom,0px));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#app #journal{display:flex;flex-direction:column;overflow:hidden;height:min(390px,50vh);max-height:min(390px,50vh);padding:8px 12px 6px;width:min(320px,calc(100% - 24px))}
+#app #journal[hidden]{display:none}
+#app.wide #journal,#app.lay-side #journal{left:auto;right:max(16px,env(safe-area-inset-right,0px));top:auto;bottom:calc(var(--pb,64px) + 8px + env(safe-area-inset-bottom,0px));transform:none}
+#journal .leaves{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+#journal .leaf[hidden]{display:none}
+#journal .leafnav{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #a8885a;padding-top:5px;margin-top:5px}
+#journal .leafnav span{font-family:var(--label);font-size:9px;letter-spacing:.5px;text-transform:uppercase;color:#6e5638}
+#journal .tag{display:inline-block;font-family:var(--label);font-size:8px;line-height:1;padding:3px 5px;border-radius:2px;letter-spacing:.6px;margin-left:4px;vertical-align:1px}
+#journal .tag.req{background:#8a3c14;color:#fff3dc}#journal .tag.opt{background:#5f7a32;color:#f5ecd2}#journal .tag.later{background:#3f5f7e;color:#eef4fa}
+#journal .jkey{font-size:11.5px;line-height:1.4;color:#6e5638;margin:0 0 6px}
+#journal .sum{list-style:none;margin:4px 0 6px;padding:0}
+#journal .sum li{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12.5px;padding:4px 6px;border-bottom:1px dotted #a8885a;cursor:pointer}
+#journal .sum li:hover{background:rgba(255,248,226,.45)}
+#journal .sum li.ok b{text-decoration:line-through;opacity:.65}
+#journal .sumh{font-family:var(--label);font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#6e5638;margin:8px 0 0}
 #app.lay-side #mixer{max-height:none}
 #app.wide #settings{max-height:calc(100% - 112px)}
 .start{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;justify-content:flex-start}
@@ -378,7 +393,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 7.0</p>
+    <p class="tver">Version 7.1</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -413,22 +428,22 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
   </section>
 
   <section class="panel" id="journal" aria-label="Journal" hidden>
-    <div class="panel-head"><h2>Journal</h2></div>
-    <div class="pagehead"><button class="pgnav" id="pgPrev" type="button" aria-label="Previous page">&lsaquo;</button><div><span id="pgNum">Page 1 of 6</span><b id="pgName">The Quiet Meadow</b></div><button class="pgnav" id="pgNext" type="button" aria-label="Next page">&rsaquo;</button></div>
-    <p class="story" id="pgStory"></p>
-    <div class="jsec">Beats</div>
-    <ul class="jlist" id="beatList"></ul>
-    <div class="jsec">Errands</div>
-    <ul class="jlist" id="errList"></ul>
-    <div class="btabs" role="tablist"><button class="hintbtn on" type="button" data-btab="j">Journal builds</button><button class="hintbtn" type="button" data-btab="f">Farm builds</button></div>
-    <ul class="jlist" id="upList"></ul>
-    <button class="buy turn" id="turnBtn" type="button" hidden>Turn the page</button>
-    <p class="done-note" id="doneNote" hidden></p>
-    <button class="buy turn" id="endBtn" type="button" hidden>See the ending</button>
-    <div class="jsec" id="teamHead" hidden>Team checkpoints</div>
-    <ul class="jlist" id="teamList" hidden></ul>
-    <div class="jsec" id="findHead">Curiosities</div>
-    <ul class="jlist" id="findList"></ul>
+    <div class="pagehead"><button class="pgnav" id="pgPrev" type="button" aria-label="Previous chapter">&lsaquo;</button><div><span id="pgNum">Chapter 1 of 6</span><b id="pgName">The Quiet Meadow</b></div><button class="pgnav" id="pgNext" type="button" aria-label="Next chapter">&rsaquo;</button></div>
+    <div class="leaves" id="leaves">
+      <div class="leaf" data-leaf="open">
+        <p class="story" id="pgStory"></p>
+        <div id="chSum"></div>
+        <p class="done-note" id="doneNote" hidden></p>
+        <button class="buy turn" id="turnBtn" type="button" hidden>Start the next chapter</button>
+        <button class="buy turn" id="endBtn" type="button" hidden>See the ending</button>
+      </div>
+      <div class="leaf" data-leaf="beats" data-per="2"><div class="jsec">Beats <span class="tag req">Must do</span></div><ul class="jlist" id="beatList"></ul></div>
+      <div class="leaf" data-leaf="err" data-per="3"><div class="jsec">Errands <span class="tag req">Must do</span></div><ul class="jlist" id="errList"></ul></div>
+      <div class="leaf" data-leaf="build" data-per="3"><div class="btabs" role="tablist"><button class="hintbtn on" type="button" data-btab="j">Journal builds</button><button class="hintbtn" type="button" data-btab="f">Farm builds</button></div><p class="jkey" id="buildKey"></p><ul class="jlist" id="upList"></ul></div>
+      <div class="leaf" data-leaf="team" data-per="3"><div class="jsec" id="teamHead" hidden>Team checkpoints <span class="tag opt">Optional</span></div><ul class="jlist" id="teamList" hidden></ul></div>
+      <div class="leaf" data-leaf="find" data-per="4"><div class="jsec"><span id="findHead">Curiosities</span> <span class="tag later">Any time</span></div><p class="jkey">Nothing here is needed to finish a chapter. Come back whenever you spot something odd.</p><ul class="jlist" id="findList"></ul></div>
+    </div>
+    <div class="leafnav"><button class="pgnav" id="lfPrev" type="button" aria-label="Previous page">&lsaquo;</button><span id="lfNum">Page 1 of 1</span><button class="pgnav" id="lfNext" type="button" aria-label="Next page">&rsaquo;</button></div>
   </section>
 
   <section class="panel" id="settings" aria-label="Settings" hidden>
@@ -2002,7 +2017,7 @@ function update(dt){
   else if (dayTarget !== null){
     let d = ((dayTarget - dayP) % 1 + 1) % 1; const step = dt * .18;
     if (d <= step){ dayP = dayTarget; dayTarget = null; } else dayP = (dayP + step) % 1;
-  } else dayP = (dayP + dt / 200) % 1;
+  } else dayP = (dayP + dt / (Math.cos(dayP * Math.PI * 2) > .2 ? 520 : 200)) % 1; // daytime runs long, night stays short
   const sun = Math.cos(dayP * Math.PI * 2);
   night = Math.max(0, Math.min(1, (.2 - sun) / .8));
   dusk = Math.max(0, 1 - Math.abs(sun - .05) / .35);
@@ -3981,14 +3996,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 7.0 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 7.1 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 7.0, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 7.1, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -4269,7 +4284,7 @@ function openPanel(which){
     for (const e of [mixerEl, journalEl, settingsEl]) e.hidden = true;
     el.hidden = !show;
   }
-  if (which === 'journal' && show){ const d = btnJournal.querySelector('.dot'); if (d) d.remove(); viewPage = state.page; renderJournal(); }
+  if (which === 'journal' && show){ const d = btnJournal.querySelector('.dot'); if (d) d.remove(); viewPage = state.page; viewLeaf = 0; renderJournal(); }
   syncPressed(); resize();
   // stepped in: a panel opened from the dock counts as popped up, so clicking back on the view puts it away
   try { if (V3.on && !V3.xr){ V3.popped = el.hidden ? null : which; v3hud(); } } catch (e){}
@@ -4692,7 +4707,7 @@ function farmSprite(o){
 }
 function renderJournal(){
   const bl = document.getElementById('beatList'), ul = document.getElementById('upList'), p = Math.max(0, Math.min(state.page, viewPage)), pg = PAGES[p];
-  document.getElementById('pgNum').textContent = `Page ${p + 1} of ${PAGES.length}`;
+  document.getElementById('pgNum').textContent = `Chapter ${p + 1} of ${PAGES.length}`; if (leafPage !== p){ leafPage = p; viewLeaf = 0; }
   document.getElementById('pgName').textContent = pg.name;
   document.getElementById('pgStory').textContent = pg.story;
   document.getElementById('pgPrev').disabled = p <= 0; document.getElementById('pgNext').disabled = p >= state.page;
@@ -4717,6 +4732,7 @@ function renderJournal(){
   }
   renderTeam();
   journalEl.querySelectorAll('[data-btab]').forEach(b => b.classList.toggle('on', b.dataset.btab === bTab));
+  { const bk = document.getElementById('buildKey'); if (bk) bk.innerHTML = bTab === 'f' ? '<span class="tag opt">Optional</span> Make the farm your own. None of this is needed to finish a chapter.' : '<span class="tag req">Must do</span> Each of these is needed to finish the chapter.'; }
   if (bTab === 'f') renderFarmBuilds(ul, away);
   else for (const up of pageUps(p)){
     const built = !!state.upgrades[up.id], open = !up.needs || !!state.beats[up.needs];
@@ -4728,14 +4744,14 @@ function renderJournal(){
     else { const c = upCost(up); btn = `<button class="buy" data-up="${up.id}" ${state.grain < c.g || state.coal < c.c ? 'disabled' : ''}>${state.torn[up.id] ? 'Rebuild' : 'Build'} · ${c.g} grain${c.c ? ' · ' + c.c + ' coal' : ''}</button>`; }
     const c = upCost(up), short = !built && open && (state.grain < c.g || state.coal < c.c), torn = !built && state.torn[up.id] && !state.queued.includes(up.id);
     const tear = built && MOVABLE.has(up.id) && !coopGuest ? `<div class="hintrow"><button class="hintbtn" type="button" data-tear="${up.id}">Tear down</button></div>` : '';
-    li.innerHTML = `<div class="row"><b>${up.name}</b>${btn}</div><p>${torn ? 'Torn down. Rebuild it anywhere you like. ' : ''}${up.desc}${!built && !open ? ' Find a hidden beat to unlock it.' : ''}${short ? ` Needs ${c.g} grain${c.c ? ' and ' + c.c + ' coal' : ''}.` : ''}</p>${tear}`;
+    li.innerHTML = `<div class="row"><b>${up.name}</b>${btn}</div><p>${torn ? 'Torn down. Rebuild it anywhere you like. ' : ''}${up.desc}${!built && !open ? ' Come back once you find its hidden beat.' : ''}${short ? ` Needs ${c.g} grain${c.c ? ' and ' + c.c + ' coal' : ''}.` : ''}</p>${tear}`;
     ul.appendChild(li);
   }
   const turn = document.getElementById('turnBtn'), note = document.getElementById('doneNote'), done = pageDone(p);
   turn.hidden = !(p === state.page && done && p < PAGES.length - 1) || coopGuest;
   note.hidden = !(done && (p < state.page || p === PAGES.length - 1));
   { const eb = document.getElementById('endBtn'); if (eb) eb.hidden = !(done && p === PAGES.length - 1); }
-  note.textContent = p === PAGES.length - 1 ? 'You filled the whole Journal. The town keeps humming, and the radio is yours to play.' : 'This page is complete.';
+  note.textContent = p === PAGES.length - 1 ? 'You filled the whole Journal. The town keeps humming, and the radio is yours to play.' : 'This chapter is complete.';
   if (!done && p === state.page && !coopGuest){ const left = pageBeats(p).filter(x => !state.beats[x.id]).length + pageErr(p).filter(e => state.errands[e.id] !== true).length + pageUps(p).filter(u => !state.upgrades[u.id]).length; note.hidden = false; note.textContent = `${left} left on this page before you can turn it.`; }
   if (coopGuest) note.hidden = true;
   bl.querySelectorAll('button[data-hint]').forEach(btn => btn.addEventListener('click', () => {
@@ -4747,7 +4763,7 @@ function renderJournal(){
   ul.querySelectorAll('button[data-farm]').forEach(btn => btn.addEventListener('click', () => farmBuy(btn.dataset.farm)));
   ul.querySelectorAll('button[data-deco]').forEach(btn => btn.addEventListener('click', () => decoStart(btn.dataset.deco)));
   ul.querySelectorAll('button[data-tear]').forEach(btn => btn.addEventListener('click', () => { const id = btn.dataset.tear, up = UPGRADES.find(u => u.id === id); if (up) ask(`Tear down “${up.name}”?`, 'It comes down and stops working until it is rebuilt. You can rebuild it from this page for half price, wherever you like.', [{ label:'Tear it down', fn: () => tearDown(id) }, { label:'Keep it', quiet: true }]); }));
-  renderFinds();
+  renderFinds(); renderSummary(p, away); paginate();
 }
 function renderTeam(){
   const th = document.getElementById('teamHead'), tl = document.getElementById('teamList'), on = teamOn();
@@ -4762,6 +4778,56 @@ function renderTeam(){
   if (!coop.met){ const li = document.createElement('li'); li.className = 'jitem'; li.innerHTML = '<p>More team checkpoints open up once your towns meet.</p>'; tl.appendChild(li); }
 }
 document.getElementById('pgPrev').addEventListener('click', () => { viewPage = Math.max(0, viewPage - 1); renderJournal(); });
+let viewLeaf = 0, leafPage = -1, leaves = [];
+// the chapter's front page: what's left to finish it, and what can wait
+function renderSummary(p, away){
+  const el = document.getElementById('chSum'); if (!el) return;
+  const m = away ? coop.mine : state, bp = away ? m.page : p;
+  const bs = pageBeats(bp), es = pageErr(bp), us = pageUps(p);
+  const nb = bs.filter(x => m.beats[x.id]).length, ne = es.filter(e => m.errands[e.id] === true).length, nu = us.filter(u => state.upgrades[u.id]).length;
+  const locked = us.filter(u => !state.upgrades[u.id] && u.needs && !state.beats[u.needs]).length;
+  const got = FINDS.filter(f => state.finds[f.id]).length;
+  const row = (leaf, name, a, n, note) => `<li data-go="${leaf}" class="${n && a >= n ? 'ok' : ''}"><b>${name}</b><span>${note || (n ? a + ' of ' + n : '')}</span></li>`;
+  let h = '<p class="sumh">To finish this chapter <span class="tag req">Must do</span></p><ul class="sum">';
+  if (bs.length) h += row('beats', bs.length > 1 ? 'Find the hidden beats' : 'Find the hidden beat', nb, bs.length);
+  if (es.length) h += row('err', es.length > 1 ? 'Run the errands' : 'Run the errand', ne, es.length);
+  if (us.length) h += row('build', 'Build from the Journal', nu, us.length, locked && nu + locked === us.length ? 'after a beat' : '');
+  if (!bs.length && !es.length && !us.length) h += '<li><b>Nothing left here</b><span></span></li>';
+  h += '</ul><p class="sumh">Whenever you like <span class="tag opt">Optional</span></p><ul class="sum">';
+  if (!away) h += row('farm', 'Farm builds, paths and decor', 0, 0, 'any time');
+  if (teamOn()) h += row('team', 'Team checkpoints', 0, 0, 'with a friend');
+  h += '</ul><p class="sumh">Come back later <span class="tag later">Any time</span></p><ul class="sum">';
+  h += row('find', 'Curiosities', got, FINDS.length);
+  if (locked) h += row('build', locked > 1 ? locked + ' builds wait on a beat' : 'A build waits on a beat', 0, 0, 'locked');
+  h += '</ul>';
+  el.innerHTML = h;
+  el.querySelectorAll('li[data-go]').forEach(li => li.addEventListener('click', () => { const g = li.dataset.go; if (g === 'farm'){ bTab = 'f'; renderJournal(); g2('build'); return; } if (g === 'build' && bTab !== 'j'){ bTab = 'j'; renderJournal(); } g2(g); }));
+  function g2(k){ const i = leaves.findIndex(l => l.key === k); if (i >= 0){ viewLeaf = i; showLeaf(); } }
+}
+// split the chapter into short pages: the front page, then a few entries a page
+function paginate(){
+  const out = [];
+  for (const lf of (journalEl.querySelectorAll('.leaf') || [])){
+    const key = lf.dataset.leaf, ul = lf.querySelector('ul'), per = +lf.dataset.per || 0;
+    if (key === 'team' && ul && ul.hidden) continue;
+    const items = ul && ul.children ? Array.from(ul.children) : [];
+    if (key === 'build' && bTab === 'f'){ out.push({ key, el: lf, items, from: 0, to: items.length, n: 1, i: 0 }); continue; }
+    if (!per || items.length <= per){ out.push({ key, el: lf, items, from: 0, to: items.length, n: 1, i: 0 }); continue; }
+    const n = Math.ceil(items.length / per); for (let i = 0; i < n; i++) out.push({ key, el: lf, items, from: i * per, to: (i + 1) * per, n, i });
+  }
+  leaves = out; viewLeaf = Math.max(0, Math.min(viewLeaf, leaves.length - 1)); showLeaf();
+}
+function showLeaf(){
+  const cur = leaves[viewLeaf]; if (!cur) return;
+  for (const lf of (journalEl.querySelectorAll('.leaf') || [])) lf.hidden = lf !== cur.el;
+  cur.items.forEach((li, i) => { li.hidden = i < cur.from || i >= cur.to; });
+  const sec = cur.el.querySelector('.jsec, .btabs'); if (sec) sec.dataset.more = cur.n > 1 ? ` (${cur.i + 1} of ${cur.n})` : '';
+  document.getElementById('lfNum').textContent = `Page ${viewLeaf + 1} of ${leaves.length}`;
+  document.getElementById('lfPrev').disabled = viewLeaf <= 0; document.getElementById('lfNext').disabled = viewLeaf >= leaves.length - 1;
+  const box = document.getElementById('leaves'); if (box) box.scrollTop = 0;
+}
+document.getElementById('lfPrev').addEventListener('click', () => { if (viewLeaf > 0){ viewLeaf--; showLeaf(); if (A) chime([72], .03); } });
+document.getElementById('lfNext').addEventListener('click', () => { if (viewLeaf < leaves.length - 1){ viewLeaf++; showLeaf(); if (A) chime([76], .03); } });
 journalEl.querySelectorAll('[data-btab]').forEach(b => b.addEventListener('click', () => { bTab = b.dataset.btab === 'f' ? 'f' : 'j'; renderJournal(); }));
 document.getElementById('pgNext').addEventListener('click', () => { viewPage = Math.min(state.page, viewPage + 1); renderJournal(); });
 document.getElementById('turnBtn').addEventListener('click', advancePage);
@@ -7397,9 +7463,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 7.0, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 7.1, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 7.0' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 7.1' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
