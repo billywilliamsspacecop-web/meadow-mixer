@@ -457,8 +457,10 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
     <button class="tmus" id="tMusic" type="button" aria-pressed="true">Music on</button>
-    <p class="tver">Version 8.0</p>
-    <div class="tnew" id="whatsNew"><b>New in Version 8.0</b><ul>
+    <p class="tver">Version 8.1</p>
+    <div class="tnew" id="whatsNew"><b>New in Version 8.1</b><ul>
+      <li>The traveler has health in fights now. Five hits and the traveler faints, drops a little grain and wakes up at the farmhouse, then heals between raids.</li>
+      <li>Once you have beehives, the bees now and then chase a neighbor or the traveler around.</li>
       <li>Settings opens right here on the title screen, fits any window, and has Audio, Graphics, Controls and Aesthetic sections.</li>
       <li>Frame rate choices: 24, 30, 60, 100 or Uncapped. Plus volume, resolution, menu size, zoom speed and keyboard panning.</li>
       <li>Pan the camera with the arrow keys or WASD. Journal pages flip when you turn them.</li>
@@ -1688,7 +1690,19 @@ function actorList(){
 function drawActor(e){ if (e.sign) haltSign(e.a.h); else if (e.grave) graveSprite(e.a); else if (e.walker) walker(e.a); else if (e.animal) animal(e.a); else if (e.train) trainCar(e.a); else if (e.veh) vehicle(e.a); else critter(e.a); }
 
 /* ---------------- traveler, critters, camera ---------------- */
-const trav = { on:false, gx:3.5, gy:3.5, route:[], wait:2, x:0, y:0, k:0, step:false, t:0, job:null };
+const trav = { on:false, gx:3.5, gy:3.5, route:[], wait:2, x:0, y:0, k:0, step:false, t:0, job:null, hp:5 };
+const HP_MAX = 5;
+// 8.1 the traveler has a little health in fights; at zero they faint and wakes up back at the farmhouse
+function travHurt(n){
+  if (trav.respawnAt) return;
+  trav.hp = Math.max(0, (trav.hp ?? HP_MAX) - n); trav.healAt = T + 9; trav.hurtT = T;
+  if (trav.hp <= 0){
+    trav.down = T + 2.4; trav.respawnAt = T + 2.4; trav.route = []; trav.job = null; jobs.length = 0;
+    const lost = Math.min(3, state.grain | 0); if (lost){ state.grain -= lost; setGrain(); save(); }
+    burst(trav.x, trav.y - 8, 10, 'dust'); if (A) thud(); padRumble(1, 400);
+    toast(lost ? `The traveler got knocked out and dropped ${lost} grain. They'll wake up back at the farmhouse.` : 'The traveler got knocked out and will wake up back at the farmhouse.');
+  }
+}
 const critters = [], jobs = []; let folks = [], animals = [];
 const train = { on:false, gx:-6, next:0, cars:[], paid:false, stopT:0, halt:-1, stopped:{} };
 const HALT_W = 2; const haltE = () => NX - 4; const trainHalts = () => !!state.upgrades.railway && NX >= 12 && NY > 16;
@@ -1941,6 +1955,8 @@ function travTick(dt){
   if (!trav.on) return;
   if (trav.onTrain){ const c = trainCoach(); if (!c){ leaveTrain(false); return; } trav.gx = c.gx + .65; trav.gy = 15.5; trav.route = []; trav.t += dt; placeAgent(trav); trav.k = c.gx + 1.2 + 15.5 + .05; return; }
   if (trav.awaitTrain){ if (trav.job || jobs.length || state.queued.length || T > trav.awaitUntil) trav.awaitTrain = false; else { trav.route = []; placeAgent(trav); return; } }
+  if (trav.respawnAt && T >= trav.respawnAt){ trav.respawnAt = 0; trav.down = 0; trav.gx = 3.5; trav.gy = 3.5; trav.hp = HP_MAX; trav.route = []; trav.wait = 1; placeAgent(trav); burst(trav.x, trav.y - 8, 10, 'spark'); if (A) chime([67, 72], .06); }
+  if (!raid && (trav.hp ?? HP_MAX) < HP_MAX && T > (trav.healAt || 0)){ trav.hp++; trav.healAt = T + 6; }
   if (trav.down > T){ trav.route = []; placeAgent(trav); return; }
   if (trav.cheer){ if (T < trav.cheer.until && !raid){ placeAgent(trav); trav.step = false; return; } trav.cheer = null; }
   if (trav.inside){ if (state.queued.length) leaveInside(); else { insideTick(); return; } }
@@ -2192,8 +2208,18 @@ function update(dt){
   partyTick(dt);
   if (state.page >= 2 && Math.random() < dt * 4 * eff('magic')){ const gx = Math.random() * NX | 0, gy = Math.random() * NY | 0; if (grid[gy] && grid[gy][gx] && grid[gy][gx] !== 'w'){ const [x, y] = ctr(gx, gy); spawn({ kind:'spark', x: x + rnd(-6, 6), y: y - rnd(2, 12), vx: 0, vy: rnd(-6, -2), life: rnd(.6, 1.1), max: 1.1 }); } }
   // particles
+  if (U.hives && !raid && !intro && Math.random() < dt / 75){
+    const pool = folks.filter(f => !f.inside), tg = (Math.random() < .3 || !pool.length) && trav.on && !trav.inside ? trav : pool[Math.random() * pool.length | 0];
+    if (tg){ const hv = SITES.hives, [cx, cy] = ctr((hv[0][0] + hv[hv.length - 1][0]) / 2 + .5, (hv[0][1] + hv[hv.length - 1][1]) / 2);
+      for (let k = 0; k < 7; k++) spawn({ kind:'bee', x: cx + rnd(-6, 6), y: cy - rnd(2, 10), vx: 0, vy: 0, life: 7 + rnd(0, 1.5), max: 8, s: Math.random() * 6, follow: tg });
+      if (tg !== trav) tg.scaredT = T + 7;
+      if (!nudged.beechase){ nudged.beechase = true; toast(tg === trav ? 'The bees are after the traveler! Keep moving.' : `The bees are chasing ${tg.name || 'a neighbor'}! They will calm down in a bit.`); }
+      if (A) try { const t = A.ctx.currentTime + .01, g = A.ctx.createGain(); g.connect(A.ch.effects.g); env(g, t, .05, .2, 1.4); osc('sawtooth', 220, t, 1.6, g); } catch (e){}
+    }
+  }
   for (let i = parts.length - 1; i >= 0; i--){
     const p = parts[i]; p.life -= dt;
+    if (p.kind === 'bee' && p.follow){ const f = p.follow, tx = f.x + Math.sin(T * 6 + p.s) * 5, ty = f.y - 9 + Math.cos(T * 5 + p.s * 2) * 3, sp = 2.4; p.vx = (tx - p.x) * sp; p.vy = (ty - p.y) * sp; if (f.inside || (f !== trav && !folks.includes(f))) p.follow = null; }
     if (p.kind === 'rain' && p.y >= p.ty){ parts.splice(i, 1); spawn({ kind:'splash', x: p.x, y: p.y, vx: 0, vy: 0, life: .25, max: .25 }); continue; }
     if (p.life <= 0){ parts.splice(i, 1); continue; }
     if (p.kind === 'leaf'){ p.vx += (gust * 12 * nat + 2 - p.vx) * dt; p.x += Math.sin(T * 3 + p.s) * dt * 8; }
@@ -2485,6 +2511,11 @@ function walker(w){
     if (cult.on) { px(x - 1, y - 10, '#ffe27a'); px(x + 1, y - 10, '#ffe27a'); }
   }
   if (w.kind === 'raider'){ rect(x - 1, y - 10, 3, 1, '#8a2020'); const d = w.route.length && w.route[0][0] - w.route[0][1] < w.gx - w.gy ? -1 : 1; if (w.wpn === 'bow'){ const bx = d > 0 ? x + 4 : x - 4; rect(bx, y - 10, 1, 6, '#7a4a2a'); px(bx - d, y - 11, '#7a4a2a'); px(bx - d, y - 4, '#7a4a2a'); rect(d > 0 ? x + 3 : x - 3, y - 10, 1, 6, '#d8cfb4'); } else if (w.wpn === 'torch'){ const bx = d > 0 ? x + 3 : x - 3; rect(bx, y - 11, 1, 5, '#5a3a1c'); px(bx, y - 12, Math.sin(T * 20 + w.t) > 0 ? '#ffd36b' : '#ff7a2a'); px(bx, y - 13, '#ff7a2a'); } else { rect(d > 0 ? x + 2 : x - 5, y - 7, 4, 1, '#2a2a2a'); px(d > 0 ? x + 2 : x - 2, y - 6, '#5a3a1c'); } if (w.loot){ rect(x - 4, y - 9, 3, 4, '#c9a46a'); px(x - 3, y - 10, '#8a6a3a'); } }
+  if (w === trav && (raid || (trav.hp ?? HP_MAX) < HP_MAX) && trav.on && !trav.inside){
+    const hp = trav.hp ?? HP_MAX, bx = x - 7, by = y - 20 - (trav.hurtT && T - trav.hurtT < .3 ? 1 : 0);
+    rect(bx - 1, by - 1, HP_MAX * 3 + 1, 4, '#1a0e10');
+    for (let i = 0; i < HP_MAX; i++) rect(bx + i * 3, by, 2, 2, i < hp ? (hp <= 2 ? '#e0503a' : '#6fd05a') : '#4a3a34');
+  }
   if (w === trav && raid && !trav.chop && !trav.build){ const d = trav.aim && trav.aim.until > T ? trav.aim.dir : 1; rect(d > 0 ? x + 2 : x - 5, y - 7, 4, 1, '#3a3a3a'); }
   if (pl.bag && !robed){ rect(x + 2, y - 7, 3, 3, '#c58a3c'); px(x + 4, y - 9, '#d8cfb4'); px(x + 4, y - 10, '#d8cfb4'); }
   if (cp && cp.up){
@@ -3599,7 +3630,7 @@ function raidTick(dt){
     if (s.from === 'trav'){
       for (const r of R.raiders) if (r.st !== 'dead' && r.st !== 'gone' && Math.hypot(s.x - r.x, s.y - (r.y - 6)) < 6){ hitRaider(r); hit = true; break; }
     } else {
-      if (trav.on && !trav.inside && !(trav.down > T) && Math.hypot(s.x - trav.x, s.y - (trav.y - 6)) < 4){ hit = true; trav.down = T + 1.4; trav.route = []; trav.job = null; burst(trav.x, trav.y - 8, 6, 'spark', '#ffffff'); if (A) thud(); padRumble(.9, 220); if (!nudged.knock){ nudged.knock = true; toast('Ouch! The traveler got knocked over. He’s fine. Keep moving so their slow shots miss.'); } }
+      if (trav.on && !trav.inside && !(trav.down > T) && Math.hypot(s.x - trav.x, s.y - (trav.y - 6)) < 4){ hit = true; trav.down = T + 1.4; trav.route = []; trav.job = null; travHurt(1); burst(trav.x, trav.y - 8, 6, 'spark', '#ffffff'); if (A) thud(); padRumble(.9, 220); if (!nudged.knock){ nudged.knock = true; toast('Ouch! The traveler got knocked over. He’s fine. Keep moving so their slow shots miss.'); } }
       else for (const f of folks) if (Math.hypot(s.x - f.x, s.y - (f.y - 6)) < 4){ hit = true; killFolk(f); break; }
     }
     if (hit || s.life <= 0) R.bullets.splice(i, 1);
@@ -3687,7 +3718,7 @@ function torchLand(s){
   burst(s.x, s.y, 8, 'spark', '#ff9a3a'); if (A) thud();
   const [tx, ty] = s.tg || [-9, -9];
   for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++){ const p = plots.get((tx + dx) + ',' + (ty + dy)); if (p && p.p > 0) p.p = Math.max(0, p.p - .5); }
-  if (trav.on && !trav.inside && !(trav.down > T) && Math.hypot(s.x - trav.x, s.y - trav.y) < 9){ trav.down = T + 1.6; trav.route = []; trav.job = null; padRumble(.9, 260); if (!nudged.torch){ nudged.torch = true; toast('A thrown torch! Keep moving, they land where you stood.'); } }
+  if (trav.on && !trav.inside && !(trav.down > T) && Math.hypot(s.x - trav.x, s.y - trav.y) < 9){ trav.down = T + 1.6; trav.route = []; trav.job = null; travHurt(1); padRumble(.9, 260); if (!nudged.torch){ nudged.torch = true; toast('A thrown torch! Keep moving, they land where you stood.'); } }
   for (const f of folks) if (Math.hypot(s.x - f.x, s.y - f.y) < 9) f.scaredT = T + 3;
 }
 function fireShot(x, y, tx, ty, sp, from){
@@ -4142,14 +4173,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 8.0 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 8.1 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 8.0, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 8.1, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -5529,7 +5560,7 @@ if (state.introSeen){
   row('Curiosities', `${Object.keys(state.finds || {}).length} of ${FINDS.length}`);
 }
 // a new version on the site: offer a reload, with the farm saved first
-const GAME_VER = 'Version 8.0'.replace('Version ', '');
+const GAME_VER = 'Version 8.1'.replace('Version ', '');
 let verSeen = '';
 function verCheck(){
   if (typeof fetch !== 'function' || !/^https?:/.test(location.protocol)) return;
@@ -7874,9 +7905,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 8.0, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 8.1, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 8.0' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 8.1' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
