@@ -214,6 +214,8 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .v3view{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none;cursor:grab}
 .v3fade{position:absolute;inset:0;background:#0d1710;opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:25}
 .v3fade.on{opacity:1}
+.v3hit{position:absolute;inset:0;pointer-events:none;z-index:24;opacity:0;transition:opacity .45s ease;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(190,30,20,.7) 100%)}
+.v3hit.on{opacity:1;transition:none}
 /* title and ending: their own pixel scene, nothing of the farm behind */
 .start{background:#0b1410}
 .start[hidden]{display:none}
@@ -369,7 +371,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 6.4</p>
+    <p class="tver">Version 6.5</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -3791,14 +3793,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 6.4 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 6.5 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 6.4, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 6.5, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -5971,14 +5973,14 @@ function v3buildStatic(){
   for (const k in lists){
     if (k === 'bridge' || !lists[k].length) continue;
     const mat = k === 'water' ? (V3.mats.water || (V3.mats.water = new T3.MeshLambertMaterial({ map: X3.water }))) : new T3.MeshLambertMaterial({ map: X3[k] });
-    const gm = v3inst(plane, mat, lists[k], (o, [gx, gy]) => { o.position.set((gx + .5) * S3, k === 'water' ? -.12 : 0, (gy + .5) * S3); o.rotation.set(0, 0, 0); }); gm.userData.kind = 'ground'; G.add(gm);
+    const gm = v3inst(plane, mat, lists[k], (o, [gx, gy]) => { o.position.set((gx + .5) * S3, k === 'water' ? -.12 : 0, (gy + .5) * S3); o.rotation.set(0, 0, 0); }); gm.userData.kind = 'ground'; if (k === 'floor') gm.userData.outer = true; G.add(gm);
   }
   if (lists.bridge.length){ const deck = new T3.BoxGeometry(S3 * 1.02, .12, S3 * .8); G.add(v3inst(deck, new T3.MeshLambertMaterial({ map: X3.planks }), lists.bridge, (o, [gx, gy]) => o.position.set((gx + .5) * S3, .06, (gy + .5) * S3))); }
   const tgeo = V3.treeGeos || (V3.treeGeos = {}), tgo = k => tgeo[k] || (tgeo[k] = v3slabCross(v3treeTex(k), 4.8, 6, 3));
   const tmat = v3sway(v3mat(v3treeTex('tree'))), pmat = v3sway(v3mat(v3treeTex('forest'))), omat = v3sway(v3mat(v3treeTex('fruit'))), fmat = pmat;
   const place = (o, [gx, gy, h]) => { const s = .8 + h * .45; o.position.set((gx + .3 + h * .4) * S3, 0, (gy + .3 + (h * 7 % 1) * .4) * S3); o.rotation.set(0, h * 6.28, 0); o.scale.set(s, s, s); };
   const tagT = m => { m.userData.kind = 'tree'; G.add(m); };
-  tagT(v3inst(tgo('tree'), tmat, trees, place)); tagT(v3inst(tgo('forest'), pmat, pines, place)); tagT(v3inst(tgo('forest'), fmat, ftrees, place)); tagT(v3inst(tgo('fruit'), omat, otrees, (o, it) => { place(o, it); o.scale.multiplyScalar(.75); }));
+  tagT(v3inst(tgo('tree'), tmat, trees, place)); const outer = m => { m.userData.outer = true; return m; }; tagT(outer(v3inst(tgo('forest'), pmat, pines, place))); tagT(outer(v3inst(tgo('forest'), fmat, ftrees, place))); tagT(v3inst(tgo('fruit'), omat, otrees, (o, it) => { place(o, it); o.scale.multiplyScalar(.75); }));
   const bg = V3.bushGeo || (V3.bushGeo = v3slabCross(X3.bush, 1.8, 1.6, 4)); tagT(v3inst(bg, v3mat(X3.bush), bushes.flatMap(([gx, gy, h]) => [[gx + .1, gy + .2, h], [gx + .5, gy + .6, h * 3 % 1]]), (o, [gx, gy, h]) => { o.position.set(gx * S3 + .6, 0, gy * S3 + .6); o.rotation.set(0, h * 6, 0); o.scale.set(1, 1, 1); }));
   // the run-down yard: weeds, dry patches, rubble, planks and old barrels
   const jk = { weeds:[], dry:[], rubble:[], planks:[], barrel:[] }; for (const o of objects) if (o.type === 'junk') jk[o.kind].push([o.gx + .3 + o.s * .4, o.gy + .3 + h2(o.gy * 5, o.gx) * .4, o.s]);
@@ -5996,7 +5998,7 @@ function v3buildStatic(){
   // the unexplored land past the edge sits under low cloud, like the 2D map
   const cg = new T3.PlaneGeometry(6, 6); cg.translate(0, 2.2, 0);
   const cm = V3.mats.cloud = new T3.MeshBasicMaterial({ map: X3.cloud, transparent: true, opacity: .92, depthWrite: false, side: T3.DoubleSide, fog: false });
-  G.add(Object.assign(v3inst(cg, cm, clouds.flatMap(c => [c, [c[0] + .5, c[1] + .5, c[2] * 3 % 1]]), (o, [gx, gy, h]) => { o.position.set((gx + .5) * S3, h * 2, (gy + .5) * S3); o.rotation.set(0, gx === NX ? Math.PI / 2 : 0, 0); const s = 1 + h; o.scale.set(s, s, s); }), { userData: { skip: true } }));
+  G.add(Object.assign(v3inst(cg, cm, clouds.flatMap(c => [c, [c[0] + .5, c[1] + .5, c[2] * 3 % 1]]), (o, [gx, gy, h]) => { o.position.set((gx + .5) * S3, h * 2, (gy + .5) * S3); o.rotation.set(0, gx === NX ? Math.PI / 2 : 0, 0); const s = 1 + h; o.scale.set(s, s, s); }), { userData: { skip: true, outer: true } }));
   v3buildings();
 }
 const v3kind = (k, m) => { m.userData.kind = k; return m; };
@@ -6118,6 +6120,7 @@ function v3actors(){
   // land arrows and the friend's signpost, same spots as on the map
   if (canPick()) for (const d of pickDirs()){ const s = v3sprite('arrow' + d, X3.arrow, .9, .9), [gx, gy] = d === 'e' ? [NX - .2, NY * .5] : [NX * .5, NY - .2]; s.material.depthTest = false; s.renderOrder = 5; s.position.set(gx * S3, 1.1 + Math.sin(T * 4) * .15, gy * S3); }
   if (coop.met && !coop.visiting){ const s = v3sprite('sign', X3.sign, .9, 1.8); s.position.set((NX + .7) * S3, 0, Math.max(1, Math.floor(NY * .3)) * S3); }
+  v3fogActors();
   for (const [k, s] of V3.sprites) if (s.userData.seen !== V3.frameN){ V3.scene.remove(s); s.material.dispose(); V3.sprites.delete(k); }
   // thick cutouts turn to face you, but only around the up axis, so they stay upright as you look about
   { const cam = V3.xr ? V3.ren.xr.getCamera() : V3.cam, e = V3.camW || (V3.camW = new V3.T3.Vector3()); cam.getWorldPosition(e);
@@ -6156,7 +6159,7 @@ function v3where(){ // where the player stands, in metres
   if (V3.xr){ const c = V3.ren.xr.getCamera(); const p = new V3.T3.Vector3(); c.getWorldPosition(p); return [p.x, p.z]; }
   return [V3.rig.position.x, V3.rig.position.z];
 }
-const v3ok = (x, z) => V3.room ? Math.abs(x - ROOM.x) < ROOM.w / 2 - .3 && Math.abs(z - ROOM.z) < ROOM.d / 2 - .3 : walkable(Math.floor(x / S3), Math.floor(z / S3));
+const v3ok = (x, z) => V3.room ? Math.abs(x - ROOM.x) < ROOM.w / 2 - .3 && Math.abs(z - ROOM.z) < ROOM.d / 2 - .3 : (walkable(Math.floor(x / S3), Math.floor(z / S3)) || fogOK(Math.floor(x / S3), Math.floor(z / S3)));
 function v3follow(dt){ // you are the traveler: when it walks off on a job, you walk with it
   const walking = trav.on && !trav.inside && trav.route && trav.route.length > 0;
   if (!walking){ V3.letGo = false; return false; }
@@ -6607,12 +6610,190 @@ function v3frameBody(t, xf){
     const [px, pz] = v3where();
     v3roomTick();
     if (trav.on && !(trav.route && trav.route.length) && !trav.build && !trav.chop && !trav.inside && !trav.job && !jobs.length){ trav.gx = px / S3; trav.gy = pz / S3; trav.route = []; trav.wait = Math.max(trav.wait, 5); }
-    v3actors(); v3sky();
+    v3fogTick(dt); v3actors(); v3sky(); v3fogSky();
     V3.mats.water && (V3.tex.water.offset.x = (T * .04) % 1, V3.tex.water.offset.y = (T * .015) % 1);
     if (V3.mill) V3.mill.rotation.z = -(millA + T * .4) % (Math.PI * 2);
     let pi = 0; for (const p of V3.puffs){ p.t += dt; const src = V3.smoke[pi++ % Math.max(1, V3.smoke.length)]; p.s.visible = !!src; if (!src) continue; const life = (p.t % 3) / 3; p.s.position.set(src[0] + life * 1.2, src[1] + life * 4, src[2] + Math.sin(p.t) * .3); const s = .6 + life * 1.8; p.s.scale.set(s, s, 1); p.s.material.opacity = (1 - life) * .7; }
   } catch (e){ if (V3.xr) v3xrFail(e); else glitch('3d', e); }
   V3.ren.render(V3.scene, V3.cam);
+}
+
+/* Step in: the fog walk. Past the east and south edge of the farm the land goes on under thick fog.
+   Walking it uncovers patches of the map, and bandits and beasts come at you out of the murk. */
+const FOG = { on:false, at:'', last:'', foes:[], n:0, hits:0, next:0, safe:0, rev:[], sendAt:0, flash:0, shotAt:0, shots:[] };
+const BANDIT_PAL = { shirt:'#5a4a6a', shirtD:'#463a54', skin:'#c99a74', hat:'#1a1a1a' };
+function fogTile(lx, ly){
+  const a = adOrigin(), wx = lx + a[0], wy = ly + a[1], k = wkey(wx, wy), v = WORLD.seen.get(k) || 0, road = WORLD.roads.has(k), ln = laneAt(lx, ly);
+  if (ln === 'w') return road || v === 2 ? 'B' : 'w';
+  if (ln) return ln;
+  let t = wildGen(wx, wy); if (v === 2) t = t === 'T' || t === 'b' ? '.' : t === 'o' ? 'B' : t; return t;
+}
+const fogZone = (gx, gy) => (gx >= NX || gy >= NY) && gx >= -1 && gy >= -1 && gx < 800 && gy < 800 && !inOther(gx, gy, true);
+function fogOK(gx, gy){ return !SWAP && !coop.visiting && !V3.room && fogZone(gx, gy) && '.fpBRb'.includes(fogTile(gx, gy)); }
+function fogStart(){
+  FOG.on = true; FOG.at = ''; FOG.last = ''; FOG.hits = 0; FOG.next = T + rnd(4, 7); FOG.foes = [];
+  if (!nudged.fog){ nudged.fog = true; toast('Into the fog. You uncover the map as you walk, but bandits and beasts roam out here. ' + raidHow() + '.'); }
+  if (A){ const t = A.ctx.currentTime + .02; noiseHit(t, .06, 'lowpass', 260, .5, 1.6, A.ch.effects.g); }
+}
+function fogEnd(){
+  FOG.on = false; FOG.foes = []; FOG.at = ''; v3clearGroup('fog');
+  if (V3.g.land) for (const m of V3.g.land.children) if (m.userData.outer) m.visible = true;
+  if (V3.scene){ V3.scene.fog.near = 20; V3.scene.fog.far = 64; }
+  if (V3.vigM && !V3.xr){ V3.vigM.material.color.set('#000000'); V3.vigM.material.opacity = 0; }
+  fogSend(true); if (!worldDirty) worldDirty = T + .5;
+}
+function fogSend(now){ if (!FOG.rev.length || (!now && T < FOG.sendAt)) return; FOG.sendAt = T + 2; save(); wildSend(FOG.rev.splice(0)); }
+function v3fogTick(dt){
+  if (!V3.on || V3.room){ if (FOG.on) fogEnd(); return; }
+  const [px, pz] = v3where(), gx = Math.floor(px / S3), gy = Math.floor(pz / S3), out = fogZone(gx, gy) && !coop.visiting;
+  if (out && !FOG.on) fogStart(); else if (!out && FOG.on) fogEnd();
+  if (FOG.flash > T || V3.vigM.userData.red){ const q = Math.max(0, (FOG.flash - T) / .5); V3.vigM.userData.red = q > 0; V3.vigM.material.color.set(q > 0 ? '#b8241a' : '#000000'); if (q > 0 || !V3.xr) V3.vigM.material.opacity = q * .45; }
+  if (!FOG.on) return;
+  for (const m of (V3.g.land ? V3.g.land.children : [])) if (m.userData.outer) m.visible = false;
+  const key = (gx >> 1) + ',' + (gy >> 1); if (key !== FOG.at){ FOG.at = key; fogBuild(gx, gy); }
+  fogReveal(gx, gy); fogSend(false);
+  fogFoes(dt, px, pz, gx, gy);
+  for (const sh of FOG.shots) sh.t -= dt; FOG.shots = FOG.shots.filter(sh => sh.t > 0);
+}
+function v3fogSky(){
+  if (!FOG.on || !V3.scene) return;
+  const T3 = V3.T3, c = new T3.Color('#b9c2c6').lerp(new T3.Color('#141a26'), night * .92);
+  V3.scene.fog.color.copy(c); V3.scene.background = c; V3.scene.fog.near = 1.5; V3.scene.fog.far = 14 + (1 - night) * 4;
+}
+function fogBuild(cx, cy){
+  const T3 = V3.T3, X3 = V3.tex, G = v3group('fog'), R = 11;
+  G.userData.skip = true;
+  const lists = { grass:[], flowers:[], path:[], water:[], rail:[], floor:[] }, trees = [], bushes = [], deck = [];
+  for (let gy = cy - R; gy <= cy + R; gy++) for (let gx = cx - R; gx <= cx + R; gx++){
+    if (gx >= 0 && gy >= 0 && gx < NX && gy < NY) continue;
+    if ((gx - cx) * (gx - cx) + (gy - cy) * (gy - cy) > R * R) continue;
+    if (gx >= -12 && gy >= -12 && gx < NX + 12 && gy < NY + 12 && 'wpRC'.includes(tileAt(gx, gy))) continue; // the farm's own lanes are drawn already
+    const h = v3h(gx, gy);
+    if (!fogZone(gx, gy)){ lists.floor.push([gx, gy]); if (h < .85) trees.push([gx, gy, h]); continue; }
+    const t = fogTile(gx, gy);
+    if (t === 'T'){ lists.floor.push([gx, gy]); trees.push([gx, gy, h]); }
+    else if (t === 'b'){ lists.grass.push([gx, gy]); bushes.push([gx, gy, h]); }
+    else if (t === 'o' || t === 'w') lists.water.push([gx, gy]);
+    else if (t === 'B'){ lists.water.push([gx, gy]); deck.push([gx, gy]); }
+    else if (t === 'f') lists.flowers.push([gx, gy]);
+    else if (t === 'p') lists.path.push([gx, gy]);
+    else if (t === 'R') lists.rail.push([gx, gy]);
+    else lists.grass.push([gx, gy]);
+  }
+  const plane = new T3.PlaneGeometry(S3, S3); plane.rotateX(-Math.PI / 2);
+  for (const k in lists){
+    if (!lists[k].length || !X3[k]) continue;
+    const mat = k === 'water' ? (V3.mats.water || (V3.mats.water = new T3.MeshLambertMaterial({ map: X3.water }))) : (V3.mats['fog_' + k] || (V3.mats['fog_' + k] = new T3.MeshLambertMaterial({ map: X3[k] })));
+    G.add(v3inst(plane, mat, lists[k], (o, [gx, gy]) => { o.position.set((gx + .5) * S3, k === 'water' ? -.12 : 0, (gy + .5) * S3); o.rotation.set(0, 0, 0); }));
+  }
+  if (deck.length) G.add(v3inst(new T3.BoxGeometry(S3 * 1.02, .12, S3 * .8), V3.mats.fog_deck || (V3.mats.fog_deck = new T3.MeshLambertMaterial({ map: X3.planks })), deck, (o, [gx, gy]) => o.position.set((gx + .5) * S3, .06, (gy + .5) * S3)));
+  const tgeo = V3.treeGeos || (V3.treeGeos = {}), geo = tgeo.forest || (tgeo.forest = v3slabCross(v3treeTex('forest'), 4.8, 6, 3));
+  geo.userData.keep = true;
+  const tm = V3.mats.fog_tree || (V3.mats.fog_tree = v3sway(v3mat(v3treeTex('forest'))));
+  if (trees.length) G.add(v3inst(geo, tm, trees, (o, [gx, gy, h]) => { const s = .8 + h * .45; o.position.set((gx + .3 + h * .4) * S3, 0, (gy + .3 + (h * 7 % 1) * .4) * S3); o.rotation.set(0, h * 6.28, 0); o.scale.set(s, s, s); }));
+  if (bushes.length && X3.bush){ const bg = V3.bushGeo || (V3.bushGeo = v3slabCross(X3.bush, 1.8, 1.6, 4)); bg.userData.keep = true;
+    G.add(v3inst(bg, V3.mats.fog_bush || (V3.mats.fog_bush = v3mat(X3.bush)), bushes, (o, [gx, gy, h]) => { o.position.set(gx * S3 + .6 + h, 0, gy * S3 + .6 + (h * 5 % 1)); o.rotation.set(0, h * 6.28, 0); o.scale.set(1, 1, 1); })); }
+}
+function fogReveal(gx, gy){
+  const k0 = gx + ',' + gy; if (FOG.last === k0) return; FOG.last = k0;
+  const a = adOrigin(), mo = myOrigin(); if (!state.wild) state.wild = {};
+  for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++){
+    const x = gx + dx, y = gy + dy, d = Math.hypot(dx, dy); if (d > 3.2 || !fogZone(x, y)) continue;
+    if (d > 1.5 && h2(x * 7 + 3, y * 11 + 5) < .45) continue; // the shroud lifts in patches, not all at once
+    const lx = x + a[0] - mo[0], ly = y + a[1] - mo[1], lk = wkey(lx, ly); if (state.wild[lk]) continue;
+    state.wild[lk] = 1; const wk = wkey(x + a[0], y + a[1]); if (!WORLD.seen.get(wk)) WORLD.seen.set(wk, 1); FOG.rev.push([lx, ly, 1]);
+  }
+}
+function fogCry(beast){
+  if (!A) return; const t = A.ctx.currentTime + .03, g = A.ctx.createGain(); g.connect(A.ch.effects.g);
+  if (beast){ env(g, t, .09, .08, 1.1); const o = osc('sawtooth', 62, t, 1.2, g); o.frequency.linearRampToValueAtTime(44, t + 1.1); noiseHit(t, .07, 'lowpass', 240, .6, 1, A.ch.effects.g); }
+  else { env(g, t, .035, .02, .35); const o = osc('square', 820, t, .4, g); o.frequency.linearRampToValueAtTime(560, t + .35); }
+}
+function fogFoes(dt, px, pz, gx, gy){
+  const depth = Math.max(gx - NX + 1, gy - NY + 1), cap = depth < 3 ? 0 : 1 + Math.min(2, Math.floor(depth / 6)) + (night > .4 ? 1 : 0);
+  if (FOG.foes.filter(f => f.st === 'come').length < cap && T > FOG.next){
+    FOG.next = T + rnd(7, 14) * (night > .4 ? .7 : 1);
+    for (let tries = 0; tries < 14; tries++){
+      const an = Math.random() * 6.283, d = rnd(9, 13), x = px + Math.cos(an) * d, z = pz + Math.sin(an) * d;
+      if (!fogOK(Math.floor(x / S3), Math.floor(z / S3))) continue;
+      const beast = Math.random() < (night > .4 ? .55 : .3);
+      FOG.foes.push({ id: ++FOG.n, kind: beast ? 'beast' : 'bandit', x, z, hp: beast ? 2 : 1, st: 'come', t: 0, sp: beast ? 3.1 : 2.3, wob: Math.random() * 6, vx: 0, vz: 0 });
+      fogCry(beast);
+      if (!nudged['fog' + (beast ? 'B' : 'b')]){ nudged['fog' + (beast ? 'B' : 'b')] = true; toast(beast ? 'Something big is moving in the fog. Two shots drive it off.' : 'A bandit in the fog! Shoot before he grabs your grain.'); }
+      break;
+    }
+  }
+  for (const f of FOG.foes){
+    f.t += dt;
+    if (f.st === 'come'){
+      const dx = px - f.x, dz = pz - f.z, d = Math.hypot(dx, dz) || .01;
+      if (d < .9){ fogHit(f, px, pz); continue; }
+      const wob = f.kind === 'beast' ? Math.sin(f.t * 3 + f.wob) * .6 : 0, ux = dx / d, uz = dz / d, s = f.sp * dt * (d > 16 ? 1.6 : 1) * (f.stunT > T ? .2 : 1);
+      f.x += (ux - uz * wob) * s; f.z += (uz + ux * wob) * s;
+      if (d > 30) f.st = 'gone';
+    } else if (f.st === 'flee'){ f.x += f.vx * dt; f.z += f.vz * dt; if (f.t > 1.6) f.st = 'gone'; }
+  }
+  FOG.foes = FOG.foes.filter(f => f.st !== 'gone');
+}
+function fogAway(f, px, pz, sp){ const dx = f.x - px, dz = f.z - pz, d = Math.hypot(dx, dz) || 1; f.vx = dx / d * sp; f.vz = dz / d * sp; f.st = 'flee'; f.t = 0; }
+function fogHit(f, px, pz){
+  fogAway(f, px, pz, 4);
+  if (T < FOG.safe) return;
+  FOG.safe = T + 1.5; FOG.hits++; FOG.flash = T + .5; padRumble(.6, 250);
+  const el = document.querySelector('.v3hit') || (() => { const d = document.createElement('div'); d.className = 'v3hit'; document.getElementById('app').appendChild(d); return d; })();
+  el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 120);
+  if (A) thud();
+  if (f.kind === 'bandit' && state.grain > 0){ state.grain--; setGrain(); save(); toast('The bandit snatched a grain and ran off into the fog.'); }
+  else if (f.kind === 'beast'){ const dx = px - f.x, dz = pz - f.z, d = Math.hypot(dx, dz) || 1; for (let i = 0; i < 6; i++) v3move(dx / d * .4, dz / d * .4); toast('The beast knocked you back. Keep your eyes on the fog.'); }
+  else toast('A bandit shoved past you. Lucky your pockets were empty.');
+  if (FOG.hits >= 3) fogHome();
+}
+function fogHome(){
+  FOG.hits = 0; FOG.foes = [];
+  const [px, pz] = v3where(), cx = Math.max(0, Math.min(NX - 1, Math.floor(px / S3))), cy = Math.max(0, Math.min(NY - 1, Math.floor(pz / S3)));
+  const path = bfs(cx, cy, (x, y) => walkable(x, y), 40) || bfs(3, 3, (x, y) => walkable(x, y), 40), [tx, ty] = path ? path[path.length - 1] : [3, 3];
+  v3place((tx + .5) * S3, (ty + .5) * S3); trav.gx = tx + .5; trav.gy = ty + .5;
+  toast('Three knocks in the fog. You stagger back to the farm to catch your breath.');
+}
+function fogFire(ray){
+  let best = null, bd = 1e9; const p = new V3.T3.Vector3();
+  for (const f of FOG.foes) if (f.st === 'come'){ p.set(f.x, 1, f.z); const t = p.clone().sub(ray.origin).dot(ray.direction); if (t < .5 || t > 40) continue; const d = ray.distanceToPoint(p); if (d < .9 + t * .025 && d < bd){ bd = d; best = f; } }
+  if (!best && raid) return false; // a miss in the fog may still be meant for a raider
+  if (T < FOG.shotAt) return true; FOG.shotAt = T + .4;
+  const end = best ? new V3.T3.Vector3(best.x, 1, best.z) : ray.at(28, new V3.T3.Vector3());
+  FOG.shots.push({ a: ray.origin.clone().add(ray.direction.clone().multiplyScalar(.4)).setY(ray.origin.y - .25), b: end, t: .12 });
+  if (A){ const t = A.ctx.currentTime + .01; noiseHit(t, .2, 'lowpass', 1400, .7, .12, A.ch.effects.g); } padRumble(.35, 90);
+  if (!best) return true;
+  const [px, pz] = v3where();
+  if (--best.hp > 0){ best.stunT = T + .8; const dx = best.x - px, dz = best.z - pz, d = Math.hypot(dx, dz) || 1; best.x += dx / d * 1.5; best.z += dz / d * 1.5; if (A) fogCry(true); return true; }
+  fogAway(best, px, pz, 5);
+  const n = best.kind === 'beast' ? 2 : 1; addGrain(n, trav.x, trav.y - 20);
+  if (best.kind === 'bandit' && Math.random() < .05){ addCoal(1, trav.x, trav.y - 26); toast('The bandit dropped a lump of coal as he ran.'); }
+  else if (!nudged.fogWin){ nudged.fogWin = true; toast(best.kind === 'beast' ? 'The beast slinks off. It left two grain behind.' : 'The bandit ran for it and dropped a grain.'); }
+  return true;
+}
+function v3beastTex(fr){
+  return v3bake('beast' + fr, 22, 17, () => {
+    const C = ['#1e1a22', '#2c2632', '#3a3242'];
+    for (let y = 4; y < 14; y++){ const w = y < 6 ? 12 - (6 - y) * 3 : y > 11 ? 14 : 16, x0 = 10 - (w >> 1) + (y % 2); rect(x0, y, w, 1, C[(y + fr) % 3]); }
+    for (let i = 0; i < 6; i++) px(4 + i * 2, 3 - (i % 2), C[1]);
+    for (const x of fr ? [3, 7, 12, 16] : [4, 8, 11, 15]) rect(x, 14, 2, 3, C[0]);
+    rect(15, 5, 6, 5, C[1]); rect(20, 7, 2, 2, C[0]); px(16, 6, '#ffd23a'); px(18, 6, '#ffd23a'); px(17, 9, '#e8e0d0'); px(19, 9, '#e8e0d0');
+  });
+}
+function v3fogActors(){
+  const T3 = V3.T3, PW = 1.8 * 14 / 17, PF = 1 / 17;
+  if (!V3.fogEye){ const c = document.createElement('canvas'); c.width = 16; c.height = 4; const g = c.getContext && c.getContext('2d'); if (g){ g.fillStyle = '#ffd23a'; g.fillRect(2, 1, 3, 2); g.fillRect(11, 1, 3, 2); } V3.fogEye = v3canvasTex(c); }
+  if (!V3.fogFx){ V3.fogFx = { eyes: [], tr: [] }; }
+  const F = V3.fogFx, foes = FOG.on ? FOG.foes : [], beasts = foes.filter(f => f.kind === 'beast');
+  for (const f of foes){
+    const fr = Math.floor(f.t * 6) % 2, s = f.kind === 'beast' ? v3sprite('fog' + f.id, v3beastTex(fr), 2.2, 1.7, 1 / 17) : v3sprite('fog' + f.id, v3walkTex({ pal: BANDIT_PAL, step: fr === 0 }, 'raider'), PW, 1.8, PF);
+    s.position.set(f.x, 0, f.z); s.userData.foe = f;
+  }
+  while (F.eyes.length < beasts.length){ const m = new T3.Sprite(new T3.SpriteMaterial({ map: V3.fogEye, transparent: true, fog: false, depthWrite: false })); m.scale.set(.5, .12, 1); m.userData.skip = true; V3.scene.add(m); F.eyes.push(m); }
+  F.eyes.forEach((m, i) => { const f = beasts[i]; m.visible = !!f && f.st === 'come' && (Math.floor(T * 3 + i) % 7 !== 0); if (f) m.position.set(f.x, 1.25, f.z); });
+  while (F.tr.length < FOG.shots.length){ const m = new T3.Mesh(new T3.BoxGeometry(.04, .04, 1), new T3.MeshBasicMaterial({ color: '#ffd36b', fog: false })); m.userData.skip = true; V3.scene.add(m); F.tr.push(m); }
+  F.tr.forEach((m, i) => { const sh = FOG.shots[i]; m.visible = !!sh; if (!sh) return; m.position.copy(sh.a).lerp(sh.b, .5); m.lookAt(sh.b); m.scale.z = sh.a.distanceTo(sh.b); });
 }
 /* Step in: jumping, shooting raiders, and shots and raiders you can see */
 function v3jump(){
@@ -6628,6 +6809,7 @@ function v3shoot(e){
   V3.cam.updateMatrixWorld(); const rc = new T3.Raycaster(); rc.setFromCamera(v, V3.cam); return v3fire(rc.ray);
 }
 function v3fire(ray){
+  if (FOG.on && FOG.foes.some(f => f.st === 'come') && (fogFire(ray) || !raid)) return true;
   if (!raid){ if (!nudged.noRaid3){ nudged.noRaid3 = true; toast('Nothing to shoot. Save it for when raiders come.'); } return false; }
   // the raider nearest your aim, with a little help at range
   let best = null, bd = 1e9; const p = new V3.T3.Vector3();
@@ -6702,7 +6884,7 @@ async function v3toggle(){
     try {
       if (xr) await V3.xr.end().catch(() => {});
       else if (!RM){ V3.anim = { k:'out', t0:null, dur:700 }; await v3wait(380); v3fade(true); await v3wait(320); }
-      V3.on = false; V3.anim = null; V3.ride = false; v3roomDrop(); V3.ren.setAnimationLoop(null); V3.cv.style.display = 'none'; document.getElementById('scene').style.display = ''; trav.wait = 2; v3btns(); resize();
+      if (FOG.on) fogEnd(); V3.on = false; V3.anim = null; V3.ride = false; v3roomDrop(); V3.ren.setAnimationLoop(null); V3.cv.style.display = 'none'; document.getElementById('scene').style.display = ''; trav.wait = 2; v3btns(); resize();
       if (!RM && !xr){ cam.follow = trav; cam.z = cam.tz = ZMAX; cam.rate = 3; await v3wait(60); v3fade(false); cam.follow = null; cam.tx = 0; cam.ty = 0; cam.tz = ZFIT; cam.rate = 1.4; setFollowBtn(); }
       else v3fade(false);
     } finally { V3.busy = false; }
@@ -6726,7 +6908,8 @@ async function v3toggle(){
   // say why there is no Enter VR button, so it isn't a mystery
   let framed = false; try { framed = window.top !== window; } catch (e){ framed = true; }
   const why = V3.canVR ? '' : !window.isSecureContext ? ' No Enter VR here: VR needs the page on https, like the GitHub Pages copy.' : framed ? ' No Enter VR here: this page is inside another page, which blocks VR. Open the GitHub Pages copy in Chrome.' : !navigator.xr ? ' No Enter VR here: this browser has no WebXR. Use Chrome on the PC.' : ' No Enter VR yet: Chrome can’t see a headset. Start Meta Horizon Link, set it as the OpenXR runtime, then press Step in again.';
-  toast(V3.canVR ? 'You are the traveler now. ' + v3how() + ' Put on the headset and press Enter VR.' : 'You are the traveler now. ' + v3how() + why);
+  const fogTip = state.told && !state.told.fog ? ' New: walk off the east or south edge of the farm to explore the fog.' : ''; if (fogTip){ state.told.fog = true; save(); }
+  toast(V3.canVR ? 'You are the traveler now. ' + v3how() + ' Put on the headset and press Enter VR.' + fogTip : 'You are the traveler now. ' + v3how() + why + fogTip);
 }
 // a small log on the monitor while in VR, so a stuck headset tells us where it stopped
 const VRLOG = []; let vrlogT0 = 0, vrlogEl = null;
@@ -6734,9 +6917,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 6.4, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 6.5, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 6.4' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 6.5' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
