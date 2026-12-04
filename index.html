@@ -26,6 +26,12 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .grain i{width:8px;height:10px;background:var(--amber);box-shadow:inset -2px -2px 0 #b9852a;display:inline-block}
 .grain i.coal{width:9px;height:8px;background:#3a3a40;box-shadow:inset -2px -2px 0 #1c1c20,inset 2px 2px 0 #6a6a74}
 .coalhud[hidden]{display:none}
+.cmp{width:18px;height:18px;border-radius:50%;background:#ecdfb8;border:2px solid #8a6a42;box-shadow:inset 0 0 0 1px #fff6d8,0 1px 0 #6a4a2a;position:relative;display:inline-block;margin-left:6px;flex:none}
+.cmp[hidden]{display:none}
+.cmp .ndl{position:absolute;left:50%;top:50%;width:2px;height:12px;margin:-6px 0 0 -1px;background:linear-gradient(#c8423a 50%,#3a3a48 50%);will-change:transform}
+.cmp .pin{position:absolute;left:50%;top:50%;width:2px;height:2px;margin:-1px 0 0 -1px;background:#8a6a42}
+.cmp.pop{animation:cmpPop .7s ease-out}
+@keyframes cmpPop{0%{transform:scale(.2)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
 .panel{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100% - 24px));background:var(--panel);border:2px solid var(--line);border-radius:6px;box-shadow:0 4px 0 var(--shadow);padding:12px 14px 12px}
 @media (min-width:760px) and (min-aspect-ratio:13/10){.panel{left:max(20px,env(safe-area-inset-left,0px));transform:none;bottom:76px;width:340px}}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
@@ -351,7 +357,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
   <header class="hud">
     <div class="brand"><b>Meadow Mixer</b><span>a farm you tune by ear</span></div>
     <div class="hud-right">
-      <div class="grain" title="Grain from harvests"><i></i><b id="grain">0</b><span>grain</span><em class="hp" id="pulseHud" title="The farm's beat"></em></div>
+      <div class="grain" title="Grain from harvests"><i></i><b id="grain">0</b><span>grain</span><em class="hp" id="pulseHud" title="The farm's beat"></em><div class="cmp" id="compassHud" title="Compass" hidden><div class="ndl" id="compassNeedle"></div><div class="pin"></div></div></div>
       <div class="grain coalhud" id="coalHud" title="Coal from the mine" hidden><i class="coal"></i><b id="coal">0</b><span>coal</span></div>
       <div class="grain coophud" id="coopHud" title="Farmers on this farm" hidden><i class="coopi"></i><b id="coopN">1</b><span id="coopWord">co-op</span></div>
       <div class="zoom" role="group" aria-label="Camera">
@@ -372,7 +378,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 6.6</p>
+    <p class="tver">Version 6.7</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -505,6 +511,7 @@ try {
     state.beats = s.beats || {}; state.upgrades = s.upgrades || {}; state.introSeen = !!s.introSeen; state.hints = s.hints || {}; state.told = s.told || {}; state.page = Math.max(0, Math.min(11, s.page|0)); state.coal = Math.max(0, s.coal|0); state.finds = s.finds && typeof s.finds === 'object' ? s.finds : {}; state.grow = s.grow && typeof s.grow.e === 'number' ? { e: Math.max(0, s.grow.e | 0), s: Math.max(0, s.grow.s | 0) } : null; state.picks = Math.max(0, Math.min(40, s.picks | 0)); state.trail = Math.max(0, s.trail | 0); state.chopped = Array.isArray(s.chopped) ? s.chopped.filter(k => typeof k === 'string') : []; state.graves = Array.isArray(s.graves) ? s.graves.filter(g => g && Number.isFinite(g.gx) && Number.isFinite(g.gy)).map(g => ({ gx: g.gx | 0, gy: g.gy | 0, n: String(g.n || 'A neighbor').slice(0, 20) })) : []; state.dead = Math.max(0, s.dead | 0); state.tilt = s.tilt !== false;
     // a build that was under way when the page closed is finished when it opens again
     state.backCut = Math.max(0, Math.min(10, s.backCut | 0));
+    state.compass = s.compass === true;
     state.lampOff = {}; if (s.lampOff && typeof s.lampOff === 'object') for (const k in s.lampOff) if (/^\d{1,3},\d{1,3}$/.test(k) && s.lampOff[k] === true) state.lampOff[k] = true;
     state.rebuilt = {}; if (s.rebuilt && typeof s.rebuilt === 'object') for (const k in s.rebuilt) if (s.rebuilt[k] === true) state.rebuilt[k] = true;
     state.place = {}; if (s.place && typeof s.place === 'object') for (const k in s.place){ const v = s.place[k]; if (Array.isArray(v) && v.length === 2 && v.every(n => Number.isInteger(n) && Math.abs(n) <= 120)) state.place[k] = [v[0], v[1]]; }
@@ -1103,6 +1110,7 @@ function buildObjects(){
   if (U.elights) for (const [gx, gy] of ELIGHTS) if (inMap(gx, gy)) objects.push({ k: gx + gy + .2, type:'pole', kind:'elight', gx, gy });
   if (U.ironbridge) objects.push({ k: IBRIDGE[0] + IBRIDGE[1] + .6, type:'ibridge', gx: IBRIDGE[0], gy: IBRIDGE[1] });
   for (const f of FINDS) if (!state.finds[f.id] && inMap(f.gx, f.gy) && grid[f.gy][f.gx] === '.') objects.push({ k: f.gx + f.gy + .3, type:'find', f });
+  { const cs = compassSpot(); if (cs){ objects.push({ k: cs[0] + cs[1] + .3, type:'compass', gx: cs[0], gy: cs[1] }); if (!state.told.cmpGlint){ state.told.cmpGlint = true; save(); setTimeout(() => toast('Something small and brassy glints in the grass near the farmhouse.'), 2500); } } }
   for (const f of FINDS) if (f.big && state.finds[f.id] && inMap(f.gx, f.gy) && grid[f.gy][f.gx] === '.') objects.push({ k: f.gx + f.gy + .3, type:'place', f });
   if (U.sheep){ objects.push({ k: PEN[0] + PEN[1] - .1, type:'fence', back: true }); objects.push({ k: PEN[2] + PEN[3] - .9, type:'fence', back: false }); }
   objects.push({ k: 5.5, type:'cottage' });
@@ -1587,6 +1595,7 @@ function doJob(j){
   }
   if (t === 'w' || t === 'o' || t === 'B'){ did('splash'); for (let i = 0; i < 3; i++) spawn({ kind:'ripple', x: cx + rnd(-5, 5), y: cy + rnd(-2, 2), vx: 0, vy: 0, life: 1.3, max: 1.3 }); if (A){ drop(A.ctx.currentTime + .02); drop(A.ctx.currentTime + .14); } return; }
   if (t === 'f'){ burst(cx, cy, 8, 'spark'); if (A) celesta(SCALE[7] + 12, A.ctx.currentTime + .02, .05); return; }
+  { const cs = compassSpot(); if (cs && cs[0] === j.gx && cs[1] === j.gy){ claimCompass(cx, cy); return; } }
   const fd = findAt(j.gx, j.gy); if (fd){ claimFind(fd); return; }
   const plc = placeAt(j.gx, j.gy); if (plc && plc.id === 'chapel' && state.rebuilt.chapel){ serviceAsk(); return; } if (plc){ const R = REBUILD[plc.id]; burst(cx, cy - 10, 6, 'spark'); if (A) chime([72, 76], .06);
     toast(state.rebuilt[plc.id] ? R.visit : state.queued.includes('rb_' + plc.id) ? `The traveler is getting to ${plc.name.charAt(0).toLowerCase() + plc.name.slice(1)}.` : `${plc.name}. It could be put back to use: “${R.name}” is in the Journal under Curiosities, for ${R.cost} grain.`); return; }
@@ -1735,6 +1744,7 @@ function travTick(dt){
   if (trav.onTrain){ const c = trainCoach(); if (!c){ leaveTrain(false); return; } trav.gx = c.gx + .65; trav.gy = 15.5; trav.route = []; trav.t += dt; placeAgent(trav); trav.k = c.gx + 1.2 + 15.5 + .05; return; }
   if (trav.awaitTrain){ if (trav.job || jobs.length || state.queued.length || T > trav.awaitUntil) trav.awaitTrain = false; else { trav.route = []; placeAgent(trav); return; } }
   if (trav.down > T){ trav.route = []; placeAgent(trav); return; }
+  if (trav.cheer){ if (T < trav.cheer.until && !raid){ placeAgent(trav); trav.step = false; return; } trav.cheer = null; }
   if (trav.inside){ if (state.queued.length) leaveInside(); else { insideTick(); return; } }
   if (trav.chop){ chopTick(); placeAgent(trav); return; }
   if (trav.build){ buildTick(dt); placeAgent(trav); return; }
@@ -2195,6 +2205,7 @@ function drawOne(o, sway, mus, fx, nat){
     else if (o.type === 'pole') poleSprite(o);
     else if (o.type === 'ibridge') ironBridge(o);
     else if (o.type === 'find') findSprite(o.f);
+    else if (o.type === 'compass') compassGlint(o);
     else if (o.type === 'place') placeSprite(o.f, true);
     else if (o.type === 'junk') junk(o);
     else if (o.type === 'btree') btreeDraw(o, sway);
@@ -2226,13 +2237,17 @@ function walker(w){
     if (w.kind === 'raider'){ const c = `rgba(235,70,50,${(.45 + .25 * Math.sin(T * 7)).toFixed(2)})`; rect(hx - 4, hy - 1, 9, 1, c); rect(hx - 4, hy + 1, 9, 1, c); px(hx - 5, hy, c); px(hx + 5, hy, c); rect(hx, hy - 20, 1, 3, '#ff6a4a'); }
     else if (w.scaredT > T){ rect(hx, hy - 20, 1, 3, '#ffe27a'); px(hx, hy - 16, '#ffe27a'); }
   }
-  const hp = partyHop(w) + (w.ride ? 5 : 0) + (w === trav && trav.onTrain ? 10 : 0), x = Math.round(w.x), y = Math.round(w.y) - hp, lift = w.step ? 1 : 0, pl = w.pal || TRAV_PAL;
+  const cp = w === trav ? cheerPose() : null;
+  const hp = partyHop(w) + (w.ride ? 5 : 0) + (w === trav && trav.onTrain ? 10 : 0) + (cp ? cp.hop - cp.crouch * 2 : 0), x = Math.round(w.x) + (cp ? cp.dx : 0), y = Math.round(w.y) - hp, lift = (cp ? cp.step : w.step) ? 1 : 0, pl = w.pal || TRAV_PAL;
   if (!w.ride && !(w === trav && trav.onTrain)) rect(x - 3, y + hp, 7, 1, 'rgba(8,20,10,.3)');
   const fl = y - 1 - lift, fr = y - 1 - (1 - lift);
   rect(x - 1, y - 3, 1, fl - (y - 3), '#4a3527'); rect(x - 2, fl, 2, 1, '#2a1d14');
   rect(x + 1, y - 3, 1, fr - (y - 3), '#4a3527'); rect(x + 1, fr, 2, 1, '#2a1d14');
   rect(x - 2, y - 8, 5, 5, pl.shirt); rect(x - 2, y - 8, 5, 1, pl.shirtD); rect(x + 2, y - 7, 1, 4, pl.shirtD); rect(x - 2, y - 4, 5, 1, '#4a3527');
-  const sw = w.step ? 1 : 0; rect(x - 3, y - 7 + sw, 1, 3, pl.shirtD); px(x - 3, y - 4 + sw, pl.skin); rect(x + 3, y - 8 + (1 - sw), 1, 3, pl.shirtD); px(x + 3, y - 5 + (1 - sw), pl.skin);
+  if (cp && cp.crouch){ rect(x - 3, y - 7, 1, 3, pl.shirtD); px(x - 3, y - 4, pl.skin); rect(x + 3, y - 6, 1, 4, pl.shirtD); px(x + 3, y - 2 + cp.crouch, pl.skin); }
+  else if (cp && cp.up){ rect(x - 3, y - 13, 1, 5, pl.shirtD); px(x - 3, y - 14, pl.skin); rect(x + 3, y - 13, 1, 5, pl.shirtD); px(x + 3, y - 14, pl.skin); }
+  else if (cp){ const s2 = cp.step ? 1 : 0; rect(x - 3, y - 11 + s2 * 3, 1, 4, pl.shirtD); px(x - 3, y - 12 + s2 * 3, pl.skin); rect(x + 3, y - 8 - s2 * 3, 1, 4, pl.shirtD); px(x + 3, y - 9 - s2 * 3, pl.skin); }
+  else { const sw = w.step ? 1 : 0; rect(x - 3, y - 7 + sw, 1, 3, pl.shirtD); px(x - 3, y - 4 + sw, pl.skin); rect(x + 3, y - 8 + (1 - sw), 1, 3, pl.shirtD); px(x + 3, y - 5 + (1 - sw), pl.skin); }
   rect(x - 1, y - 11, 3, 3, pl.skin); px(x + 1, y - 10, '#2a1d14'); px(x - 1, y - 10, '#2a1d14');
   if (state.upgrades.clothier && w.kind === 'neighbor'){ rect(x - 2, y - 8, 1, 4, '#2a2a3a'); rect(x + 2, y - 8, 1, 4, '#2a2a3a'); }
   if (pl.hat){ rect(x - 3, y - 12, 7, 1, pl.hat); rect(x - 1, y - 14, 3, 2, pl.hat); } else rect(x - 1, y - 12, 3, 1, pl.hair || '#3a2a1e');
@@ -2248,6 +2263,13 @@ function walker(w){
   if (w.kind === 'raider'){ rect(x - 1, y - 10, 3, 1, '#8a2020'); const d = w.route.length && w.route[0][0] - w.route[0][1] < w.gx - w.gy ? -1 : 1; if (w.wpn === 'bow'){ const bx = d > 0 ? x + 4 : x - 4; rect(bx, y - 10, 1, 6, '#7a4a2a'); px(bx - d, y - 11, '#7a4a2a'); px(bx - d, y - 4, '#7a4a2a'); rect(d > 0 ? x + 3 : x - 3, y - 10, 1, 6, '#d8cfb4'); } else if (w.wpn === 'torch'){ const bx = d > 0 ? x + 3 : x - 3; rect(bx, y - 11, 1, 5, '#5a3a1c'); px(bx, y - 12, Math.sin(T * 20 + w.t) > 0 ? '#ffd36b' : '#ff7a2a'); px(bx, y - 13, '#ff7a2a'); } else { rect(d > 0 ? x + 2 : x - 5, y - 7, 4, 1, '#2a2a2a'); px(d > 0 ? x + 2 : x - 2, y - 6, '#5a3a1c'); } if (w.loot){ rect(x - 4, y - 9, 3, 4, '#c9a46a'); px(x - 3, y - 10, '#8a6a3a'); } }
   if (w === trav && raid && !trav.chop && !trav.build){ const d = trav.aim && trav.aim.until > T ? trav.aim.dir : 1; rect(d > 0 ? x + 2 : x - 5, y - 7, 4, 1, '#3a3a3a'); }
   if (pl.bag && !robed){ rect(x + 2, y - 7, 3, 3, '#c58a3c'); px(x + 4, y - 9, '#d8cfb4'); px(x + 4, y - 10, '#d8cfb4'); }
+  if (cp && cp.up){
+    const iy = y - 18;
+    if (cp.c.kind === 'compass'){ rect(x - 2, iy, 5, 4, '#a8782e'); rect(x - 1, iy + 1, 3, 2, '#efe2b8'); px(x, iy + 1, '#c8423a'); px(x, iy - 1, '#d8b04a'); }
+    else { rect(x - 1, iy + 1, 3, 3, '#8a6a42'); px(x, iy, '#d8b04a'); px(x - 1, iy + 1, '#a8885a'); }
+    const k = Math.floor(cp.e * 6) % 3; px(x - 4 + k * 4, iy - 3 - k, '#fff6c8'); px(x + 4 - k * 3, iy - 1 + k, '#ffe38a');
+  }
+  if (cp && cp.c.kind === 'compass' && !cp.up && !cp.crouch){ px(x - 5, y - 16 - (Math.floor(cp.e * 4) % 2), '#ffe38a'); px(x + 5, y - 15 - (Math.floor(cp.e * 4 + 1) % 2), '#ffe38a'); }
   const bw = w.build && w.build.phase === 'work' ? w.build : (w === trav && raise && raise.phase === 'work' && Math.hypot(trav.gx - raise.gx - .5, trav.gy - raise.gy - .5) < 2.2) ? raise.bw : null;
   if (bw){
     const ph = ((T - bw.t0 + (w === trav ? 0 : .2)) % .4) / .4, up = ph < .5, wood = '#7a4a2a', iron = '#8a8a8a', d = w === trav ? bw.dir : (w.hdir || 1);
@@ -2760,9 +2782,69 @@ const coalEl = document.getElementById('coal'), coalHud = document.getElementByI
 function setCoal(){ coalEl.textContent = state.coal; coalHud.hidden = !(state.upgrades.mine || state.coal > 0); }
 function addCoal(n, x, y){ state.coal += n; save(); setCoal(); setGrain(); for (let i = 0; i < 6; i++) spawn({ kind:'chip', x: x + rnd(-5, 5), y: y + rnd(-3, 3), vx: rnd(-14, 14), vy: rnd(-30, -12), life: .8, max: .8, c: i % 2 ? '#2a2a30' : '#5a5a64' }); spawn({ kind:'coaltxt', x, y, vx: 0, vy: -10, life: 1.1, max: 1.1, n }); }
 const findAt = (gx, gy) => FINDS.find(f => f.gx === gx && f.gy === gy && !state.finds[f.id] && gx < NX && gy < NY) || null;
+// The compass: a little brass find that turns up once the Journal reaches page two.
+// Its HUD needle points at a linked friend (or the way to their farm), and north otherwise.
+const CMP_SPOTS = [[7,5],[6,8],[9,6],[5,9],[8,9],[10,4],[4,10],[11,7],[7,11]];
+let hasCompass = false, cmpA = 0, cmpEl = null, cmpNd = null, cmpLast = 0;
+function compassSpot(){
+  if (state.compass || state.page < 1 || coopGuest || SWAP || (typeof coop !== 'undefined' && coop.visiting)) return null;
+  for (const [gx, gy] of CMP_SPOTS){
+    if (gx >= NX || gy >= NY || !grid[gy] || grid[gy][gx] !== '.') continue;
+    if (FINDS.some(f => f.gx === gx && f.gy === gy) || placeAt(gx, gy)) continue;
+    return [gx, gy];
+  }
+  return null;
+}
+function compassGlint(o){
+  const [cx, cy] = ctr(o.gx, o.gy), bob = Math.round(Math.sin(T * 3 + 1) * 1.5), tw = (T * 2) % 2 < 1;
+  rect(cx - 3, cy - 1, 7, 2, 'rgba(60,40,20,.35)');
+  rect(cx - 2, cy - 6 + bob, 5, 4, '#a8782e'); rect(cx - 1, cy - 7 + bob, 3, 1, '#a8782e'); rect(cx - 1, cy - 5 + bob, 3, 2, '#efe2b8'); px(cx, cy - 5 + bob, '#c8423a'); px(cx, cy - 8 + bob, '#d8b04a');
+  if (tw){ const sx = cx + 4, sy = cy - 10 + bob; px(sx, sy, '#fff6c8'); px(sx - 1, sy, '#ffe38a'); px(sx + 1, sy, '#ffe38a'); px(sx, sy - 1, '#ffe38a'); px(sx, sy + 1, '#ffe38a'); }
+}
+function claimCompass(cx, cy){
+  state.compass = true; hasCompass = true; save();
+  burst(cx, cy - 6, 18, 'spark'); if (A) chime([72, 76, 79, 84, 88], .09);
+  travCheer('compass', 2.6);
+  setTimeout(() => { compassHud(true); }, 1200);
+  toast('Found a little brass compass! When a friend is linked, the needle points their way. Otherwise it points north.');
+  buildObjects();
+}
+function compassHud(pop){
+  if (!cmpEl){ cmpEl = document.getElementById('compassHud'); cmpNd = document.getElementById('compassNeedle'); }
+  if (!cmpEl) return; cmpEl.hidden = !hasCompass;
+  if (pop && hasCompass){ cmpEl.classList.remove('pop'); void cmpEl.offsetWidth; cmpEl.classList.add('pop'); }
+}
+function compassWay(){
+  // grid direction toward the friend: live position when we have it, else the side their farm sits on
+  if (typeof coop === 'undefined' || !coop.link || !coop.link.open) return null;
+  const g = coop.ghosts && coop.ghosts.friend;
+  if (g && g.on && typeof g.gx === 'number'){ const dx = g.gx - trav.gx, dy = g.gy - trav.gy; if (Math.abs(dx) + Math.abs(dy) < 1.2) return 'here'; return [dx, dy]; }
+  if (coop.wg){ const e = coop.wg.d === 'e', s = coop.role === 'host' ? 1 : -1; return e ? [s, 0] : [0, s]; }
+  return null;
+}
+function compassTick(){
+  if (!coopGuest && !SWAP) hasCompass = !!state.compass;
+  if (!cmpEl || cmpEl.hidden !== !hasCompass) compassHud(false);
+  if (!hasCompass || !cmpNd || T - cmpLast < .05) return; cmpLast = T;
+  const w = compassWay(); let a;
+  if (w === 'here') a = cmpA + .35;                       // standing next to your friend: the needle spins happily
+  else { const [dx, dy] = w || [0, -1], sx = (dx - dy) * 12, sy = (dx + dy) * 6; a = Math.atan2(sx, -sy) + (w ? 0 : Math.sin(T * 1.3) * .12); }
+  let d = a - cmpA; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+  cmpA += d * (w === 'here' ? 1 : .2);
+  cmpNd.style.transform = `rotate(${cmpA.toFixed(3)}rad)`;
+}
+// a short celebration when the traveler picks something up: crouch, hold it up, hop (and a little dance for big finds)
+function travCheer(kind, dur){ trav.cheer = { kind, t0: T, until: T + dur }; }
+function cheerPose(){
+  const c = trav.cheer; if (!c || T >= c.until) return null;
+  const e = T - c.t0, dance = c.kind === 'compass' && e > 1.5;
+  if (e < .4) return { crouch: 1, up: false, hop: 0, dx: 0, step: false, e, c };
+  const he = e - .4;
+  return { crouch: 0, up: !dance, hop: dance ? Math.round(Math.abs(Math.sin(he * 10)) * 2) : Math.round(Math.abs(Math.sin(he * 7)) * 3), dx: dance ? (Math.floor(he * 5) % 2 ? 1 : -1) : 0, step: dance ? Math.floor(he * 5) % 2 === 0 : false, e, c };
+}
 function claimFind(f){
   state.finds[f.id] = true; save(); const [cx, cy] = ctr(f.gx, f.gy);
-  burst(cx, cy - 6, 14, 'spark'); if (A) chime([76, 79, 83, 88], .08);
+  burst(cx, cy - 6, 14, 'spark'); if (A) chime([76, 79, 83, 88], .08); travCheer('find', f.big ? 1.5 : 1.8);
   if (f.g) addGrain(f.g, cx, cy - 16); if (f.c) addCoal(f.c, cx + 8, cy - 16);
   const n = Object.keys(state.finds).length;
   toast(`Curiosity found: ${f.name}. ${f.note} (${n} of ${FINDS.length} in the Journal)`);
@@ -3666,6 +3748,7 @@ function devSettle(){
   for (const [gx, gy] of fellTargets()){ const k = gx + ',' + gy; if (!cut.has(k)){ cut.add(k); state.chopped.push(k); felled++; } }
   for (const f of FINDS) if (!state.finds[f.id] && f.gx < NX && f.gy < NY){ state.finds[f.id] = true; found++; g += f.g || 0; c += f.c || 0; }
   for (const f of FINDS) if (f.big && state.finds[f.id] && REBUILD[f.id]) state.rebuilt[f.id] = true;
+  if (state.page >= 1) state.compass = true;
   state.grain += g; state.coal += c; return { felled, found };
 }
 function devShowAll(){ cam.follow = null; cam.tx = 0; cam.ty = 0; cam.tz = ZFIT; cam.rate = 1.5; setFollowBtn(); }
@@ -3802,14 +3885,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 6.6 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 6.7 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 6.6, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 6.7, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -5252,8 +5335,8 @@ async function coopHost(tries){
   peer.on('connection', c => {
     c.on('open', () => {
       if (coop.link && coop.link.open){ try { c.send({ t:'full' }); } catch (e) {} setTimeout(() => c.close(), 400); return; }
-      coopLinked(c); coopSay(`Your friend joined room ${code}. Their town lies east, past the fog.`);
-      toast('Your friend joined. Their town lies east, past the fog. Open land east to reach them.'); if (A) chime([72, 76, 79], .07);
+      coopLinked(c); coopSay(`Your friend joined room ${code}. Their town is out there somewhere past the fog.`);
+      toast('Your friend joined. Their town is out there somewhere past the fog.'); if (A) chime([72, 76, 79], .07);
     });
   });
   peer.on('error', e => {
@@ -5271,7 +5354,7 @@ async function coopJoin(){
   peer.on('open', () => {
     const c = peer.connect(coopId(code), { reliable: true });
     const wait = setTimeout(() => { if (!coop.link) fail('No answer from room ' + code + '. Check the code with the host.'); }, 12000);
-    c.on('open', () => { clearTimeout(wait); coop.role = 'guest'; coop.code = code; coopEl.host.disabled = coopEl.join.disabled = false; coopLinked(c); coopSay(`Joined room ${code}. Your friend’s town lies east, past the fog.`); toast('Connected. Your friend’s town lies east, past the fog. Open land east to reach them.'); });
+    c.on('open', () => { clearTimeout(wait); coop.role = 'guest'; coop.code = code; coopEl.host.disabled = coopEl.join.disabled = false; coopLinked(c); coopSay(`Joined room ${code}. Your friend’s town is out there somewhere past the fog.`); toast('Connected. Your friend’s town is out there somewhere past the fog.'); });
   });
   peer.on('error', e => fail(e && e.type === 'peer-unavailable' ? 'No room with code ' + code + '. Check it with the host.' : 'Couldn’t join (' + ((e && e.type) || 'error') + ').'));
 }
@@ -5657,7 +5740,7 @@ function worldLinked(){
   coop.fsAll = true; coop.fsSig = ''; coop.fview = null; coop.fsnap = null; coop.wildW = new Map(); coop.metOnce = false;
   wildAll(); worldRebuild(true);
   const way = coop.role === 'host' ? (coop.wg.d === 'e' ? 'east' : 'south') : (coop.wg.d === 'e' ? 'west' : 'north');
-  toast(`Your friend’s farm is out there somewhere ${way}, past the fog. Clear land that way or fell a grove with the axe, and watch for chimney smoke.`);
+  toast(hasCompass ? `Your friend’s farm is out past the fog, and your compass needle swings ${way}. Clear land that way or fell a grove with the axe.` : 'Your friend’s farm is out there somewhere past the fog. Clear land, fell a grove with the axe, and watch for chimney smoke. A compass would help.');
 }
 function worldDrop(){
   coop.fv = 0; coop.fview = null; coop.mview = null; coop.wildW = null; coop.fsnap = null; if (coop.role !== 'host') coop.wg = null;
@@ -5696,7 +5779,7 @@ function botStart(){
       BOTF.link = L; coop.role = 'host'; coop.code = 'PRACT';
       fr.contentWindow.postMessage({ mmBot: 'go' }, location.origin);
       coopLinked(L); coopSay('Playing with a practice friend. Leave sends them home.');
-      toast('Your practice friend moved in. Their town lies east, past the fog.'); coopUI(); botLabel();
+      toast('Your practice friend moved in. Their town is out there somewhere past the fog.'); coopUI(); botLabel();
     } else if (e.data.mmBot === 'toHost' && L.open) (L.h.data || []).forEach(f => f(e.data.m));
   };
   window.addEventListener('message', BOTF.onMsg);
@@ -5778,6 +5861,7 @@ function frame(now){
   requestAnimationFrame(frame);
   if (V3.xr && performance.now() - (V3.xrT || 0) < 250) return;
   stepGame(now);
+  try { compassTick(); } catch (e){}
   if (!V3.on) try { draw(); } catch (e){ glitch('draw', e); }
 }
 /* ---------------- 3D walk-in view and VR (Step in) ---------------- */
@@ -6998,9 +7082,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 6.6, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 6.7, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 6.6' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 6.7' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
