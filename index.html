@@ -246,10 +246,10 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .start .tsave b{display:block;font-family:var(--label);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#ffd36b;margin-bottom:6px}
 .start .tsave dl{display:grid;grid-template-columns:auto auto;gap:3px 18px;margin:0;text-align:left;font-size:14px}
 .start .tsave dt{color:#cdbb96}.start .tsave dd{margin:0;text-align:right;font-weight:600}
-.start .pblogo{display:inline-grid;grid-template-columns:repeat(2,6px);gap:1px;vertical-align:-3px;margin-right:7px}
-.start .pblogo i{width:6px;height:4px;background:#3f7fd0;box-shadow:inset -1px -1px 0 #24508f}
-.start .pblogo i:nth-child(n+3){background:#4fb04a;box-shadow:inset -1px -1px 0 #2f7a2c}
-.start .pblogo i:nth-child(n+5){background:#3f7fd0;box-shadow:inset -1px -1px 0 #24508f}
+.start .pblogo{display:inline-flex;flex-direction:column;align-items:center;gap:1px;vertical-align:-2px;margin-right:7px}
+.start .pblogo i{display:block;height:3px;width:12px;background:#91c897}
+.start .pblogo i:nth-child(2){width:10px;background:#2d7a2f}
+.start .pblogo i:nth-child(3){width:8px;background:#0b3ab5}
 #start>.tmus{position:fixed;left:12px;bottom:8px;margin:0;font-family:var(--label);font-size:11px;letter-spacing:1px;text-transform:uppercase;background:rgba(26,14,20,.6);color:#f2e6cc;box-shadow:none;padding:5px 10px;border-radius:4px}
 #start>.tmus[aria-pressed="false"]{opacity:.6}
 .start .tnew{margin:14px 0 0;max-width:min(380px,100%);padding:10px 14px;text-align:left;background:rgba(8,16,11,.78);border:2px solid #3a2a1e;box-shadow:inset 0 0 0 1px rgba(255,211,107,.18);font-size:12.5px;line-height:1.45;color:#f2e6cc}
@@ -324,6 +324,11 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #app #journal.spread{width:min(640px,calc(100% - 24px))}
 #journal .leaf[hidden]{display:none}
 #journal .leafnav{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #a8885a;padding-top:5px;margin-top:5px}
+#journal .pgnav.chap{width:auto;height:28px;padding:0 10px;font-family:var(--label);font-size:10px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;background:#8a3a24;color:#f6efdc;border:2px solid #5a2414;border-radius:3px 3px 8px 8px;box-shadow:0 2px 0 #5a2414}
+#journal .pgnav.chap:disabled{background:#c9b48c;color:#6e5638;border-color:#a8885a;box-shadow:none}
+#journal .pgnav.leafb{width:auto;height:30px;padding:0 12px;font-family:var(--label);font-size:10px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;background:#fffaf0;color:#3a2814;border:1px solid #a8885a;border-radius:2px;box-shadow:2px 2px 0 rgba(90,61,38,.25);position:relative}
+#journal .pgnav.leafb::after{content:'';position:absolute;right:-1px;top:-1px;border-style:solid;border-width:0 7px 7px 0;border-color:transparent #e6d4ac transparent transparent}
+#journal .pgnav.leafb#lfPrev::after{right:auto;left:-1px;border-width:0 0 7px 7px;border-color:transparent transparent transparent #e6d4ac}
 #journal .leafnav span{font-family:var(--label);font-size:9px;letter-spacing:.5px;text-transform:uppercase;color:#6e5638}
 #journal .tag{display:inline-block;font-family:var(--label);font-size:8px;line-height:1;padding:3px 5px;border-radius:2px;letter-spacing:.6px;margin-left:4px;vertical-align:1px}
 #journal .tag.req{background:#8a3c14;color:#fff3dc}#journal .tag.opt{background:#5f7a32;color:#f5ecd2}#journal .tag.later{background:#3f5f7e;color:#eef4fa}
@@ -384,6 +389,15 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
 .nboard{min-height:90px}
 .nboard iframe{width:100%!important;border:0}
 .nboard .nmsg{font-size:.92em;opacity:.85;padding:6px 0}
+
+/* 7.4 toon outline: hard 1px black, pixel style. Paper and amber areas keep their dark ink clean. */
+body :where(*){text-shadow:-1px 0 0 #000,1px 0 0 #000,0 -1px 0 #000,0 1px 0 #000}
+:where(#journal,.askcard,#mixer .rplate,#mixer h2,#mixer .tip,#mixer .dial,#mixer .strip output,.nb,.buy,.start button,.askb button,.bldtip b,.chip) :where(*),:where(#journal,.askcard,#mixer .rplate,#mixer h2,#mixer .tip,#mixer .dial,#mixer .strip output,.nb,.buy,.start button,.askb button,.chip){text-shadow:none}
+.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.setlist li,.start .tsave,.start .tnew,.zoom button,.buy,.start button,.askb button:not(.quiet),.pgnav,.caption,.mg,.raidpop,.bldtip,#journal{outline:1px solid #000;outline-offset:0}
+.bldtip{position:fixed;z-index:30;max-width:230px;padding:6px 9px 7px;background:var(--panel-hi);color:var(--ink);border:2px solid var(--amber);border-radius:3px;box-shadow:0 3px 0 var(--shadow);font-size:12px;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .15s}
+.bldtip[data-show="true"]{opacity:1}
+.bldtip b{display:block;font-family:var(--display);font-size:14px;color:var(--amber);margin-bottom:2px;text-shadow:-1px 0 0 #000,1px 0 0 #000,0 -1px 0 #000,0 1px 0 #000}
+.bldtip i{display:block;font-style:normal;font-family:var(--label);font-size:9px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-top:3px}
 </style>
 
 <div id="app">
@@ -414,16 +428,16 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <div class="tsave" id="tSave" hidden><b>Welcome back</b><dl id="tSaveL"></dl></div>
     <div class="tbtns"><button id="startBtn" type="button">Begin</button><button id="tCoop" class="alt" type="button" hidden>Co-op</button><button id="tSet" class="alt" type="button">Settings</button></div>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
-    <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
+    <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
     <button class="tmus" id="tMusic" type="button" aria-pressed="true">Music on</button>
-    <p class="tver">Version 7.3</p>
-    <div class="tnew" id="whatsNew"><b>New in Version 7.3</b><ul>
-      <li>Tap a neighbor to chat. Robed ones mostly talk Turnip.</li>
-      <li>A new title screen: your progress in a box, Co-op and Settings buttons, and soft music after your first click.</li>
-      <li>Daytime now drifts through soft sunset colors every so often.</li>
-      <li>When a new version is out while you play, you get asked to reload. Your farm saves first.</li>
-      <li>The Journal no longer repeats its first two pages when you turn ahead.</li>
-      <li>Last time: double-tap buildings to upgrade, move or tear down, plus job lines and the two-page Journal.</li>
+    <p class="tver">Version 7.4</p>
+    <div class="tnew" id="whatsNew"><b>New in Version 7.4</b><ul>
+      <li>Journal buttons are clearer: red tabs at the top change chapter, paper buttons at the bottom turn pages.</li>
+      <li>The chapter tabs name where they go, and say when the next chapter is still locked.</li>
+      <li>The real Print-Brick logo sits by the credit.</li>
+      <li>Thin black outlines on text and boxes, so everything reads easier.</li>
+      <li>Rest the mouse on a building for a moment to see its name and what it does.</li>
+      <li>Last time: neighbor chat, the new title screen, sunset hues and the reload prompt.</li>
     </ul></div>
   </div>
 
@@ -459,7 +473,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
   </section>
 
   <section class="panel" id="journal" aria-label="Journal" hidden>
-    <div class="pagehead"><button class="pgnav" id="pgPrev" type="button" aria-label="Previous chapter">&lsaquo;</button><div><span id="pgNum">Chapter 1 of 6</span><b id="pgName">The Quiet Meadow</b></div><button class="pgnav" id="pgNext" type="button" aria-label="Next chapter">&rsaquo;</button></div>
+    <div class="pagehead"><button class="pgnav chap" id="pgPrev" type="button" aria-label="Previous chapter">&lsaquo; Chapter</button><div><span id="pgNum">Chapter 1 of 6</span><b id="pgName">The Quiet Meadow</b></div><button class="pgnav chap" id="pgNext" type="button" aria-label="Next chapter">Chapter &rsaquo;</button></div>
     <div class="pages" id="pages"><div class="page" id="pageL"></div><div class="page" id="pageR"></div></div>
     <div class="jsrc" id="leaves" hidden>
       <div class="leaf" data-leaf="open">
@@ -476,7 +490,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
       <div class="leaf" data-leaf="team" data-per="3"><div class="jsec" id="teamHead" hidden>Team checkpoints <span class="tag opt">Optional</span></div><ul class="jlist" id="teamList" hidden></ul></div>
       <div class="leaf" data-leaf="find" data-per="4"><div class="jsec"><span id="findHead">Curiosities</span> <span class="tag later">Any time</span></div><p class="jkey">Nothing here is needed to finish a chapter. Come back whenever you spot something odd.</p><ul class="jlist" id="findList"></ul></div>
     </div>
-    <div class="leafnav"><button class="pgnav" id="lfPrev" type="button" aria-label="Previous page">&lsaquo;</button><span id="lfNum">Page 1 of 1</span><button class="pgnav" id="lfNext" type="button" aria-label="Next page">&rsaquo;</button></div>
+    <div class="leafnav"><button class="pgnav leafb" id="lfPrev" type="button" aria-label="Previous page">&lsaquo; Page back</button><span id="lfNum">Page 1 of 1</span><button class="pgnav leafb" id="lfNext" type="button" aria-label="Next page">Turn page &rsaquo;</button></div>
   </section>
 
   <section class="panel" id="settings" aria-label="Settings" hidden>
@@ -517,6 +531,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
   </nav>
 
   <div class="toast" id="toast" role="status" data-show="false"></div>
+  <div class="bldtip" id="bldTip" aria-hidden="true" data-show="false"></div>
   <div class="placebar" id="decoBar" hidden><span id="decoTxt"></span><div class="pbb"><button class="buy" type="button" id="decoOk">Done</button></div></div>
   <div class="placebar" id="placeBar" hidden><span id="placeTxt"></span><div class="pbb"><button class="buy" type="button" id="placeGo">Build here</button><button class="quiet" type="button" id="placeNo">Cancel</button></div></div>
   <div class="askcard" id="askCard" role="dialog" aria-labelledby="askT" hidden><b id="askT"></b><p id="askP"></p><div class="askb" id="askB"></div></div>
@@ -4078,14 +4093,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 7.3 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 7.4 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 7.3, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 7.4, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -4803,6 +4818,7 @@ function renderJournal(){
   document.getElementById('pgName').textContent = pg.name;
   document.getElementById('pgStory').textContent = pg.story;
   document.getElementById('pgPrev').disabled = p <= 0; document.getElementById('pgNext').disabled = p >= state.page;
+  document.getElementById('pgPrev').textContent = p <= 0 ? '‹ Chapter' : `‹ Chapter ${p}`; document.getElementById('pgNext').textContent = p + 1 >= PAGES.length ? 'Chapter ›' : p >= state.page ? `Chapter ${p + 2} locked` : `Chapter ${p + 2} ›`;
   bl.innerHTML = ''; ul.innerHTML = '';
   const away = !!(coop.visiting && coop.mine), m = away ? coop.mine : state, bp = away ? m.page : p;
   if (away){ const li = document.createElement('li'); li.className = 'jitem away'; li.innerHTML = `<p>You’re visiting. These beats and errands are from your own Journal, page ${bp + 1}. What you find here waits for you at home.</p>`; bl.appendChild(li); }
@@ -5354,6 +5370,38 @@ cv.addEventListener('pointerdown', e => {
   if (ptrs.size === 1){ drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, at: A ? A.ctx.currentTime : 0 }; pinch = null; if (placing){ const q = toBuf(e); drag.site = siteDragHit(q.bx, q.by); } if (fplace){ const q = toBuf(e); drag.fsite = fDragHit(q.bx, q.by); } if (decoMode && (PATHS.has(decoMode.kind) || WATER_T.has(decoMode.kind)) && !e.shiftKey){ drag.paint = true; drag.last = ''; } }
   else if (ptrs.size === 2){ drag = null; cv.classList.remove('drag'); const [p1, p2] = [...ptrs.values()]; pinch = { d: Math.max(20, Math.hypot(p1.x - p2.x, p1.y - p2.y)), z: cam.z, mx: (p1.x + p2.x) / 2, my: (p1.y + p2.y) / 2 }; }
 });
+// 7.4 hover a building for a moment to see its name and what it does
+const HOV = { x: 0, y: 0, t: 0, key: '', on: false };
+const BLD_NAME = { barn:'Red barn', coop:'Hen coop', hives:'Beehives', greenhouse:'Greenhouse', houses:'Neighbors’ houses', market:'Market stall', well:'Village well', factory:'Mill works', watertower:'Water tower', townhall:'Town hall', rowhouses:'Rowhouses', mine:'Coal mine', canal:'Canal wharf', miners:'Miners’ cottages', textile:'Textile mill', telegraph:'Telegraph office', clothier:'Clothier', gasworks:'Gasworks', bandstand:'Bandstand', steelworks:'Steelworks', locoworks:'Locomotive works', powerstation:'Power station', exhibition:'Exhibition hall' };
+function hoverInfo(bx, by){
+  for (const off of [0, 5, 10, 15, 20, 25, 30]){
+    const [gx, gy] = pick(bx, by + off);
+    const id = siteAt(gx, gy);
+    if (id){ const up = UPGRADES.find(u => u.id === id); if (up){ const nm = BLD_NAME[id] || up.name.replace(/^(Build|Raise|Plant|Open|Dig|Put up|Hang|Set up|Fence in|Keep)\s+(a |an |the )?/i, ''); return { key: 'j' + id, opt: MOVABLE.has(id), name: nm.charAt(0).toUpperCase() + nm.slice(1), desc: up.desc.replace(/\s*Adds [^.]*\.\s*$/, ''), lv: LV_J[id] ? lvOf(id) : 0 }; } }
+    const v = state.deco && state.deco[gx + ',' + gy];
+    if (v && FARM_BLOCK.has(v)){ const base = v.replace('+', ''), fi = FARM_ITEMS.find(q => q.id === base), a = FARM_BIG.has(base) ? bigAnchor(gx, gy) : [gx, gy]; if (fi && a){ const nm = fi.name.replace(/^(Build|Raise|Put up)\s+(a |an |the )?/i, ''); return { key: 'f' + a, opt: true, name: nm.charAt(0).toUpperCase() + nm.slice(1), desc: fi.desc, lv: lvOf(lvKey(a[0], a[1])) }; } }
+  }
+  return null;
+}
+function hoverHide(){ if (HOV.on){ HOV.on = false; const t = document.getElementById('bldTip'); if (t) t.dataset.show = 'false'; } }
+cv.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || e.buttons) { hoverHide(); return; }
+  if (Math.hypot(e.clientX - HOV.x, e.clientY - HOV.y) > 5){ HOV.x = e.clientX; HOV.y = e.clientY; HOV.t = performance.now(); hoverHide(); }
+});
+cv.addEventListener('pointerleave', () => { HOV.t = 0; hoverHide(); });
+cv.addEventListener('pointerdown', () => { HOV.t = 0; hoverHide(); });
+setInterval(() => {
+  if (!HOV.t || HOV.on || placing || fplace || decoMode || performance.now() - HOV.t < 650) return;
+  if (document.getElementById('start') && !document.getElementById('start').hidden && getComputedStyle(document.getElementById('start')).display !== 'none') return;
+  const q = toBuf({ clientX: HOV.x, clientY: HOV.y }), h = hoverInfo(q.bx, q.by); if (!h) return;
+  const t = document.getElementById('bldTip');
+  t.innerHTML = '';
+  const b = document.createElement('b'); b.textContent = h.name + (h.lv > 1 ? ` · level ${h.lv}` : ''); t.appendChild(b);
+  t.appendChild(document.createTextNode(h.desc));
+  if (h.opt){ const i = document.createElement('i'); i.textContent = 'Double-click for options'; t.appendChild(i); }
+  const W = innerWidth, H = innerHeight; t.style.left = Math.min(W - 240, HOV.x + 14) + 'px'; t.style.top = Math.min(H - 110, HOV.y + 16) + 'px';
+  t.dataset.show = 'true'; HOV.on = true;
+}, 120);
 cv.addEventListener('pointermove', e => {
   const prev = ptrs.get(e.pointerId); if (!prev) return;
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -5410,7 +5458,7 @@ if (state.introSeen){
   row('Curiosities', `${Object.keys(state.finds || {}).length} of ${FINDS.length}`);
 }
 // a new version on the site: offer a reload, with the farm saved first
-const GAME_VER = 'Version 7.3'.replace('Version ', '');
+const GAME_VER = 'Version 7.4'.replace('Version ', '');
 let verSeen = '';
 function verCheck(){
   if (typeof fetch !== 'function' || !/^https?:/.test(location.protocol)) return;
@@ -7730,9 +7778,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 7.3, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 7.4, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 7.3' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 7.4' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
