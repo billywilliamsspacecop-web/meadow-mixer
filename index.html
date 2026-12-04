@@ -369,7 +369,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 6.2</p>
+    <p class="tver">Version 6.3</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -460,6 +460,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
   </nav>
 
   <div class="toast" id="toast" role="status" data-show="false"></div>
+  <div class="placebar" id="decoBar" hidden><span id="decoTxt"></span><div class="pbb"><button class="buy" type="button" id="decoOk">Done</button></div></div>
   <div class="placebar" id="placeBar" hidden><span id="placeTxt"></span><div class="pbb"><button class="buy" type="button" id="placeGo">Build here</button><button class="quiet" type="button" id="placeNo">Cancel</button></div></div>
   <div class="askcard" id="askCard" role="dialog" aria-labelledby="askT" hidden><b id="askT"></b><p id="askP"></p><div class="askb" id="askB"></div></div>
   <div class="raidpop" id="raidPop" role="status" hidden><b id="raidPopT">Raiders!</b><span id="raidPopS"></span></div>
@@ -911,6 +912,7 @@ function buildMap(){
     if (v === 's') grid[gy][gx] = 's';
     else if (FARM_BLOCK.has(v)){ grid[gy][gx] = 'X'; blocked.add(k); }
     else if (v === 'p') grid[gy][gx] = 'p';
+    else if (v === 'fb') grid[gy][gx] = 'f';
   }
   let first = plots.size === 0;
   for (let gy = 0; gy < NY; gy++) for (let gx = 0; gx < NX; gx++) {
@@ -1109,7 +1111,7 @@ function buildObjects(){
   if (state.upgrades.lanterns) for (const [gx, gy] of LANTERNS) objects.push({ k: gx + gy + .2, type:'lantern', gx, gy });
   if (raise) objects.push({ k: raise.gx + raise.gy + .5, type:'raise' });
   if (state.upgrades.mill) objects.push({ k: 5.6, type:'mill', gx: MILL[0], gy: MILL[1] });
-  for (const k in (state.deco || {})){ const v = state.deco[k], [gx, gy] = k.split(',').map(Number); if (gx < NX && gy < NY && (FARM_BLOCK.has(v) ? grid[gy][gx] === 'X' : FARM_DECO.has(v) && FARM_GROUND.includes(grid[gy][gx]))) objects.push({ k: gx + gy + .4, type:'fbuild', kind: v, gx, gy }); }
+  for (const k in (state.deco || {})){ const v = state.deco[k], [gx, gy] = k.split(',').map(Number); if (gx < NX && gy < NY && FARM_DECO.has(v) && (FARM_BLOCK.has(v) ? grid[gy][gx] === 'X' : FARM_GROUND.includes(grid[gy][gx]))) objects.push({ k: gx + gy + (FARM_BIG.has(v) ? 2.4 : .4), type:'fbuild', kind: v, gx, gy }); }
   worldObjects();
   objects.sort((a, c2) => a.k - c2.k);
 }
@@ -1468,7 +1470,7 @@ function drawActor(e){ if (e.grave) graveSprite(e.a); else if (e.walker) walker(
 const trav = { on:false, gx:3.5, gy:3.5, route:[], wait:2, x:0, y:0, k:0, step:false, t:0, job:null };
 const critters = [], jobs = []; let folks = [], animals = [];
 const train = { on:false, gx:-6, next:0, cars:[], paid:false };
-let siloAt = 0, rabbitAt = 0, millA = 0, showUntil = 0, showFocus = null, eggAt = 0, marketAt = 0, flash = 0;
+let gmillAt = 0, siloAt = 0, rabbitAt = 0, millA = 0, showUntil = 0, showFocus = null, eggAt = 0, marketAt = 0, flash = 0;
 /* a found tune makes the farm celebrate for a few seconds, a different way each time */
 let party = null, tuneF = 0;
 const PARTIES = ['jump', 'color', 'dance', 'notes', 'glow'], PARTY_COLS = ['#ff6a8a','#ffb347','#ffe066','#7be07b','#5ec8ff','#b48cff','#ff8ad8'];
@@ -1878,6 +1880,7 @@ function update(dt){
   for (const a of animals) animalTick(a, dt);
   trainTick(dt);
   if (!intro){ const ns = farmCount('silo'); if (ns){ if (!siloAt) siloAt = T + 45 / ns; if (T >= siloAt){ siloAt = T + 45 / ns; const k = Object.keys(state.deco).find(q => state.deco[q] === 'silo'), [sx, sy] = k ? k.split(',').map(Number) : [2, 2], [cx, cy] = ctr(sx, sy); addGrain(1, cx, cy - 26); } } }
+  if (!intro){ const nm = farmCount('gmill'); if (nm){ const gap = 50 / nm * (eff('nature') >= .2 ? .7 : 1); if (!gmillAt) gmillAt = T + gap; if (T >= gmillAt){ gmillAt = T + gap; const k = Object.keys(state.deco).find(q => state.deco[q] === 'gmill'), [sx, sy] = k ? k.split(',').map(Number) : [2, 2], [cx, cy] = ctr(sx + .5, sy + .5); addGrain(2, cx, cy - 44); } } }
   if (!intro && U.coop){ if (!eggAt) eggAt = T + 40; if (T >= eggAt){ eggAt = T + 40; const [cx, cy] = ctr(SITES.coop[0][0], SITES.coop[0][1]); addGrain(1, cx, cy - 12); if (A) chime([79, 84], .06); } }
   if (!intro && U.market){ const mk = 30 / (U.textile ? 2 : 1) / (U.powerstation ? 1.5 : 1); if (!marketAt) marketAt = T + mk; if (T >= marketAt){ marketAt = T + mk; const [cx, cy] = ctr(SITES.market[0][0], SITES.market[0][1]); addGrain(1, cx, cy - 18); } }
   if (!intro) industryTick(dt);
@@ -3743,14 +3746,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 6.2 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 6.3 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 6.2, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 6.3, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -4069,7 +4072,7 @@ function addGrain(n, x, y){
 function harvest(pl, who){
   if (!who) did('harvest');
   const U = state.upgrades;
-  let gain = (U.mill && eff('nature') >= .2 ? 2 : 1) + (U.barn && Math.random() < .25 ? 1 : 0) + (U.factory ? 1 : 0) + (U.steelworks ? 1 : 0) + (farmCount('shed') && Math.random() < .35 ? 1 : 0);
+  let gain = (U.mill && eff('nature') >= .2 ? 2 : 1) + (U.barn && Math.random() < .25 ? 1 : 0) + (U.factory ? 1 : 0) + (U.steelworks ? 1 : 0) + (farmCount('shed') && Math.random() < .35 ? 1 : 0) + (Math.random() < .3 * farmCount('gbarn') ? 1 : 0);
   if (perk('luck')){ gain++; cult.perks.luck--; }
   pl.p = 0; const [cx, cy] = ctr(pl.gx, pl.gy), fx = eff('effects');
   addGrain(gain, cx, cy - 10);
@@ -4110,7 +4113,9 @@ function setGrain(){
 /* ---------------- Farm builds ----------------
    Things you can build over and over on your own farm, apart from the Journal's story builds:
    more fields, wider fields, grain silos and a seed shed. They live in state.deco as "x,y" -> kind. */
-const FARM_GROUND = '.f', FARM_BLOCK = new Set(['silo', 'shed']), FARM_DECO = new Set(['silo', 'shed']);
+const FARM_GROUND = '.f', FARM_BIG = new Set(['gbarn', 'gmill']), FARM_BLOCK = new Set(['silo', 'shed', 'gbarn', 'gbarn+', 'gmill', 'gmill+']);
+const FARM_DECO = new Set(['silo', 'shed', 'gbarn', 'gmill', 'lamp', 'fence', 'bench', 'scare', 'hedge']);
+const DECO = [['p', 'Path'], ['lamp', 'Lamp'], ['fence', 'Fence'], ['fb', 'Flower bed'], ['hedge', 'Hedge'], ['bench', 'Bench'], ['scare', 'Scarecrow']];
 let bTab = 'j';
 const farmCount = v => { let n = 0; for (const k in (state.deco || {})) if (state.deco[k] === v) n++; return n; };
 const farmMult = () => 1 + .15 * state.page;
@@ -4118,7 +4123,9 @@ const FARM_ITEMS = [
   { id:'field',  name:'Plow a new field', desc:'Four fresh plots on open grass near your crops.', max: 12, cost: () => Math.ceil((5 + 3 * (state.farm.nf | 0)) * farmMult()), n: () => state.farm.nf | 0 },
   { id:'expand', name:'Widen your fields', desc:'Two more plots added onto the edge of a field.', max: 20, cost: () => Math.ceil((3 + 2 * (state.farm.ne | 0)) * farmMult()), n: () => state.farm.ne | 0 },
   { id:'silo',   name:'Raise a grain silo', desc:'Trickles in a grain on its own every so often. Each silo makes it come quicker.', max: 3, cost: () => Math.ceil((8 + 7 * farmCount('silo')) * farmMult()), n: () => farmCount('silo') },
-  { id:'shed',   name:'Build a seed shed', desc:'Better seed. Harvests sometimes give an extra grain.', max: 1, cost: () => Math.ceil(12 * farmMult()), n: () => farmCount('shed') }
+  { id:'shed',   name:'Build a seed shed', desc:'Better seed. Harvests sometimes give an extra grain.', max: 1, cost: () => Math.ceil(12 * farmMult()), n: () => farmCount('shed') },
+  { id:'gbarn',  name:'Raise a great barn', desc:'A big barn that takes up four tiles. Harvests give an extra grain more often.', max: 2, cost: () => Math.ceil((20 + 14 * farmCount('gbarn')) * farmMult()), n: () => farmCount('gbarn') },
+  { id:'gmill',  name:'Build a big windmill', desc:'A tall stone mill on four tiles. It grinds two grain on its own, quicker when Nature is up.', max: 2, cost: () => Math.ceil((24 + 16 * farmCount('gmill')) * farmMult()), n: () => farmCount('gmill') }
 ];
 // open grass that no building, plot or path is using
 function farmFree(gx, gy){
@@ -4138,37 +4145,51 @@ function farmReach(){
   return R;
 }
 function farmSpot(id){
-  let best = null, bd = 1e9; const RCH = farmReach(), near = (x, y) => RCH.has(x + ',' + y);
+  const RCH = farmReach(), near = (x, y) => RCH.has(x + ',' + y), out = [], N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const touch = tiles => tiles.some(([x, y]) => N4.some(([dx, dy]) => near(x + dx, y + dy)));
   for (let gy = 0; gy < NY; gy++) for (let gx = 0; gx < NX; gx++){
-    let tiles;
-    if (!near(gx, gy)) continue;
-    if (id === 'field'){ tiles = [[gx, gy], [gx + 1, gy], [gx, gy + 1], [gx + 1, gy + 1]]; if (!tiles.every(([x, y]) => farmFree(x, y))) continue; }
-    else if (id === 'expand'){ if (!farmFree(gx, gy) || !plots.has((gx + 1) + ',' + gy) && !plots.has((gx - 1) + ',' + gy) && !plots.has(gx + ',' + (gy + 1)) && !plots.has(gx + ',' + (gy - 1))) continue; tiles = [[gx, gy]]; }
-    else { if (!farmFree(gx, gy)) continue; // a silo or shed keeps a free tile on each side so nobody gets boxed in
-      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => walkable(gx + dx, gy + dy)).length < 3) continue; tiles = [[gx, gy]]; }
-    const d = (id === 'field' ? plotDist(gx, gy) * 2 + (plotDist(gx, gy) < 2 ? 6 : 0) : id === 'expand' ? Math.abs(gx - 4) + Math.abs(gy - 4) : Math.abs(gx - 3) + Math.abs(gy - 6)) + h2(gx * 7, gy * 3) * .5;
-    if (d < bd){ bd = d; best = tiles; }
+    let tiles, d;
+    if (id === 'field' || FARM_BIG.has(id)){
+      tiles = [[gx, gy], [gx + 1, gy], [gx, gy + 1], [gx + 1, gy + 1]];
+      if (!tiles.every(([x, y]) => farmFree(x, y)) || !(near(gx, gy) || touch(tiles))) continue;
+      d = id === 'field' ? plotDist(gx, gy) * 2 + (plotDist(gx, gy) < 2 ? 6 : 0) : Math.abs(gx - 7) + Math.abs(gy - 7) + (plotDist(gx, gy) < 2 ? 4 : 0);
+    } else if (id === 'expand'){
+      if (!farmFree(gx, gy) || !near(gx, gy) || !N4.some(([dx, dy]) => plots.has((gx + dx) + ',' + (gy + dy)))) continue;
+      tiles = [[gx, gy]]; d = Math.abs(gx - 4) + Math.abs(gy - 4);
+      let b2 = null, d2 = 1e9; for (const [dx, dy] of N4){ const x = gx + dx, y = gy + dy; if (farmFree(x, y) && near(x, y)){ const q = h2(x, y); if (q < d2){ d2 = q; b2 = [x, y]; } } }
+      if (b2) tiles.push(b2);
+    } else {
+      if (!farmFree(gx, gy) || !touch([[gx, gy]])) continue;
+      if (N4.filter(([dx, dy]) => walkable(gx + dx, gy + dy)).length < 3) continue;
+      tiles = [[gx, gy]]; d = Math.abs(gx - 3) + Math.abs(gy - 6);
+    }
+    out.push({ tiles, d: d + h2(gx * 7, gy * 3) * .5 });
   }
-  if (id === 'expand' && best){ // a second plot next to the first one, or anywhere else along the field edges
-    const [[x0, y0]] = best; state.deco[x0 + ',' + y0] = 'tmp';
-    let b2 = null, d2 = 1e9;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const x = x0 + dx, y = y0 + dy; if (farmFree(x, y)){ const d = h2(x, y); if (d < d2){ d2 = d; b2 = [x, y]; } } }
-    delete state.deco[x0 + ',' + y0]; if (b2) best.push(b2);
-  }
-  return best;
+  return out.sort((a, b) => a.d - b.d).map(o => o.tiles);
+}
+// every plot and every building door still has a way in
+function farmOK(){ const R = farmReach(); for (const p of plots.values()) if (!R.has(p.gx + ',' + p.gy)) return false; return true; }
+function farmPut(id, tiles){
+  const v = id === 'field' || id === 'expand' ? 's' : id;
+  tiles.forEach(([x, y], i) => { state.deco[x + ',' + y] = FARM_BIG.has(id) && i ? id + '+' : v; });
 }
 function farmBuy(id){
   const it = FARM_ITEMS.find(f => f.id === id); if (!it || coop.visiting || it.n() >= it.max) return;
   const c = it.cost(); if (state.grain < c) return;
-  const tiles = farmSpot(id); if (!tiles){ toast('There’s no open grass left for that. Clear some trees or turn the page for more land.'); return; }
-  state.grain -= c; state.deco = state.deco || {}; state.farm = state.farm || { nf: 0, ne: 0 };
-  const v = id === 'field' || id === 'expand' ? 's' : id;
-  for (const [x, y] of tiles) state.deco[x + ',' + y] = v;
+  state.deco = state.deco || {}; state.farm = state.farm || { nf: 0, ne: 0 };
+  let tiles = null;
+  for (const cand of farmSpot(id).slice(0, 24)){
+    farmPut(id, cand); buildMap();
+    if (farmOK()){ tiles = cand; break; }
+    for (const [x, y] of cand) delete state.deco[x + ',' + y]; buildMap();
+  }
+  if (!tiles){ toast('There’s no open grass left for that. Clear some trees or turn the page for more land.'); return; }
+  state.grain -= c;
   if (id === 'field') state.farm.nf = (state.farm.nf | 0) + 1; if (id === 'expand') state.farm.ne = (state.farm.ne | 0) + 1;
   buildMap(); renderStatic(); setGrain(); save(); renderJournal();
   for (const [x, y] of tiles){ const p = plots.get(x + ',' + y); if (p) p.p = .2; const [cx, cy] = ctr(x, y); burst(cx, cy - 4, 6, 'dust'); }
   const [cx, cy] = ctr(tiles[0][0], tiles[0][1]); cam.follow = null; cam.tx = cx - OX; cam.ty = cy - OY - 40; cam.rate = 2;
-  toast(id === 'field' ? 'Fresh field plowed. Seeds are in.' : id === 'expand' ? 'The field is a little wider now.' : id === 'silo' ? 'A grain silo goes up. It fills a little on its own.' : 'A seed shed. Better seed, better harvests.');
+  toast(id === 'field' ? 'Fresh field plowed. Seeds are in.' : id === 'expand' ? 'The field is a little wider now.' : id === 'silo' ? 'A grain silo goes up. It fills a little on its own.' : id === 'gbarn' ? 'The great barn is up. Harvests pay a little better.' : id === 'gmill' ? 'The big windmill is turning. Turn up Nature to speed it along.' : 'A seed shed. Better seed, better harvests.');
   if (A) chime([67, 72], .06);
 }
 function renderFarmBuilds(ul, away){
@@ -4180,9 +4201,96 @@ function renderFarmBuilds(ul, away){
     ul.appendChild(li);
   }
   const li = document.createElement('li'); li.className = 'jitem away'; li.innerHTML = '<p>Prices go up with each one you build and as the Journal goes on.</p>'; ul.appendChild(li);
+  const dl = document.createElement('li'); dl.className = 'jitem';
+  dl.innerHTML = `<div class="row"><b>Paths, lights and decor</b><span class="chip">1 grain each</span></div><p>Pick one, then tap open grass to place as many as you like. Tap one again to take it back.</p><div class="hintrow">` +
+    DECO.map(([k, n]) => `<button class="hintbtn" type="button" data-deco="${k}" ${state.grain < 1 ? 'disabled' : ''}>${n}</button>`).join('') + `</div>`;
+  ul.appendChild(dl);
+  const rl = document.createElement('li'); rl.className = 'jitem';
+  rl.innerHTML = `<div class="row"><b>Take something down</b><button class="buy" type="button" data-deco="rm">Choose</button></div><p>Tap a field, silo, barn, mill or bit of decor to clear it away. Build it again from here whenever you like.</p>`;
+  ul.appendChild(rl);
+}
+let decoMode = null;
+const decoBar = document.getElementById('decoBar'), decoTxt = document.getElementById('decoTxt');
+function decoName(k){ const d = DECO.find(x => x[0] === k); return d ? d[1] : k; }
+function decoStart(kind){
+  if (coop.visiting || placing) return;
+  decoMode = { kind }; for (const e of [journalEl, settingsEl]) e.hidden = true; if (!pairOK()) mixerEl.hidden = true; syncPressed(); resize(); decoUI();
+}
+function decoUI(){
+  if (!decoMode){ decoBar.hidden = true; return; }
+  decoBar.hidden = false;
+  decoTxt.textContent = decoMode.kind === 'rm' ? 'Tap something you built on the farm to take it down.' : `Tap open grass to place a ${decoName(decoMode.kind).toLowerCase()}. 1 grain each, ${state.grain} left.`;
+}
+function decoDone(){ decoMode = null; decoUI(); }
+// open grass for a small build: anywhere on your land that nothing else is using
+function decoFree(gx, gy){
+  if (!(gx >= 0 && gy >= 0 && gx < NX && gy < NY)) return false;
+  const k = gx + ',' + gy; if (blocked.has(k) || (state.deco && state.deco[k]) || !FARM_GROUND.includes(grid[gy][gx])) return false;
+  for (const id in SITES) if (state.upgrades[id] || state.queued.includes(id)) for (const [x, y] of SITES[id].concat(EXTRA_BLOCK[id] || [])) if (x === gx && y === gy) return false;
+  return true;
+}
+function bigAnchor(gx, gy){ for (const [dx, dy] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]){ const v = state.deco[(gx + dx) + ',' + (gy + dy)]; if (FARM_BIG.has(v)) return [gx + dx, gy + dy, v]; } return null; }
+function decoTap(gx, gy){
+  if (!decoMode) return;
+  const k = gx + ',' + gy, cur = state.deco[k], [cx, cy] = ctr(gx, gy);
+  if (decoMode.kind === 'rm'){
+    if (!cur){ toast('Nothing of yours to take down there.'); return; }
+    let gone = [[gx, gy]];
+    if (cur.endsWith('+') || FARM_BIG.has(cur)){ const a = bigAnchor(gx, gy); if (a) gone = [[a[0], a[1]], [a[0] + 1, a[1]], [a[0], a[1] + 1], [a[0] + 1, a[1] + 1]]; }
+    for (const [x, y] of gone){ delete state.deco[x + ',' + y]; plots.delete(x + ',' + y); const [bx2, by2] = ctr(x, y); burst(bx2, by2 - 6, 6, 'dust'); }
+    buildMap(); renderStatic(); save(); setGrain(); decoUI(); if (A) thud();
+    if (!nudged.takeDown){ nudged.takeDown = true; toast('Taken down. You can build it again from Farm builds any time.'); }
+    return;
+  }
+  if (cur === decoMode.kind){ delete state.deco[k]; buildMap(); renderStatic(); save(); burst(cx, cy - 4, 4, 'dust'); decoUI(); return; }
+  if (cur){ toast('Something of yours is already there.'); return; }
+  if (state.grain < 1){ toast('Out of grain for now.'); return; }
+  if (!decoFree(gx, gy)){ toast('That spot isn’t open grass.'); return; }
+  state.deco[k] = decoMode.kind; buildMap();
+  if (decoMode.kind !== 'p' && decoMode.kind !== 'fb' && !farmOK()){ delete state.deco[k]; buildMap(); toast('That would block the way to a field.'); return; }
+  state.grain -= 1; renderStatic(); setGrain(); save(); decoUI();
+  burst(cx, cy - 4, 5, 'spark'); if (A) chime([72], .05);
+}
+document.getElementById('decoOk').addEventListener('click', decoDone);
+function isoBox(cx, cy, hw, hh, h, cl, cr, ctop){
+  const L = [cx - hw, cy], F = [cx, cy + hh], R = [cx + hw, cy], B = [cx, cy - hh];
+  poly([L, F, [F[0], F[1] - h], [L[0], L[1] - h]], cl); poly([F, R, [R[0], R[1] - h], [F[0], F[1] - h]], cr);
+  if (ctop) poly([[L[0], L[1] - h], [F[0], F[1] - h], [R[0], R[1] - h], [B[0], B[1] - h]], ctop);
 }
 function farmSprite(o){
   const [cx, cy] = ctr(o.gx, o.gy), x = Math.round(cx), y = Math.round(cy);
+  if (o.kind === 'gbarn'){
+    const [bx, by] = ctr(o.gx + .5, o.gy + .5), X0 = Math.round(bx), Y0 = Math.round(by) + 2;
+    poly([[X0 - 25, Y0 + 1], [X0, Y0 + 14], [X0 + 25, Y0 + 1], [X0, Y0 - 12]], 'rgba(8,20,10,.3)');
+    isoBox(X0, Y0, 21, 10, 20, '#a8382a', '#862a20');
+    for (let k = 0; k < 5; k++){ const t = k / 5; rect(Math.round(X0 - 21 + 21 * t), Math.round(Y0 + 10 * t) - 20, 1, 20, '#94301f'); }
+    // gable roof running front-left to back-right
+    poly([[X0 - 23, Y0 - 19], [X0 - 2, Y0 - 8], [X0 + 8, Y0 - 36], [X0 - 13, Y0 - 47]], '#5a3a2a');
+    poly([[X0 - 2, Y0 - 8], [X0 + 23, Y0 - 21], [X0 + 13, Y0 - 49], [X0 + 8, Y0 - 36]], '#4a2e20');
+    poly([[X0 - 13, Y0 - 47], [X0 + 8, Y0 - 36], [X0 + 13, Y0 - 49], [X0 - 8, Y0 - 59]], '#6a4632');
+    rect(X0 - 15, Y0 - 13, 8, 12, '#f0e6d0'); rect(X0 - 14, Y0 - 12, 6, 10, '#6a2a1a'); line([X0 - 14, Y0 - 12], [X0 - 9, Y0 - 3], '#f0e6d0'); line([X0 - 9, Y0 - 12], [X0 - 14, Y0 - 3], '#f0e6d0');
+    rect(X0 + 8, Y0 - 18, 5, 4, '#f0e6d0'); rect(X0 + 9, Y0 - 17, 3, 2, night > .3 ? '#ffd77a' : '#3a2a1a');
+    rect(X0 - 20, Y0 - 3, 4, 3, '#d8b04a'); px(X0 - 18, Y0 - 4, '#b8902a');
+    return;
+  }
+  if (o.kind === 'gmill'){
+    const [bx, by] = ctr(o.gx + .5, o.gy + .5), X0 = Math.round(bx), Y0 = Math.round(by) + 2;
+    poly([[X0 - 18, Y0 + 1], [X0, Y0 + 10], [X0 + 18, Y0 + 1], [X0, Y0 - 8]], 'rgba(8,20,10,.3)');
+    poly([[X0 - 10, Y0], [X0 + 10, Y0], [X0 + 7, Y0 - 40], [X0 - 7, Y0 - 40]], '#b8b0a0');
+    poly([[X0 + 1, Y0], [X0 + 10, Y0], [X0 + 7, Y0 - 40], [X0 + 1, Y0 - 40]], '#9a9284');
+    for (let k = 1; k < 5; k++) rect(X0 - 10 + k * .6, Y0 - k * 9, 20 - k * 1.2, 1, '#8a8274');
+    rect(X0 - 2, Y0 - 9, 5, 9, '#5a3a22'); rect(X0 - 1, Y0 - 25, 3, 4, night > .3 ? '#ffd77a' : '#3a2a1a');
+    poly([[X0 - 9, Y0 - 40], [X0 + 9, Y0 - 40], [X0, Y0 - 51]], '#6a4632'); poly([[X0, Y0 - 40], [X0 + 9, Y0 - 40], [X0, Y0 - 51]], '#4a2e20');
+    const hx = X0 - 1, hy = Y0 - 38, sp = T * (.6 + 1.6 * eff('nature'));
+    for (let k = 0; k < 4; k++){ const a = sp + k * Math.PI / 2, ex = hx + Math.cos(a) * 20, ey = hy + Math.sin(a) * 20; line([hx, hy], [ex, ey], '#5a3a22'); const nx = -Math.sin(a), ny = Math.cos(a); for (let t = .35; t < 1; t += .1){ const qx = hx + Math.cos(a) * 20 * t, qy = hy + Math.sin(a) * 20 * t; rect(qx, qy, 1, 1, '#e8dcc0'); px(qx + nx * 2, qy + ny * 2, '#d8ccb0'); px(qx + nx * 3, qy + ny * 3, '#c8bca0'); } }
+    rect(hx - 1, hy - 1, 3, 3, '#3a2414');
+    return;
+  }
+  if (o.kind === 'lamp'){ lanternPost(o.gx, o.gy, night); if (night > .3){ X.globalAlpha = .25 * night; circle(x, y - 13, 6, '#ffd77a'); X.globalAlpha = 1; } return; }
+  if (o.kind === 'fence'){ const w = '#8a6a42', d = '#6a4a2a'; rect(x - 8, y - 2, 1, 7 - 3, d); rect(x - 8, y - 6, 1, 6, d); rect(x + 7, y - 6, 1, 6, d); rect(x - 1, y - 9, 1, 6, d); line([x - 8, y - 4], [x + 7, y - 4], w); line([x - 8, y - 7], [x + 7, y - 7], w); line([x - 10, y - 1], [x + 9, y - 1], 'rgba(8,20,10,.2)'); return; }
+  if (o.kind === 'bench'){ rect(x - 6, y - 1, 13, 1, 'rgba(8,20,10,.3)'); rect(x - 5, y - 5, 11, 2, '#9a6a3a'); rect(x - 5, y - 9, 11, 2, '#8a5a32'); rect(x - 5, y - 3, 1, 3, '#4a3020'); rect(x + 5, y - 3, 1, 3, '#4a3020'); rect(x - 5, y - 9, 1, 4, '#4a3020'); rect(x + 5, y - 9, 1, 4, '#4a3020'); return; }
+  if (o.kind === 'hedge'){ rect(x - 8, y - 1, 17, 2, 'rgba(8,20,10,.3)'); circle(x - 4, y - 5, 4, '#2f6a32'); circle(x + 4, y - 5, 4, '#2a5e2c'); circle(x, y - 8, 4, '#3a7a3a'); px(x - 2, y - 9, '#5a9a4a'); px(x + 3, y - 6, '#5a9a4a'); return; }
+  if (o.kind === 'scare'){ const sw = Math.round(Math.sin(T * 1.3 + o.gx) * 1); rect(x - 3, y - 1, 7, 1, 'rgba(8,20,10,.3)'); rect(x, y - 18, 1, 18, '#6a4a2a'); rect(x - 6, y - 13 + sw, 13, 1, '#6a4a2a'); rect(x - 3, y - 13, 7, 7, '#7a5a9a'); rect(x - 3, y - 7, 7, 1, '#5a3a7a'); rect(x - 2, y - 18, 5, 5, '#e0c070'); px(x - 1, y - 16, '#2a1d14'); px(x + 1, y - 16, '#2a1d14'); rect(x - 4, y - 19, 9, 1, '#8a6a32'); rect(x - 2, y - 21, 5, 2, '#8a6a32'); px(x - 6, y - 12 + sw, '#e0c070'); px(x + 6, y - 12 + sw, '#e0c070'); return; }
   if (o.kind === 'silo'){
     rect(x - 6, y - 1, 13, 2, 'rgba(8,20,10,.3)');
     rect(x - 5, y - 22, 11, 22, '#b8b0a0'); rect(x + 2, y - 22, 4, 22, '#9a9284'); rect(x - 5, y - 22, 1, 22, '#d8d0c0');
@@ -4253,6 +4361,7 @@ function renderJournal(){
   }));
   ul.querySelectorAll('button[data-up]').forEach(btn => btn.addEventListener('click', () => buy(btn.dataset.up)));
   ul.querySelectorAll('button[data-farm]').forEach(btn => btn.addEventListener('click', () => farmBuy(btn.dataset.farm)));
+  ul.querySelectorAll('button[data-deco]').forEach(btn => btn.addEventListener('click', () => decoStart(btn.dataset.deco)));
   ul.querySelectorAll('button[data-tear]').forEach(btn => btn.addEventListener('click', () => { const id = btn.dataset.tear, up = UPGRADES.find(u => u.id === id); if (up) ask(`Tear down “${up.name}”?`, 'It comes down and stops working until it is rebuilt. You can rebuild it from this page for half price, wherever you like.', [{ label:'Tear it down', fn: () => tearDown(id) }, { label:'Keep it', quiet: true }]); }));
   renderFinds();
 }
@@ -4531,6 +4640,7 @@ function onTap(e, at){
   if (askOn){ askClose(); return; }
   const q = toBuf(e), bx = q.bx, by = q.by;
   if (placing){ const [gx, gy] = pick(bx, by); placeSet(gx, gy); return; }
+  if (decoMode){ const [gx, gy] = pick(bx, by); decoTap(gx, gy); return; }
   const onBeat = rhythmTap(at);
   spawn({ kind:'ring', x: bx, y: by, vx: 0, vy: 0, life: .5, max: .5, c: onBeat ? '#ffd36b' : 'rgba(240,235,220,.7)' });
   const tapNow = performance.now() / 1000; tapHist = tapHist.filter(q2 => tapNow - q2.t < .7 && Math.hypot(q2.x - bx, q2.y - by) < 16); tapHist.push({ t: tapNow, x: bx, y: by });
@@ -4632,6 +4742,7 @@ zFit.addEventListener('click', () => { cam.follow = null; cam.tx = 0; cam.ty = 0
 zFollow.addEventListener('click', () => { if (cam.follow){ cam.follow = null; setFollowBtn(); } else if (trav.on){ followIt(trav); did('follow'); } });
 window.addEventListener('keydown', e => {
   if (intro || e.target.closest && e.target.closest('input,textarea,[role="slider"]')) return;
+  if (decoMode && !askOn && (e.key === 'Escape' || e.key === 'Enter')){ decoDone(); e.preventDefault(); return; }
   if (placing && !askOn && (e.key === 'Escape' || e.key === 'Enter')){ placeDone(e.key === 'Enter'); e.preventDefault(); return; }
   if (askOn){ if (e.key === 'Escape'){ askClose(); e.preventDefault(); } else if (/^[1-3]$/.test(e.key)){ askPick(+e.key - 1); e.preventDefault(); } return; }
   if (e.key === '+' || e.key === '='){ cam.tz = Math.min(ZMAX, cam.tz * 1.5); }
@@ -6576,9 +6687,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 6.2, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 6.3, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 6.2' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 6.3' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
