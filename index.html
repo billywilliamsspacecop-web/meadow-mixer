@@ -391,9 +391,20 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
 .nboard .nmsg{font-size:.92em;opacity:.85;padding:6px 0}
 
 /* 7.4 toon outline: hard 1px black, pixel style. Paper and amber areas keep their dark ink clean. */
-body :where(*){text-shadow:-1px 0 0 #000,1px 0 0 #000,0 -1px 0 #000,0 1px 0 #000}
-:where(#journal,.askcard,#mixer .rplate,#mixer h2,#mixer .tip,#mixer .dial,#mixer .strip output,.nb,.buy,.start button,.askb button,.bldtip b,.chip) :where(*),:where(#journal,.askcard,#mixer .rplate,#mixer h2,#mixer .tip,#mixer .dial,#mixer .strip output,.nb,.buy,.start button,.askb button,.chip){text-shadow:none}
-.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.setlist li,.start .tsave,.start .tnew,.zoom button,.buy,.start button,.askb button:not(.quiet),.pgnav,.caption,.mg,.raidpop,.bldtip,#journal{outline:1px solid #000;outline-offset:0}
+body:not(.nooutline) :where(*){text-shadow:-1px 0 0 #000,1px 0 0 #000,0 -1px 0 #000,0 1px 0 #000}
+body :where(#journal,.askcard,#mixer .rplate,#mixer h2,#mixer .tip,#mixer .dial,#mixer .strip output,.nb,.buy,.start button,.askb button,.bldtip b,.chip) :where(*),body :where(#journal,.askcard,#mixer .rplate,#mixer h2,#mixer .tip,#mixer .dial,#mixer .strip output,.nb,.buy,.start button,.askb button,.chip){text-shadow:none}
+body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.setlist li,.start .tsave,.start .tnew,.zoom button,.buy,.start button,.askb button:not(.quiet),.pgnav,.caption,.mg,.raidpop,.bldtip,#journal){outline:1px solid #000;outline-offset:0}
+.setlist li.sethead{background:none;border:0;padding:8px 2px 0;border-bottom:2px solid var(--line);border-radius:0;outline:0}
+.setlist li.sethead b{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--amber)}
+.setlist li.wide{flex-wrap:wrap}.setlist li.wide>div{flex:1 1 100%}
+.setrange{flex:1;accent-color:var(--amber)}.setlist output{font-family:var(--label);font-size:11px;min-width:40px;text-align:right}
+.setsel{font:inherit;font-size:13px;background:#f8efd6;color:#2a1e08;border:2px solid #a8885a;border-radius:4px;padding:4px 6px}
+#settings.fromtitle{position:fixed;z-index:40;top:50%;bottom:auto;transform:translate(-50%,-50%);max-height:calc(100% - 40px);width:min(420px,calc(100% - 24px))}
+#settings.fromtitle .ingame{display:none}
+#mixer,#journal,#settings,.dock,.askcard{zoom:var(--ui,1)}
+#pages.turn-next{animation:jturnN .32s ease-out}#pages.turn-prev{animation:jturnP .32s ease-out}
+@keyframes jturnN{0%{transform:perspective(900px) rotateY(0);opacity:1}45%{transform:perspective(900px) rotateY(-14deg) translateX(-10px);opacity:.35}100%{transform:none;opacity:1}}
+@keyframes jturnP{0%{transform:perspective(900px) rotateY(0);opacity:1}45%{transform:perspective(900px) rotateY(14deg) translateX(10px);opacity:.35}100%{transform:none;opacity:1}}
 .bldtip{position:fixed;z-index:30;max-width:230px;padding:6px 9px 7px;background:var(--panel-hi);color:var(--ink);border:2px solid var(--amber);border-radius:3px;box-shadow:0 3px 0 var(--shadow);font-size:12px;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .15s}
 .bldtip[data-show="true"]{opacity:1}
 .bldtip b{display:block;font-family:var(--display);font-size:14px;color:var(--amber);margin-bottom:2px;text-shadow:-1px 0 0 #000,1px 0 0 #000,0 -1px 0 #000,0 1px 0 #000}
@@ -430,14 +441,13 @@ body :where(*){text-shadow:-1px 0 0 #000,1px 0 0 #000,0 -1px 0 #000,0 1px 0 #000
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
     <button class="tmus" id="tMusic" type="button" aria-pressed="true">Music on</button>
-    <p class="tver">Version 7.4</p>
-    <div class="tnew" id="whatsNew"><b>New in Version 7.4</b><ul>
-      <li>Journal buttons are clearer: red tabs at the top change chapter, paper buttons at the bottom turn pages.</li>
-      <li>The chapter tabs name where they go, and say when the next chapter is still locked.</li>
-      <li>The real Print-Brick logo sits by the credit.</li>
-      <li>Thin black outlines on text and boxes, so everything reads easier.</li>
-      <li>Rest the mouse on a building for a moment to see its name and what it does.</li>
-      <li>Last time: neighbor chat, the new title screen, sunset hues and the reload prompt.</li>
+    <p class="tver">Version 7.5</p>
+    <div class="tnew" id="whatsNew"><b>New in Version 7.5</b><ul>
+      <li>Settings opens right here on the title screen, no need to start the game.</li>
+      <li>New settings sections: Audio, Graphics, Controls and Aesthetic. Volume, resolution, frame rate, menu size, zoom speed, keyboard panning and more.</li>
+      <li>Pan the camera with the arrow keys or WASD.</li>
+      <li>Journal pages flip with a little paper sound when you turn them.</li>
+      <li>Last time: clearer Journal buttons, the Print-Brick logo, text outlines and building names on hover.</li>
     </ul></div>
   </div>
 
@@ -494,14 +504,29 @@ body :where(*){text-shadow:-1px 0 0 #000,1px 0 0 #000,0 -1px 0 #000,0 1px 0 #000
   </section>
 
   <section class="panel" id="settings" aria-label="Settings" hidden>
-    <div class="panel-head"><h2>Settings</h2></div>
-    <div class="news"><b class="newshead">Recent news</b><ul id="newsList"><li class="none">Nothing yet.</li></ul></div>
+    <div class="panel-head"><h2>Settings</h2><button class="buy" id="setBack" type="button" hidden>Back to title</button></div>
+    <div class="news ingame"><b class="newshead">Recent news</b><ul id="newsList"><li class="none">Nothing yet.</li></ul></div>
     <ul class="setlist">
-      <li><div><b>Dials</b><p>Put the four dials back where they started.</p></div><button class="buy" id="setDials" type="button">Reset</button></li>
-      <li><div><b>Beat timing</b><p>Forget how late your taps tend to land, if the beat feels off.</p></div><button class="buy" id="setBeat" type="button">Reset</button></li>
-      <li><div><b>Camera</b><p>Zoom back out to the whole farm.</p></div><button class="buy" id="setCam" type="button">Reset</button></li>
+      <li class="sethead"><b>Audio</b></li>
+      <li class="wide"><div><b>Volume</b><p>Everything at once. The Radio dials still mix the farm.</p></div><input class="setrange" id="pVol" type="range" min="0" max="100" step="5" aria-label="Volume"><output id="pVolO">100%</output></li>
+      <li><div><b>Title music</b><p>The soft tune on the title screen.</p></div><button class="buy" id="pTitleMus" type="button" aria-pressed="true">On</button></li>
+      <li><div><b>Play in the background</b><p>Keep the farm playing when you switch to another tab or window.</p></div><button class="buy" id="pBg" type="button" aria-pressed="true">On</button></li>
+      <li class="sethead"><b>Graphics</b></li>
+      <li><div><b>Resolution</b><p>Lower it if the farm feels slow on this computer.</p></div><select class="setsel" id="pRes" aria-label="pRes"><option value="high">Sharp</option><option value="med">Balanced</option><option value="low">Fast</option></select></li>
+      <li><div><b>Frame rate</b><p>30 saves battery on laptops and phones.</p></div><select class="setsel" id="pFps" aria-label="pFps"><option value="60">60</option><option value="30">30</option></select></li>
+      <li><div><b>Menu size</b><p>Bigger or smaller Radio, Journal, Settings and buttons.</p></div><select class="setsel" id="pUi" aria-label="pUi"><option value="0.9">Small</option><option value="1">Normal</option><option value="1.15">Large</option><option value="1.3">Extra large</option></select></li>
+      <li class="sethead"><b>Controls</b></li>
+      <li><div><b>Zoom speed</b><p>How far the mouse wheel zooms each step.</p></div><select class="setsel" id="pZoom" aria-label="pZoom"><option value="0.6">Slow</option><option value="1">Normal</option><option value="1.6">Fast</option></select></li>
+      <li><div><b>Invert drag</b><p>Dragging moves the camera instead of the ground.</p></div><button class="buy" id="pInv" type="button" aria-pressed="false">Off</button></li>
+      <li><div><b>Arrow keys and WASD</b><p>Pan the camera with the keyboard. Plus and minus zoom.</p></div><button class="buy" id="pKeys" type="button" aria-pressed="true">On</button></li>
+      <li><div><b>Building names on hover</b><p>Rest the mouse on a building to see what it is.</p></div><button class="buy" id="pHover" type="button" aria-pressed="true">On</button></li>
+      <li class="sethead"><b>Aesthetic</b></li>
       <li><div><b>Miniature look</b><p>Blur the top and bottom of the view so the farm looks like a tiny model.</p></div><button class="buy" id="setTilt" type="button" aria-pressed="true">On</button></li>
-      <li><div><b>Intro</b><p>Watch the opening scene again. It only plays by itself the first time.</p></div><button class="buy" id="replayBtn" type="button">Replay</button></li>
+      <li><div><b>Sunset hues</b><p>Soft sunset colors that drift over the farm now and then.</p></div><button class="buy" id="pHues" type="button" aria-pressed="true">On</button></li>
+      <li><div><b>Text outlines</b><p>Thin black outlines on words and boxes.</p></div><button class="buy" id="pOutline" type="button" aria-pressed="true">On</button></li>
+      <li><div><b>Page turn animation</b><p>The Journal flips its pages.</p></div><button class="buy" id="pTurn" type="button" aria-pressed="true">On</button></li>
+      <li class="ingame"><div><b>Intro</b><p>Watch the opening scene again. It only plays by itself the first time.</p></div><button class="buy" id="replayBtn" type="button">Replay</button></li>
+      <li class="sethead"><b>Your farm</b></li>
       <li class="savecode"><div><b>Save code</b><p>Your farm saves on this computer by itself. To move it to another computer, copy this code there and press Load.</p><textarea id="saveCode" rows="3" spellcheck="false" aria-label="Save code"></textarea></div><div class="savebtns"><button class="buy" id="saveCopy" type="button">Show code</button><button class="buy" id="saveLoad" type="button">Load</button></div></li>
       <li class="savecode coop"><div><b>Co-op</b><p>Two towns that start apart. One of you presses Host and shares the room code, the other types it and presses Join. Every build lets you open land east or south; east picks bring your towns closer. Once they meet, you can visit each other and send gifts. Your room code stays the same every time you host, and both farms keep their progress.</p><input id="coopCode" class="coopcode" maxlength="5" placeholder="Room code" aria-label="Room code" autocomplete="off" spellcheck="false"><input id="coopName" class="coopname" maxlength="14" placeholder="Your name for name tags" aria-label="Your name" autocomplete="off" spellcheck="false"><p class="coopst" id="coopStatus">Not connected.</p></div><div class="savebtns"><button class="buy" id="coopHost" type="button">Host</button><button class="buy" id="coopJoin" type="button">Join</button><button class="buy" id="coopVisit" type="button" hidden>Visit</button><button class="buy" id="coopGift" type="button" hidden>Send 5 grain</button><button class="buy" id="coopLeave" type="button" hidden>Leave</button></div></li>
       <li class="savecode dev" id="devLock"><div><b>Developer mode</b><p>Enter the pass code to open the testing tools.</p></div><div class="savebtns"><input id="devCode" class="coopcode" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Pass code" aria-label="Developer pass code"><button class="buy" id="devUnlock" type="button">Unlock</button></div></li>
@@ -516,7 +541,8 @@ body :where(*){text-shadow:-1px 0 0 #000,1px 0 0 #000,0 -1px 0 #000,0 1px 0 #000
         <div class="npane" data-np="board" hidden><p>For everyone working on the game. Posts live in the game's GitHub repository, so sign in with GitHub to write.</p><div class="nboard" id="boardBoard"></div></div>
         <div class="npane" data-np="claude" hidden><p>Leave notes for Claude here. Claude reads them from the GitHub repository next time you work on the game.</p><div class="nboard" id="boardClaude"></div></div>
       </details></li>
-      <li class="danger"><div><b>Start over</b><p>Erase your grain, beats, builds and pages. This can't be undone.</p></div><button class="buy wipe" id="setWipe" type="button">Start over</button></li>
+      <li class="danger ingame"><div><b>Start over</b><p>Erase your grain, beats, builds and pages. This can't be undone.</p></div><button class="buy wipe" id="setWipe" type="button">Start over</button></li>
+      <li class="ingame"><div><b>Camera</b><p>Zoom back out to the whole farm.</p></div><button class="buy" id="setCam" type="button">Reset</button></li>
     </ul>
   </section>
 
@@ -562,6 +588,11 @@ let N = 10, NX = 10, NY = 10; const MAXN = 112, LAND_STEP = 3; // each pick lift
 const BOT = (() => { try { return window.parent !== window && /[?&]bot=1/.test(location.search); } catch (e) { return false; } })();
 const LS = BOT ? 'meadow-mixer-bot' : 'meadow-mixer-v1';
 const NAME_K = 'mm-name';
+// 7.5 player settings that live outside the farm save, so the title screen can change them before play
+const PREFS_K = 'meadow-mixer-prefs';
+const PREFS = Object.assign({ vol: 100, bg: false, res: 'high', fps: 60, ui: 1, zoom: 1, inv: false, keys: true, hover: true, hues: true, outline: true, turn: true }, (() => { try { return JSON.parse(localStorage.getItem(PREFS_K) || '{}') || {}; } catch (e) { return {}; } })());
+const prefsSave = () => { try { localStorage.setItem(PREFS_K, JSON.stringify(PREFS)); } catch (e) {} };
+const mVol = () => (PREFS.vol | 0) / 100;
 const cleanName = v => String(v || '').replace(/[<>&"\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 let myName = ''; try { myName = BOT ? (cleanName(new URLSearchParams(location.search).get('nm')) || 'Practice pal') : cleanName(localStorage.getItem(NAME_K)); } catch (e) {}
 const myLabel = () => myName || 'You';
@@ -2296,7 +2327,7 @@ function draw(){
   }
   if (dusk > 0){ b.fillStyle = `rgba(255,140,80,${(dusk * .14).toFixed(3)})`; b.fillRect(VR[0], VR[1], VR[2], VR[3]); }
   // daytime hues: now and then a soft wash of the title screen's sunset colors drifts over the farm. Rose in the morning, peach late morning, gold in the afternoon
-  if (night < .6 && !capturing){
+  if (night < .6 && !capturing && PREFS.hues !== false){
     const day = (1 - night / .6) * (1 - dusk), w = Math.max(0, Math.sin(T * .021) * .7 + Math.sin(T * .0077 + 1.3) * .6 - .15);
     if (day * w > .02){
       const am = dayP > .5, k = am ? (dayP - .72) / .28 : dayP / .28; // 0 at dawn or noon, 1 at noon or dusk
@@ -2568,7 +2599,7 @@ function sceneInset(){
 }
 function resize(){
   const oS = S, oz = cam.z, ow = cv.width, oh = cv.height, [ox0, oy0] = camView(), oOX = OX, oOY = OY;
-  DPR = Math.min(window.devicePixelRatio || 1, 3);
+  DPR = Math.min(window.devicePixelRatio || 1, PREFS.res === 'low' ? 1 : PREFS.res === 'med' ? 1.5 : 3);
   const cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) return;
   const devW = Math.round(cw * DPR), devH = Math.round(ch * DPR);
   cv.width = devW; cv.height = devH;
@@ -2651,7 +2682,7 @@ function startAudio(){
   const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
   const c = new Ctx();
   A = { ctx: c, beats: [], grid: [], hits: [], ch: {}, step: 0, next: c.currentTime + .15, motif: null };
-  const master = c.createGain(); master.gain.value = state.all ? .9 : 0; A.master = master;
+  const master = c.createGain(); master.gain.value = state.all ? .9 * mVol() : 0; A.master = master;
   const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3;
   // the tone knob sits between the radio and the speaker: two filters and an echo
   A.tHP = c.createBiquadFilter(); A.tHP.type = 'highpass'; A.tHP.frequency.value = 20; A.tLP = c.createBiquadFilter(); A.tLP.type = 'lowpass'; A.tLP.frequency.value = 20000;
@@ -3872,7 +3903,7 @@ function radioGrow(){
 }
 const allEl = document.getElementById('allSound');
 allEl.checked = state.all;
-allEl.addEventListener('change', () => { state.all = allEl.checked; if (A) A.master.gain.setTargetAtTime(state.all ? .9 : 0, A.ctx.currentTime, .08); tipEl.textContent = state.all ? 'Sound is back on, and the farm wakes up with it.' : 'All sound off. The farm goes quiet and still.'; save(); if (state.all) did('reboot'); });
+allEl.addEventListener('change', () => { state.all = allEl.checked; if (A) A.master.gain.setTargetAtTime(state.all ? .9 * mVol() : 0, A.ctx.currentTime, .08); tipEl.textContent = state.all ? 'Sound is back on, and the farm wakes up with it.' : 'All sound off. The farm goes quiet and still.'; save(); if (state.all) did('reboot'); });
 
 function startAudioUI(){
   const card = document.getElementById('start'), first = !card.hidden;
@@ -4093,14 +4124,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 7.4 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 7.5 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 7.4, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 7.5, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -4353,13 +4384,6 @@ document.getElementById('endBtn').addEventListener('click', showEnding);
 window.addEventListener('resize', () => { if (artTimer) artBG.clear(); });
 artRun();
 const DEF_LEVELS = { music:.55, nature:.35, water:.3, effects:.4 };
-document.getElementById('setDials').addEventListener('click', () => { for (const k in DEF_LEVELS){ state.levels[k] = DEF_LEVELS[k]; stripShow[k](); setChannel(k); } save(); toast('The dials are back where they started.'); });
-document.getElementById('setBeat').addEventListener('click', e => {
-  rhy.off = 0; rhy.n = 0; rhy.last = -9; save();
-  const b = e.currentTarget; b.textContent = 'Reset ✓'; b.disabled = true; setTimeout(() => { b.textContent = 'Reset'; b.disabled = false; }, 1600);
-  tipEl.textContent = 'Beat timing reset. Tap right on the Pulse light and it learns your timing again.';
-  toast('Beat timing reset. Tap right on the Pulse light and it learns your timing again.');
-});
 (function(){ const tb = document.getElementById('setTilt'), app = document.getElementById('app'); const sync = () => { const on = state.tilt !== false; app.classList.toggle('notilt', !on); tb.textContent = on ? 'On' : 'Off'; tb.setAttribute('aria-pressed', String(on)); }; sync(); tb.addEventListener('click', () => { state.tilt = state.tilt === false; save(); sync(); }); })();
 document.getElementById('setCam').addEventListener('click', () => { cam.follow = null; cam.tx = 0; cam.ty = 0; cam.tz = ZFIT; cam.rate = 3; setFollowBtn(); });
 let wipeArmed = false, wipeT = 0;
@@ -4883,7 +4907,7 @@ function renderTeam(){
   }
   if (!coop.met){ const li = document.createElement('li'); li.className = 'jitem'; li.innerHTML = '<p>More team checkpoints open up once your towns meet.</p>'; tl.appendChild(li); }
 }
-document.getElementById('pgPrev').addEventListener('click', () => { viewPage = Math.max(0, viewPage - 1); renderJournal(); });
+document.getElementById('pgPrev').addEventListener('click', () => { viewPage = Math.max(0, viewPage - 1); renderJournal(); pageTurn(-1); });
 let viewLeaf = 0, leafPage = -1, leaves = [];
 // the chapter's front page: what's left to finish it, and what can wait
 function renderSummary(p, away){
@@ -4952,9 +4976,10 @@ document.getElementById('pages').addEventListener('click', e => {
   const src = document.getElementById('leaves').querySelector(`[data-sid="${t.dataset.sid}"]`); if (src && !src.disabled) src.click();
 });
 window.addEventListener('resize', () => { if (!journalEl.hidden) showLeaf(); });
-document.getElementById('lfPrev').addEventListener('click', () => { if (viewLeaf > 0){ viewLeaf = Math.max(0, viewLeaf - (spreadOn() ? 2 : 1)); showLeaf(); if (A) chime([72], .03); } });
-document.getElementById('lfNext').addEventListener('click', () => { const st = spreadOn() ? 2 : 1; if (viewLeaf + st < leaves.length){ viewLeaf += st; showLeaf(); if (A) chime([76], .03); } });
-document.getElementById('pgNext').addEventListener('click', () => { viewPage = Math.min(state.page, viewPage + 1); renderJournal(); });
+document.getElementById('lfPrev').addEventListener('click', () => { if (viewLeaf > 0){ viewLeaf = Math.max(0, viewLeaf - (spreadOn() ? 2 : 1)); showLeaf(); pageTurn(-1); if (A) chime([72], .03); } });
+document.getElementById('lfNext').addEventListener('click', () => { const st = spreadOn() ? 2 : 1; if (viewLeaf + st < leaves.length){ viewLeaf += st; showLeaf(); pageTurn(1); if (A) chime([76], .03); } });
+document.getElementById('pgNext').addEventListener('click', () => { viewPage = Math.min(state.page, viewPage + 1); renderJournal(); pageTurn(1); });
+function pageTurn(d){ if (RM || PREFS.turn === false) return; const el = document.getElementById('pages'); if (!el) return; el.classList.remove('turn-next', 'turn-prev'); void el.offsetWidth; el.classList.add(d > 0 ? 'turn-next' : 'turn-prev'); if (A) try { const c = A.ctx, t = c.currentTime, n = Math.floor(c.sampleRate * .18), bf = c.createBuffer(1, n, c.sampleRate), dd = bf.getChannelData(0); for (let i = 0; i < n; i++) dd[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n) * .5; const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); src.buffer = bf; f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = .7; g.gain.value = .22; src.connect(f); f.connect(g); g.connect(A.master); src.start(t); } catch (e){} }
 document.getElementById('turnBtn').addEventListener('click', advancePage);
 const me = () => coop.visiting && coop.mine ? coop.mine : state;
 const eholds = {}, epumps = {};
@@ -5391,7 +5416,7 @@ cv.addEventListener('pointermove', e => {
 cv.addEventListener('pointerleave', () => { HOV.t = 0; hoverHide(); });
 cv.addEventListener('pointerdown', () => { HOV.t = 0; hoverHide(); });
 setInterval(() => {
-  if (!HOV.t || HOV.on || placing || fplace || decoMode || performance.now() - HOV.t < 650) return;
+  if (!HOV.t || HOV.on || PREFS.hover === false || placing || fplace || decoMode || performance.now() - HOV.t < 650) return;
   if (document.getElementById('start') && !document.getElementById('start').hidden && getComputedStyle(document.getElementById('start')).display !== 'none') return;
   const q = toBuf({ clientX: HOV.x, clientY: HOV.y }), h = hoverInfo(q.bx, q.by); if (!h) return;
   const t = document.getElementById('bldTip');
@@ -5417,7 +5442,7 @@ cv.addEventListener('pointermove', e => {
     if (drag.moved && drag.fsite && fplace){ const q = toBuf(e), [gx, gy] = pick(q.bx, q.by + 6); if (gx !== fplace.gx || gy !== fplace.gy) fplaceSet(gx, gy); }
     else if (drag.moved && drag.site && placing){ const q = toBuf(e), [gx, gy] = pick(q.bx, q.by + 6); if (gx !== placing.dx + SITES0[placing.id][0][0] || gy !== placing.dy + SITES0[placing.id][0][1]) placeSet(gx, gy); }
     else if (drag.moved){
-      const k = DPR / (S * cam.z); cam.rx -= (e.clientX - prev.x) * k; cam.ry -= (e.clientY - prev.y) * k;
+      const k = DPR / (S * cam.z) * (PREFS.inv ? -1 : 1); cam.rx -= (e.clientX - prev.x) * k; cam.ry -= (e.clientY - prev.y) * k;
       [cam.rx, cam.ry] = camClamp(cam.rx, cam.ry, cam.z); cam.tx = cam.rx; cam.ty = cam.ry; cam.tz = cam.z;
     }
   }
@@ -5428,13 +5453,17 @@ function endPtr(e){
   if (ptrs.size < 2) pinch = null;
 }
 cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
-cv.addEventListener('wheel', e => { e.preventDefault(); if (!intro) zoomAt(e, Math.exp(-e.deltaY * .0015)); }, { passive: false });
+cv.addEventListener('wheel', e => { e.preventDefault(); if (!intro) zoomAt(e, Math.exp(-e.deltaY * .0015 * (+PREFS.zoom || 1))); }, { passive: false });
 zIn.addEventListener('click', () => { cam.tz = Math.min(ZMAX, cam.tz * 1.5); cam.rate = 3; });
 zOut.addEventListener('click', () => { cam.tz = cam.tz / 1.5 < ZFIT * 1.08 ? ZFIT : cam.tz / 1.5; cam.rate = 3; });
 zFit.addEventListener('click', () => { cam.follow = null; cam.tx = 0; cam.ty = 0; cam.tz = ZFIT; cam.rate = 3; setFollowBtn(); });
 zFollow.addEventListener('click', () => { if (cam.follow){ cam.follow = null; setFollowBtn(); } else if (trav.on){ followIt(trav); did('follow'); } });
+const KEYMAP = { ArrowLeft:'l', ArrowRight:'r', ArrowUp:'u', ArrowDown:'d', a:'l', d:'r', w:'u', s:'d', A:'l', D:'r', W:'u', S:'d' };
+window.addEventListener('keyup', e => { const c = KEYMAP[e.key]; if (c) KEYS.delete(c); });
+window.addEventListener('blur', () => KEYS.clear());
 window.addEventListener('keydown', e => {
-  if (intro || e.target.closest && e.target.closest('input,textarea,[role="slider"]')) return;
+  if (intro || e.target.closest && e.target.closest('input,textarea,select,[role="slider"]')) return;
+  if (PREFS.keys && KEYMAP[e.key] && !askOn && !(document.getElementById('start') && !document.getElementById('start').hidden)){ KEYS.add(KEYMAP[e.key]); if (e.key.startsWith('Arrow')) e.preventDefault(); }
   if (decoMode && !askOn && (e.key === 'Escape' || e.key === 'Enter')){ decoDone(); e.preventDefault(); return; }
   if (fplace && !askOn && (e.key === 'Escape' || e.key === 'Enter')){ fplaceDone(e.key === 'Enter'); e.preventDefault(); return; }
   if (placing && !askOn && (e.key === 'Escape' || e.key === 'Enter')){ placeDone(e.key === 'Enter'); e.preventDefault(); return; }
@@ -5458,7 +5487,7 @@ if (state.introSeen){
   row('Curiosities', `${Object.keys(state.finds || {}).length} of ${FINDS.length}`);
 }
 // a new version on the site: offer a reload, with the farm saved first
-const GAME_VER = 'Version 7.4'.replace('Version ', '');
+const GAME_VER = 'Version 7.5'.replace('Version ', '');
 let verSeen = '';
 function verCheck(){
   if (typeof fetch !== 'function' || !/^https?:/.test(location.protocol)) return;
@@ -5473,7 +5502,28 @@ function verCheck(){
 }
 try { setInterval(verCheck, 240000); document.addEventListener('visibilitychange', () => { if (!document.hidden) verCheck(); }); } catch (e) {}
 // the title screen's other doors: straight to co-op or to Settings
-document.getElementById('tSet').addEventListener('click', () => { startAudioUI(); openPanel('settings'); });
+document.getElementById('tSet').addEventListener('click', e => { e.stopPropagation(); settingsEl.classList.add('fromtitle'); settingsEl.hidden = false; document.getElementById('setBack').hidden = false; prefsShow(); });
+document.getElementById('setBack').addEventListener('click', e => { e.stopPropagation(); settingsEl.classList.remove('fromtitle'); settingsEl.hidden = true; e.currentTarget.hidden = true; });
+function prefsApply(){
+  try { document.body.classList.toggle('nooutline', PREFS.outline === false); document.documentElement.style.setProperty('--ui', String(+PREFS.ui || 1)); } catch (e){}
+  if (A) try { A.master.gain.setTargetAtTime(state.all ? .9 * mVol() : 0, A.ctx.currentTime, .05); } catch (e){}
+  if (typeof TM !== 'undefined' && TM && TM.g && TM.ctx && TM.on && !document.getElementById('start').hidden) try { TM.g.gain.setTargetAtTime(.55 * mVol(), TM.ctx.currentTime, .1); } catch (e){}
+}
+function prefsShow(){
+  const tg = (id, on) => { const b = document.getElementById(id); if (b){ b.textContent = on ? 'On' : 'Off'; b.setAttribute('aria-pressed', String(!!on)); } };
+  tg('pBg', PREFS.bg); tg('pInv', PREFS.inv); tg('pKeys', PREFS.keys); tg('pHover', PREFS.hover); tg('pHues', PREFS.hues); tg('pOutline', PREFS.outline); tg('pTurn', PREFS.turn); tg('pTitleMus', typeof TM !== 'undefined' && TM && TM.on);
+  for (const [id, k] of [['pRes', 'res'], ['pFps', 'fps'], ['pUi', 'ui'], ['pZoom', 'zoom']]){ const el = document.getElementById(id); if (el) el.value = String(PREFS[k]); }
+  const v = document.getElementById('pVol'); if (v){ v.value = PREFS.vol; document.getElementById('pVolO').textContent = PREFS.vol + '%'; }
+}
+for (const [id, k] of [['pBg', 'bg'], ['pInv', 'inv'], ['pKeys', 'keys'], ['pHover', 'hover'], ['pHues', 'hues'], ['pOutline', 'outline'], ['pTurn', 'turn']]){
+  const b = document.getElementById(id); if (b) b.addEventListener('click', e => { e.stopPropagation(); PREFS[k] = !PREFS[k]; prefsSave(); prefsShow(); prefsApply(); });
+}
+for (const [id, k, num] of [['pRes', 'res', false], ['pFps', 'fps', true], ['pUi', 'ui', true], ['pZoom', 'zoom', true]]){
+  const el = document.getElementById(id); if (el) el.addEventListener('change', () => { PREFS[k] = num ? +el.value : el.value; prefsSave(); prefsApply(); if (k === 'res' || k === 'ui') setTimeout(resize, 30); });
+}
+document.getElementById('pVol').addEventListener('input', e => { PREFS.vol = +e.target.value; document.getElementById('pVolO').textContent = PREFS.vol + '%'; prefsSave(); prefsApply(); });
+document.getElementById('pTitleMus').addEventListener('click', e => { e.stopPropagation(); const b = document.getElementById('tMusic'); if (b) b.click(); prefsShow(); });
+prefsApply(); prefsShow();
 document.getElementById('tCoop').addEventListener('click', () => { startAudioUI(); openPanel('settings'); setTimeout(() => { const li = document.querySelector('#settings li.coop'); if (li && li.scrollIntoView) li.scrollIntoView({ block:'center' }); }, 60); });
 // faint title music: a slow music box in C at the game's tempo, 64 with a light swing. It fades out when the game starts.
 var TM = { ctx: null, g: null, on: true, next: 0, step: 0 };
@@ -5505,7 +5555,7 @@ function tmStart(){
   if (!TM.on || document.getElementById('start').hidden) return;
   try {
     if (!TM.ctx){ const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; TM.ctx = new AC(); const lp = TM.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; TM.g = TM.ctx.createGain(); TM.g.gain.value = 0; TM.g.connect(lp); lp.connect(TM.ctx.destination); }
-    const go = () => { TM.g.gain.cancelScheduledValues(TM.ctx.currentTime); TM.g.gain.setValueAtTime(TM.g.gain.value, TM.ctx.currentTime); TM.g.gain.linearRampToValueAtTime(.55, TM.ctx.currentTime + 2.5); tmSched(); };
+    const go = () => { TM.g.gain.cancelScheduledValues(TM.ctx.currentTime); TM.g.gain.setValueAtTime(TM.g.gain.value, TM.ctx.currentTime); TM.g.gain.linearRampToValueAtTime(.55 * mVol(), TM.ctx.currentTime + 2.5); tmSched(); };
     if (TM.ctx.state === 'running') go(); else { const r = TM.ctx.resume(); if (r && r.then) r.then(go, () => {}); }
   } catch (e) {}
 }
@@ -6526,8 +6576,11 @@ function stepGame(now){
   try { pulseTick(); } catch (e){ glitch('pulse', e); }
   try { update(dt); } catch (e){ glitch('update', e); }
 }
+let fLast = 0, kLast = 0; const KEYS = new Set();
 function frame(now){
   requestAnimationFrame(frame);
+  if (+PREFS.fps === 30 && now - fLast < 30) return; fLast = now;
+  if (KEYS.size && !intro){ const dt = Math.min(.05, (now - (kLast || now)) / 1000), k = 520 * dt * DPR / (S * cam.z); let dx = 0, dy = 0; for (const c of KEYS){ if (c === 'l') dx--; if (c === 'r') dx++; if (c === 'u') dy--; if (c === 'd') dy++; } if (dx || dy){ cam.follow = null; cam.rx += dx * k; cam.ry += dy * k; [cam.rx, cam.ry] = camClamp(cam.rx, cam.ry, cam.z); cam.tx = cam.rx; cam.ty = cam.ry; } } kLast = now;
   if (V3.xr && performance.now() - (V3.xrT || 0) < 250) return;
   stepGame(now);
   try { compassTick(); } catch (e){}
@@ -7359,7 +7412,7 @@ function v3drawMixer(p){ // the Farmhouse Radio, painted the same as the one on 
   const ti = (state.tone | 0) % TONES.length;
   knob(dx - 42, 262, (state.all ? 40 : -40) * Math.PI / 180, state.all ? 'Power on' : 'Power off', state.all);
   knob(dx + 42, 262, (-60 + ti * 30) * Math.PI / 180, TONES[ti].n, false);
-  p.hits.push({ x: dx - 66, y: 240, w: 48, h: 62, act: () => { state.all = !state.all; allEl.checked = state.all; if (A) A.master.gain.setTargetAtTime(state.all ? .9 : 0, A.ctx.currentTime, .08); save(); if (state.all) did('reboot'); } });
+  p.hits.push({ x: dx - 66, y: 240, w: 48, h: 62, act: () => { state.all = !state.all; allEl.checked = state.all; if (A) A.master.gain.setTargetAtTime(state.all ? .9 * mVol() : 0, A.ctx.currentTime, .08); save(); if (state.all) did('reboot'); } });
   p.hits.push({ x: dx + 18, y: 240, w: 48, h: 62, act: () => toneBtn.click() });
   g.textAlign = 'left'; g.textBaseline = 'top';
 }
@@ -7778,9 +7831,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 7.4, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 7.5, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 7.4' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 7.5' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
@@ -7872,10 +7925,10 @@ function audioSleep(){ if (!A) return; const c = A.ctx; try { A.master.gain.canc
 function audioWake(){
   if (!A || document.hidden) return; const c = A.ctx;
   const go = () => { const now = c.currentTime; A.next = now + .12; A.grid.length = 0; A.beats.length = 0;
-    try { A.master.gain.cancelScheduledValues(now); A.master.gain.setValueAtTime(0, now); A.master.gain.setTargetAtTime(state.all ? .9 : 0, now + .1, .3); } catch (e){} };
+    try { A.master.gain.cancelScheduledValues(now); A.master.gain.setValueAtTime(0, now); A.master.gain.setTargetAtTime(state.all ? .9 * mVol() : 0, now + .1, .3); } catch (e){} };
   if (c.state !== 'running') c.resume().then(go, () => {}); else go();
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) audioSleep(); else audioWake(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden){ if (!PREFS.bg) audioSleep(); } else audioWake(); });
 window.addEventListener('pageshow', audioWake);
 try { navigator.mediaDevices && navigator.mediaDevices.addEventListener && navigator.mediaDevices.addEventListener('devicechange', () => { aWatch.stall = 0; audioWake(); }); } catch (e){}
 })();
