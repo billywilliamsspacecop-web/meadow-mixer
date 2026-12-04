@@ -263,6 +263,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 .setlist li.dev{border-style:dashed}.setlist li[hidden]{display:none}.devtools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.devtools select{font:inherit;padding:4px}.devtools .buy{font-size:12px;padding:4px 8px}.devco{margin-top:10px}.devcoop{margin:4px 0 0;font:11px/1.35 ui-monospace,monospace;white-space:pre-wrap;background:rgba(0,0,0,.14);border:1px solid var(--line);border-radius:3px;padding:5px 6px;max-height:none}.ctag{position:fixed;z-index:6;pointer-events:none;transform:translate(-50%,-100%);font:600 12px/1 system-ui,sans-serif;padding:3px 6px;border-radius:3px;color:#fff;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35)}.ctag.me{background:#3c6e3c}.ctag.fr{background:#8e434b}.ctag.off{transform:translate(-50%,-50%)}
 .savecode textarea{width:100%;margin-top:6px;font:11px/1.3 ui-monospace,monospace;background:var(--night);color:var(--ink);border:2px solid var(--line);border-radius:3px;padding:4px;resize:vertical;word-break:break-all}
 .savebtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.coopname{width:100%;margin-top:6px;font:15px/1.2 ui-monospace,monospace;background:var(--night);color:var(--ink);border:2px solid var(--line);border-radius:3px;padding:4px 6px}
 .coopcode{width:100%;margin-top:6px;font:16px/1.2 ui-monospace,monospace;letter-spacing:.3em;text-transform:uppercase;background:var(--night);color:var(--ink);border:2px solid var(--line);border-radius:3px;padding:4px 6px}
 .coopst{margin-top:4px;font-size:12px}
 .coopi{width:12px;height:10px;background:radial-gradient(circle at 30% 35%,#e9c39b 0 2px,transparent 2.5px),radial-gradient(circle at 72% 35%,#e9c39b 0 2px,transparent 2.5px),linear-gradient(90deg,#5f7fa8 0 45%,transparent 45% 55%,#b0565e 55%) bottom/100% 45% no-repeat}
@@ -371,7 +372,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 6.5</p>
+    <p class="tver">Version 6.6</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -434,13 +435,13 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
       <li><div><b>Miniature look</b><p>Blur the top and bottom of the view so the farm looks like a tiny model.</p></div><button class="buy" id="setTilt" type="button" aria-pressed="true">On</button></li>
       <li><div><b>Intro</b><p>Watch the opening scene again. It only plays by itself the first time.</p></div><button class="buy" id="replayBtn" type="button">Replay</button></li>
       <li class="savecode"><div><b>Save code</b><p>Your farm saves on this computer by itself. To move it to another computer, copy this code there and press Load.</p><textarea id="saveCode" rows="3" spellcheck="false" aria-label="Save code"></textarea></div><div class="savebtns"><button class="buy" id="saveCopy" type="button">Show code</button><button class="buy" id="saveLoad" type="button">Load</button></div></li>
-      <li class="savecode coop"><div><b>Co-op</b><p>Two towns that start apart. One of you presses Host and shares the room code, the other types it and presses Join. Every build lets you open land east or south; east picks bring your towns closer. Once they meet, you can visit each other and send gifts.</p><input id="coopCode" class="coopcode" maxlength="5" placeholder="Room code" aria-label="Room code" autocomplete="off" spellcheck="false"><p class="coopst" id="coopStatus">Not connected.</p></div><div class="savebtns"><button class="buy" id="coopHost" type="button">Host</button><button class="buy" id="coopJoin" type="button">Join</button><button class="buy" id="coopVisit" type="button" hidden>Visit</button><button class="buy" id="coopGift" type="button" hidden>Send 5 grain</button><button class="buy" id="coopLeave" type="button" hidden>Leave</button></div></li>
+      <li class="savecode coop"><div><b>Co-op</b><p>Two towns that start apart. One of you presses Host and shares the room code, the other types it and presses Join. Every build lets you open land east or south; east picks bring your towns closer. Once they meet, you can visit each other and send gifts.</p><input id="coopCode" class="coopcode" maxlength="5" placeholder="Room code" aria-label="Room code" autocomplete="off" spellcheck="false"><input id="coopName" class="coopname" maxlength="14" placeholder="Your name for name tags" aria-label="Your name" autocomplete="off" spellcheck="false"><p class="coopst" id="coopStatus">Not connected.</p></div><div class="savebtns"><button class="buy" id="coopHost" type="button">Host</button><button class="buy" id="coopJoin" type="button">Join</button><button class="buy" id="coopVisit" type="button" hidden>Visit</button><button class="buy" id="coopGift" type="button" hidden>Send 5 grain</button><button class="buy" id="coopLeave" type="button" hidden>Leave</button></div></li>
       <li class="savecode dev" id="devLock"><div><b>Developer mode</b><p>Enter the pass code to open the testing tools.</p></div><div class="savebtns"><input id="devCode" class="coopcode" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Pass code" aria-label="Developer pass code"><button class="buy" id="devUnlock" type="button">Unlock</button></div></li>
       <li class="savecode dev" id="devRow" hidden><div><b>Developer mode</b><p>Testing tools. Changes here save to your farm.</p></div>
         <div class="devtools"><select id="devPage" aria-label="Journal page"></select><button class="buy" type="button" data-dev="jump">Go to page</button><button class="buy" type="button" data-dev="finish">Finish this page</button></div>
         <div class="devtools"><button class="buy" type="button" data-dev="grain">+50 grain</button><button class="buy" type="button" data-dev="coal">+20 coal</button><button class="buy" type="button" data-dev="picks">+5 land picks</button><button class="buy" type="button" data-dev="land">Open all land</button></div>
         <div class="devtools"><button class="buy" type="button" data-dev="raid">Start a raid</button><button class="buy" type="button" data-dev="raidH">Start a hard raid</button><button class="buy" type="button" data-dev="train">Send a train</button><button class="buy" type="button" data-dev="night">Day / night</button><button class="buy" type="button" data-dev="ending">Show ending</button><button class="buy" type="button" data-dev="off">Lock developer mode</button></div>
-        <div class="devtools"><button class="buy" type="button" data-dev="sound">Open the sound board</button></div><div class="devco"><b>Co-op testing</b><pre id="devCoop" class="devcoop">Not connected.</pre></div><div class="devtools"><button class="buy" type="button" data-dev="cMeet">Meet now</button><button class="buy" type="button" data-dev="cVisit">Visit friend</button><button class="buy" type="button" data-dev="cCall">Call friend over</button><button class="buy" type="button" data-dev="cHome">Head home</button></div><div class="devtools"><button class="buy" type="button" data-dev="cFind">Find friend</button><button class="buy" type="button" data-dev="cTo">Jump to friend</button><button class="buy" type="button" data-dev="cMe">Find me</button><button class="buy" type="button" data-dev="cTags" aria-pressed="false">Name tags</button></div><div class="devtools"><button class="buy" type="button" data-dev="cPing">Ping</button><button class="buy" type="button" data-dev="cLog">Copy co-op log</button></div><div class="devtools"><button class="buy" type="button" data-dev="wAll">Reveal world</button><button class="buy" type="button" data-dev="wFell">Fell grove to friend</button><button class="buy" type="button" data-dev="wPost">Go to trading post</button></div></li>
+        <div class="devtools"><button class="buy" type="button" data-dev="sound">Open the sound board</button></div><div class="devco"><b>Co-op testing</b><pre id="devCoop" class="devcoop">Not connected.</pre></div><div class="devtools"><button class="buy" type="button" data-dev="cMeet">Meet now</button><button class="buy" type="button" data-dev="cVisit">Visit friend</button><button class="buy" type="button" data-dev="cCall">Call friend over</button><button class="buy" type="button" data-dev="cHome">Head home</button></div><div class="devtools"><button class="buy" type="button" data-dev="cFind">Find friend</button><button class="buy" type="button" data-dev="cTo">Jump to friend</button><button class="buy" type="button" data-dev="cMe">Find me</button><button class="buy" type="button" data-dev="cTags" aria-pressed="false">Name tags</button></div><div class="devtools"><button class="buy" type="button" data-dev="cPing">Ping</button><button class="buy" type="button" data-dev="cLog">Copy co-op log</button><button class="buy" type="button" data-dev="cBot" id="devBot">Practice friend</button></div><div class="devtools"><button class="buy" type="button" data-dev="wAll">Reveal world</button><button class="buy" type="button" data-dev="wFell">Fell grove to friend</button><button class="buy" type="button" data-dev="wPost">Go to trading post</button></div></li>
       <li class="savecode notes" id="notesRow" hidden><details id="notesBox"><summary><b>Notes</b><span>Your own notes, and a little message board.</span></summary>
         <div class="ntabs" role="tablist"><button class="buy" type="button" data-nt="mine" aria-pressed="true">My notes</button><button class="buy" type="button" data-nt="board" aria-pressed="false">Board</button><button class="buy" type="button" data-nt="claude" aria-pressed="false">For Claude</button></div>
         <div class="npane" data-np="mine"><p>Saved on this device only.</p><textarea id="myNotes" rows="6" spellcheck="true" placeholder="Ideas, sounds to try, bugs you spotted..."></textarea></div>
@@ -487,7 +488,14 @@ let W = 300, H = 200, S = 1, DPR = 1, OX = 150, OY = 40, VW = 300, VH = 200, SCX
 let N = 10, NX = 10, NY = 10; const MAXN = 112, LAND_STEP = 3; // each pick lifts three rows of cloud
 
 /* ---------------- state ---------------- */
-const LS = 'meadow-mixer-v1';
+// ?bot=1 inside a frame: this copy is a pretend co-op friend for solo testing (developer mode), with its own save
+const BOT = (() => { try { return window.parent !== window && /[?&]bot=1/.test(location.search); } catch (e) { return false; } })();
+const LS = BOT ? 'meadow-mixer-bot' : 'meadow-mixer-v1';
+const NAME_K = 'mm-name';
+const cleanName = v => String(v || '').replace(/[<>&"\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+let myName = ''; try { myName = BOT ? (cleanName(new URLSearchParams(location.search).get('nm')) || 'Practice pal') : cleanName(localStorage.getItem(NAME_K)); } catch (e) {}
+const myLabel = () => myName || 'You';
+const frLabel = () => (coop.friend && coop.friend.nm) || 'Friend';
 let state = { levels:{music:.55, nature:.35, water:.3, effects:.4, magic:.55}, tone:0, all:true, grain:0, beats:{}, upgrades:{}, introSeen:false, hints:{}, told:{}, page:0, chopped:[], queued:[], graves:[], dead:0, coal:0, finds:{}, grow:null, picks:0, trail:0, backCut:0, rebuilt:{}, lampOff:{}, place:{}, torn:{}, errands:{}, team:{}, flavor:'a', wild:{}, wildEnds:{}, wg:null, deco:{}, farm:{ nf:0, ne:0 } };
 try {
   const s = JSON.parse(localStorage.getItem(LS) || 'null');
@@ -3760,8 +3768,8 @@ function ctagPut(e, a, label){
   try {
     const on = CDEV.tags && window.MM_DEV;
     if (on || CTAG.me){
-      ctagPut(ctagEl('me', 'You'), on && trav.on && !trav.inside ? trav : null, 'You');
-      ctagPut(ctagEl('fr', 'Friend'), on ? cdevGhost() : null, 'Friend');
+      ctagPut(ctagEl('me', 'You'), on && trav.on && !trav.inside ? trav : null, myLabel());
+      ctagPut(ctagEl('fr', 'Friend'), on ? cdevGhost() : null, frLabel());
     }
   } catch (e) {}
   requestAnimationFrame(ctagLoop);
@@ -3779,6 +3787,7 @@ settingsEl.addEventListener('click', e => {
   const k = btn.dataset.dev;
   if (!window.MM_DEV) return;
   if (k === 'off'){ devOn(false); toast('Developer mode locked. Enter the pass code at the bottom of Settings to open it again.'); return; }
+  if (k === 'cBot'){ if (BOTF.link) coopLeave(); else botStart(); return; }
   if (k === 'sound'){ try { localStorage.setItem('mm-soundboard-ok', SB_H); } catch (e) {} window.open('soundboard.html', '_blank', 'noopener'); return; }
   if (k === 'wAll'){ WORLD.devAll = !WORLD.devAll; worldRebuild(true); toast(WORLD.devAll ? 'The whole world is uncovered.' : 'The fog is back.'); return; }
   if (k === 'wFell'){ if (!coopWorld()) toast('Connect to a friend first.'); else { if (coop.visiting) coopHome(true); const d = coop.role === 'guest' ? (coop.wg.d === 'e' ? 'w' : 'n') : coop.wg.d; state.picks = Math.max(1, state.picks | 0); if (!fellGrove(d)) toast('Can’t fell a grove right now.'); } return; }
@@ -3793,14 +3802,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 6.5 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 6.6 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 6.5, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 6.6, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -4991,7 +5000,7 @@ function coopUI(){
 function coopSend(m){ if (coop.link && coop.link.open) try { coop.link.send(m); CDEV.out++; if (m && m.t !== 'p') cdevLog('out', m); } catch (e) { cdevLog('err', { t: 'send failed' }); } }
 function coopStatus(){
   const m = me(), tm = []; for (const id in (m.team || {})) if (m.team[id].me) tm.push(id);
-  coopSend({ t:'st', v: 6, wg: coop.role === 'host' ? coop.wg : undefined, trail: coop.visiting ? coop.myTrail : (state.trail | 0), page: m.page, fl: m.flavor || 'a', lv: ALL4.map(k => +state.levels[k].toFixed(2)), tm }); coopUI();
+  coopSend({ t:'st', v: 6, nm: myName || undefined, wg: coop.role === 'host' ? coop.wg : undefined, trail: coop.visiting ? coop.myTrail : (state.trail | 0), page: m.page, fl: m.flavor || 'a', lv: ALL4.map(k => +state.levels[k].toFixed(2)), tm }); coopUI();
 }
 // the two Journals get different tunes: if both have the same set, the friend who joined switches
 function coopFlavor(fl){
@@ -5110,7 +5119,7 @@ function coopData(m){
   if (t === 'dv'){ if (m.a === 'visit'){ if (coop.met && !coop.visiting && !coop.hosting){ toast('Your friend called you over. Walking down the road…'); coopVisit(); } else if (!coop.met) toast('Your friend called you over, but your towns haven’t met yet. Press Meet now in developer mode.'); } return; }
   if (t === 'st'){
     const lv = Array.isArray(m.lv) && m.lv.length === 4 ? m.lv.map(v => Math.max(0, Math.min(1, +v || 0))) : null;
-    coop.friend = { trail: cInt(m.trail, 0, 999), page: cInt(m.page, 0, 11), lv };
+    coop.friend = { trail: cInt(m.trail, 0, 999), page: cInt(m.page, 0, 11), lv, nm: cleanName(m.nm) };
     { const was = coopWorld(); coop.fv = cInt(m.v, 0, 99);
       if (coop.role === 'guest' && m.wg && typeof m.wg === 'object' && Number.isFinite(+m.wg.x) && Number.isFinite(+m.wg.y)){ const g = { x: cInt(m.wg.x, -900, 900), y: cInt(m.wg.y, -900, 900), d: m.wg.d === 's' ? 's' : 'e' }; if (!coop.wg || coop.wg.x !== g.x || coop.wg.y !== g.y || coop.wg.d !== g.d){ coop.wg = g; if (was) worldLinked(); } }
       if (!was && coopWorld()) worldLinked(); }
@@ -5267,6 +5276,7 @@ async function coopJoin(){
   peer.on('error', e => fail(e && e.type === 'peer-unavailable' ? 'No room with code ' + code + '. Check it with the host.' : 'Couldn’t join (' + ((e && e.type) || 'error') + ').'));
 }
 function coopLeave(){
+  if (BOTF.link){ BOTF.link.open = false; botStop(); toast('Your practice friend headed home.'); }
   if (coop.visiting) coopHome(true);
   try { coop.peer && coop.peer.destroy(); } catch (e) {}
   coop.role = null; coop.peer = null; coop.link = null; coop.friend = null; coop.met = false; coop.hosting = false; coop.ghosts = {}; coop.teamTold = false; renderTeam(); worldDrop();
@@ -5660,6 +5670,77 @@ coopEl.leave.addEventListener('click', coopLeave);
 coopEl.visit.addEventListener('click', coopVisit);
 coopEl.gift.addEventListener('click', coopGift);
 coopEl.code.addEventListener('keydown', e => { if (e.key === 'Enter') coopJoin(); });
+{ const nmEl = document.getElementById('coopName'); if (nmEl){ nmEl.value = BOT ? '' : myName; let nt = 0;
+  nmEl.addEventListener('input', () => { clearTimeout(nt); nt = setTimeout(() => { myName = cleanName(nmEl.value); try { localStorage.setItem(NAME_K, myName); } catch (e) {} if (coop.link && coop.link.open) coopStatus(); }, 400); }); } }
+/* Practice friend (developer mode): a second copy of the game runs unseen in a frame on this page, with its own save,
+   and joins as your co-op friend over a pretend link. It opens land toward you, walks about, visits, rides the train
+   and shoots at raiders, so co-op can be tried alone. Leave sends it home. */
+const BOTF = { fr: null, link: null, onMsg: null };
+function botLabel(){ const b = document.getElementById('devBot'); if (b){ b.textContent = BOTF.link ? 'Send practice friend home' : 'Practice friend'; b.setAttribute('aria-pressed', String(!!BOTF.link)); } }
+function botStart(){
+  if (BOT || BOTF.fr) return;
+  if (coop.role){ toast('Leave co-op first, then call a practice friend.'); return; }
+  try { localStorage.setItem('meadow-mixer-bot', JSON.stringify({ introSeen: true, page: state.page, grain: 40, upgrades: Object.assign({}, state.upgrades), levels: Object.assign({}, state.levels), told: { walk: true, fog: true } })); } catch (e) {}
+  const fr = document.createElement('iframe');
+  fr.title = 'Practice friend'; fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1;
+  fr.style.cssText = 'position:fixed;right:0;bottom:0;width:360px;height:640px;border:0;opacity:0;pointer-events:none;z-index:-1';
+  fr.src = location.pathname + '?bot=1&nm=Practice%20pal';
+  const L = { open: true, h: {}, on(ev, f){ (this.h[ev] = this.h[ev] || []).push(f); },
+    send(m){ if (this.open && fr.contentWindow) fr.contentWindow.postMessage({ mmBot: 'toBot', m }, location.origin); },
+    close(){ if (!this.open) return; this.open = false; botStop(); (this.h.close || []).forEach(f => f()); } };
+  BOTF.fr = fr;
+  BOTF.onMsg = e => {
+    if (e.source !== fr.contentWindow || e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
+    if (e.data.mmBot === 'ready'){
+      if (BOTF.link || coop.role) return;
+      BOTF.link = L; coop.role = 'host'; coop.code = 'PRACT';
+      fr.contentWindow.postMessage({ mmBot: 'go' }, location.origin);
+      coopLinked(L); coopSay('Playing with a practice friend. Leave sends them home.');
+      toast('Your practice friend moved in. Their town lies east, past the fog.'); coopUI(); botLabel();
+    } else if (e.data.mmBot === 'toHost' && L.open) (L.h.data || []).forEach(f => f(e.data.m));
+  };
+  window.addEventListener('message', BOTF.onMsg);
+  document.body.appendChild(fr);
+  coopSay('Calling a practice friend…'); botLabel();
+  setTimeout(() => { if (BOTF.fr === fr && !BOTF.link){ botStop(); coopSay('The practice friend didn’t show up. Try again.'); } }, 20000);
+}
+function botStop(){ if (BOTF.onMsg) window.removeEventListener('message', BOTF.onMsg); if (BOTF.fr) BOTF.fr.remove(); BOTF.fr = BOTF.link = BOTF.onMsg = null; botLabel(); }
+function botBrain(){
+  let nextShot = 0, nextWalk = T + 3, nextFell = T + 15, nextVisit = T + 150, homeAt = 0, nextTrain = T + 50;
+  const toHost = () => coop.wg && coop.wg.d === 's' ? 'n' : 'w';
+  setInterval(() => {
+    try {
+      if (!coop.link || !coop.link.open) return;
+      if (raid && trav.on && !trav.inside){
+        let best = null, bd = 110;
+        for (const r of raid.raiders) if (r.st === 'come'){ const d = Math.hypot(r.x - trav.x, r.y - trav.y); if (d < bd){ bd = d; best = r; } }
+        if (best){ if (T > nextShot && travShoot(best)) nextShot = T + rnd(.9, 1.8); return; }
+      }
+      if (coop.visiting){ if (T > homeAt) { coopHome(true); nextVisit = T + rnd(150, 260); } return; }
+      if (coopWorld() && !coop.met && T > nextFell){ nextFell = T + rnd(15, 28); state.picks = Math.max(1, state.picks | 0); fellGrove(toHost()); }
+      if (coop.met && !coop.hosting && !raid && T > nextVisit){ nextVisit = T + 9999; homeAt = T + rnd(40, 70); coopVisit(); return; }
+      if (state.upgrades.railway && !raid && T > nextTrain && !trav.onTrain){ nextTrain = T + rnd(120, 200); trainTap(); return; }
+      if (T > nextWalk && !trav.job && !jobs.length && !trav.onTrain && !trav.awaitTrain){
+        nextWalk = T + rnd(5, 12);
+        const edge = coop.met && Math.random() < .4, d = toHost();
+        const gx = edge && d === 'w' ? 1 : 1 + Math.floor(Math.random() * Math.max(1, NX - 2));
+        const gy = edge && d === 'n' ? 1 : 1 + Math.floor(Math.random() * Math.max(1, NY - 2));
+        queueJob({ kind:'go', gx, gy });
+      }
+    } catch (e) {}
+  }, 700);
+}
+if (BOT){
+  try { const sc = document.getElementById('start'); if (sc) sc.hidden = true; } catch (e) {}
+  const up = m => { try { window.parent.postMessage({ mmBot: 'toHost', m }, location.origin); } catch (e) {} };
+  const L = { open: true, h: {}, on(ev, f){ (this.h[ev] = this.h[ev] || []).push(f); }, send(m){ if (this.open) up(m); }, close(){ this.open = false; } };
+  window.addEventListener('message', e => {
+    if (e.source !== window.parent || e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
+    if (e.data.mmBot === 'go' && !coop.link){ coop.role = 'guest'; coop.code = 'PRACT'; coopLinked(L); botBrain(); }
+    else if (e.data.mmBot === 'toBot' && L.open) (L.h.data || []).forEach(f => f(e.data.m));
+  });
+  setTimeout(() => { try { window.parent.postMessage({ mmBot: 'ready' }, location.origin); } catch (e) {} }, 300);
+}
 window.addEventListener('beforeunload', () => { if (coop.visiting) coopHome(false); try { coop.peer && coop.peer.destroy(); } catch (e) {} });
 window.addEventListener('resize', resize);
 worldRebuild(false); resize(); syncActors();
@@ -6917,9 +6998,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 6.5, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 6.6, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 6.5' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 6.6' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
