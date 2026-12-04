@@ -378,7 +378,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 6.9</p>
+    <p class="tver">Version 7.0</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -517,6 +517,7 @@ try {
     state.rebuilt = {}; if (s.rebuilt && typeof s.rebuilt === 'object') for (const k in s.rebuilt) if (s.rebuilt[k] === true) state.rebuilt[k] = true;
     state.place = {}; if (s.place && typeof s.place === 'object') for (const k in s.place){ const v = s.place[k]; if (Array.isArray(v) && v.length === 2 && v.every(n => Number.isInteger(n) && Math.abs(n) <= 120)) state.place[k] = [v[0], v[1]]; }
     state.torn = {}; if (s.torn && typeof s.torn === 'object') for (const k in s.torn) if (s.torn[k] === true) state.torn[k] = true;
+    state.water = {}; if (s.water && typeof s.water === 'object') for (const k in s.water){ const v = s.water[k]; if (/^\d{1,3},\d{1,3}$/.test(k) && (v === 'w' || v === '.')) state.water[k] = v; }
     state.deco = {}; if (s.deco && typeof s.deco === 'object') for (const k in s.deco){ const v = s.deco[k]; if (/^-?\d{1,3},-?\d{1,3}$/.test(k) && typeof v === 'string' && v.length < 12) state.deco[k] = v; }
     state.farm = { nf: Math.max(0, Math.min(40, (s.farm && s.farm.nf) | 0)), ne: Math.max(0, Math.min(60, (s.farm && s.farm.ne) | 0)) };
     state.errands = {}; if (s.errands && typeof s.errands === 'object') for (const k in s.errands){ const v = s.errands[k]; if (v === true) state.errands[k] = true; else if (Number.isInteger(v) && v > 0 && v < 100) state.errands[k] = v; }
@@ -902,6 +903,26 @@ let plots = new Map();
 const CROPS = ['pumpkin','wheat','berry'];
 let objects = [], waterTiles = [], widenTiles = [], clouds = [];
 
+const decoClash = []; // farm builds that something fixed has since been built on top of
+// move anything a new Journal build landed on to the nearest open spot, or give its grain back
+function rehome(){
+  if (!decoClash.length || SWAP || coop.visiting) return;
+  const todo = decoClash.slice(), done = new Set(); let moved = 0, back = 0;
+  for (const k of todo){
+    const v = state.deco[k]; if (!v || done.has(k)) continue;
+    const i = k.indexOf(','), gx = +k.slice(0, i), gy = +k.slice(i + 1);
+    let id = null, tiles = [[gx, gy]];
+    if (FARM_BIG.has(v) || v.endsWith('+')){ const a = bigAnchor(gx, gy); if (a){ id = a[2]; tiles = [[a[0], a[1]], [a[0] + 1, a[1]], [a[0], a[1] + 1], [a[0] + 1, a[1] + 1]]; } }
+    else if (v === 'silo' || v === 'shed') id = v;
+    for (const [x, y] of tiles){ const kk = x + ',' + y; done.add(kk); delete state.deco[kk]; }
+    if (!id){ plots.delete(k); back += v === 's' ? 1 : decoCost(v); continue; }
+    buildMap(); const spot = farmSpot(id)[0];
+    if (spot){ farmPut(id, spot); moved++; }
+    else { const it = FARM_ITEMS.find(f => f.id === id); back += it ? it.cost() : 5; }
+  }
+  buildMap(); if (back){ state.grain += back; setGrain(); }
+  save(); if (moved || back) toast(moved ? 'Moved ' + moved + ' of your builds out of the way' + (back ? ', and ' + back + ' grain back for the rest.' : '.') : back + ' grain back for decor that was built over.');
+}
 function h2(x, y){ let n = (Math.imul(x|0, 374761393) + Math.imul(y|0, 668265263)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); n ^= n >>> 16; return (n >>> 0) / 4294967296; }
 function buildMap(){
   grid = Array.from({ length: MAXN }, (_, gy) => Array.from({ length: MAXN }, (_, gx) => baseAt(gx, gy)));
@@ -915,6 +936,8 @@ function buildMap(){
   if (U.grove){ for (const [gx, gy] of GROVE_PLOTS) grid[gy][gx] = 's'; }
   if (U.river) for (const [gx, gy] of WIDEN) grid[gy][gx] = gy >= 6 ? 'o' : 'w';
   if (U.bridge){ grid[BRIDGE[1]][BRIDGE[0]] = 'B'; for (const [gx, gy] of BRIDGE_PLOTS) grid[gy][gx] = 's'; }
+  for (const k in (state.water || {})){ const i = k.indexOf(','), gx = +k.slice(0, i), gy = +k.slice(i + 1), v = state.water[k]; if (!grid[gy] || gx >= MAXN) continue; const c = grid[gy][gx];
+    if (v === 'w' && '.fbT'.includes(c)) grid[gy][gx] = 'w'; else if (v === '.' && 'wo'.includes(c)) grid[gy][gx] = '.'; }
   if (U.orchard) for (const [gx, gy] of ORCHARD) grid[gy][gx] = 'O';
   if (U.railway) grid[15] = grid[15].map(() => 'R');
   if (U.ironbridge) grid[IBRIDGE[1]][IBRIDGE[0]] = 'B';
@@ -924,12 +947,14 @@ function buildMap(){
     for (const [gx, gy] of (EXTRA_BLOCK[id] || [])) blocked.add(gx + ',' + gy);
   }
   if (U.mill) blocked.add(MILL[0] + ',' + MILL[1]);
+  decoClash.length = 0;
   for (const k in (state.deco || {})){
     const v = state.deco[k], [gx, gy] = k.split(',').map(Number);
-    if (!(gx >= 0 && gy >= 0 && gx < NX && gy < NY) || blocked.has(k) || !FARM_GROUND.includes(grid[gy][gx])) continue;
+    if (!(gx >= 0 && gy >= 0 && gx < NX && gy < NY)) continue;
+    if (blocked.has(k) || !FARM_GROUND.includes(grid[gy][gx])){ decoClash.push(k); continue; }
     if (v === 's') grid[gy][gx] = 's';
     else if (FARM_BLOCK.has(v)){ grid[gy][gx] = 'X'; blocked.add(k); }
-    else if (v === 'p') grid[gy][gx] = 'p';
+    else if (PATHS.has(v)) grid[gy][gx] = 'p';
     else if (v === 'fb') grid[gy][gx] = 'f';
   }
   let first = plots.size === 0;
@@ -972,7 +997,7 @@ function landOpen(lx, ly){
 }
 function landDeco(lx, ly){
   const v = state.deco && state.deco[lx + ',' + ly]; if (!v || !landOpen(lx, ly)) return null;
-  return v === 's' ? 's' : FARM_BLOCK.has(v) ? 'X' : v === 'p' ? 'p' : v === 'fb' ? 'f' : null;
+  return v === 's' ? 's' : FARM_BLOCK.has(v) ? 'X' : PATHS.has(v) ? 'p' : v === 'fb' ? 'f' : null;
 }
 function tileAt(gx, gy){
   if (gx >= 0 && gy >= 0 && gx < NX && gy < NY) return grid[gy][gx];
@@ -1021,7 +1046,16 @@ const PAL = {
 };
 
 /* ---------------- static layers ---------------- */
-function paintTile(gx, gy, sx, sy, t){ paintTile0(gx, gy, sx, sy, t); if (state.upgrades.tram && gx === 4 && gy >= 16 && t === 'p'){ X.fillStyle = '#4a4a52'; for (let r = 0; r <= 6; r++){ X.fillRect(sx + 3 - 2 * r, sy + 2 + r, 2, 1); X.fillRect(sx + 7 - 2 * r, sy + 4 + r, 2, 1); } X.fillStyle = '#6b4a30'; for (let r = 1; r <= 5; r += 2) X.fillRect(sx + 3 - 2 * r, sy + 2 + r, 6, 1); } }
+function paintTile(gx, gy, sx, sy, t){ paintTile0(gx, gy, sx, sy, t); if (t === 'p'){ const v = state.deco && state.deco[gx + ',' + gy]; if (v && v !== 'p' && PATHS.has(v)) pathTier(gx, gy, sx, sy, v); } if (state.upgrades.tram && gx === 4 && gy >= 16 && t === 'p'){ X.fillStyle = '#4a4a52'; for (let r = 0; r <= 6; r++){ X.fillRect(sx + 3 - 2 * r, sy + 2 + r, 2, 1); X.fillRect(sx + 7 - 2 * r, sy + 4 + r, 2, 1); } X.fillStyle = '#6b4a30'; for (let r = 1; r <= 5; r += 2) X.fillRect(sx + 3 - 2 * r, sy + 2 + r, 6, 1); } }
+// stone, polished and marble paths, laid over the plain dirt one
+function pathTier(gx, gy, sx, sy, v){
+  const base = v === 'p2' ? '#8d8a82' : v === 'p3' ? '#c9b48a' : '#eceae4', edge = v === 'p2' ? '#6c6a64' : v === 'p3' ? '#a8905e' : '#c9c6be';
+  diamond(sx, sy, edge); X.fillStyle = base; for (let r = 1; r < 11; r++){ const hw = (r < 6 ? r : 11 - r) * 2; X.fillRect(sx - hw, sy + r, hw * 2, 1); }
+  const h = (a, b) => h2(gx * 7 + a, gy * 13 + b);
+  if (v === 'p2'){ for (let i = 0; i < 7; i++){ const x = sx - 8 + (h(i, 1) * 16 | 0), y = sy + 3 + (h(i, 2) * 6 | 0); rect(x, y, 3, 2, h(i, 3) < .5 ? '#a3a097' : '#7b7870'); px(x, y + 2, '#5e5c57'); } }
+  else if (v === 'p3'){ for (let r = 2; r < 10; r += 3){ const hw = (r < 6 ? r : 11 - r) * 2 - 1; rect(sx - hw, sy + r, hw * 2, 1, '#b39c6c'); } px(sx - 3, sy + 3, '#f3e3b8'); px(sx + 2, sy + 4, '#f3e3b8'); }
+  else { for (let i = 0; i < 3; i++){ const x0 = sx - 7 + (h(i, 5) * 10 | 0), y0 = sy + 3 + (h(i, 6) * 5 | 0); for (let k = 0; k < 4; k++) px(x0 + k, y0 + ((k + i) % 2), '#a9a7a2'); } px(sx - 2, sy + 2, '#ffffff'); px(sx + 3, sy + 5, '#ffffff'); }
+}
 function paintTile0(gx, gy, sx, sy, t){
   let base, specks;
   if (t === 'w' || t === 'o'){ diamond(sx, sy, t === 'o' ? PAL.pond : PAL.water); return; }
@@ -2146,7 +2180,7 @@ function draw(){
   }
   bulletsDraw();
   blit(frontC);
-  insideIcon(); buildBar(); placeGhost();
+  insideIcon(); buildBar(); placeGhost(); fGhost();
   blit(edgeC);
   for (const c of edgeClouds){
     const x = c.x + Math.sin(T * .07 + c.s * 6.3) * 10, y = c.y + Math.sin(T * .05 + c.s * 4) * 3;
@@ -3744,7 +3778,7 @@ let devTaps = [];
 const devHash = s => { let x = 5381; for (const ch of s) x = ((x << 5) + x + ch.charCodeAt(0)) | 0; return (x >>> 0).toString(36); };
 const DEV_H = '1a3qfrd', SB_H = '12txyhr';
 const devLock = document.getElementById('devLock'), devCode = document.getElementById('devCode'), notesRow = document.getElementById('notesRow');
-const devOn = v => { window.MM_DEV = !!v; devRow.hidden = !v; notesRow.hidden = !v; devLock.hidden = !!v;
+const devOn = v => { window.MM_DEV = !!v; devRow.hidden = !v; notesRow.hidden = !v; devLock.hidden = !!v; try { if (typeof V3 !== 'undefined') v3btns(); } catch (e){}
   try { if (v) localStorage.setItem('meadowDevKey', DEV_H); else localStorage.removeItem('meadowDevKey'); localStorage.removeItem('meadowDev'); } catch (e) {}
   const vd = document.getElementById('btnVRDir'); if (vd && !v) vd.hidden = true; };
 { let ok = false; try { ok = localStorage.getItem('meadowDevKey') === DEV_H; } catch (e) {} window.MM_DEV = ok; devRow.hidden = !ok; notesRow.hidden = !ok; devLock.hidden = ok; }
@@ -3760,7 +3794,7 @@ if (false && devHead) devHead.addEventListener('click', () => {
   if (devTaps.length >= 5){ devTaps = []; if (window.MM_DEV){ devOn(false); toast('Developer mode locked.'); } else { devLock.hidden = !devLock.hidden; if (!devLock.hidden){ devLock.scrollIntoView({ block: 'nearest' }); devCode.focus(); } } }
 });
 function devRefresh(){
-  trav.build = null; trav.route = []; trav.job = null; jobs.length = 0; if (trav.inside) leaveInside(); placing = null; placeUI();
+  trav.build = null; trav.route = []; trav.job = null; jobs.length = 0; if (trav.inside) leaveInside(); placing = null; fplace = null; placeUI();
   setEra(); NX = 0; NY = 0; coopRefresh(-1); save();
 }
 // Skipping forward plays the skipped pages out as a player would: every build done, each land pick spent
@@ -3947,14 +3981,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 6.9 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 7.0 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 6.9, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 7.0, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -4318,7 +4352,9 @@ function setGrain(){
    more fields, wider fields, grain silos and a seed shed. They live in state.deco as "x,y" -> kind. */
 const FARM_GROUND = '.f', FARM_BIG = new Set(['gbarn', 'gmill']), FARM_BLOCK = new Set(['silo', 'shed', 'gbarn', 'gbarn+', 'gmill', 'gmill+']);
 const FARM_DECO = new Set(['silo', 'shed', 'gbarn', 'gmill', 'lamp', 'fence', 'bench', 'scare', 'hedge']);
-const DECO = [['p', 'Path'], ['lamp', 'Lamp'], ['fence', 'Fence'], ['fb', 'Flower bed'], ['hedge', 'Hedge'], ['bench', 'Bench'], ['scare', 'Scarecrow']];
+const DECO = [['p', 'Dirt path'], ['p2', 'Stone path'], ['p3', 'Polished path'], ['p4', 'Marble path'], ['lamp', 'Lamp'], ['fence', 'Fence'], ['fb', 'Flower bed'], ['hedge', 'Hedge'], ['bench', 'Bench'], ['scare', 'Scarecrow'], ['wd', 'Dug water'], ['wf', 'Filled-in water']];
+const PATHS = new Set(['p', 'p2', 'p3', 'p4']), WATER_T = new Set(['wd', 'wf']);
+const decoCost = k => ({ p:1, p2:2, p3:3, p4:4, wd:2, wf:2 })[k] || 1;
 let bTab = 'j';
 const farmCount = v => { let n = 0; for (const k in (state.deco || {})) if (state.deco[k] === v) n++; return n; };
 const farmMult = () => 1 + .15 * state.page;
@@ -4335,7 +4371,8 @@ function farmFree(gx, gy){
   if (!(gx >= 0 && gy >= 0 && gx < NX && gy < NY)) return landOpen(gx, gy) && !(state.deco && state.deco[gx + ',' + gy]);
   const k = gx + ',' + gy; if (blocked.has(k) || (state.deco && state.deco[k]) || !FARM_GROUND.includes(grid[gy][gx])) return false;
   if (gx <= 4 && gy <= 3) return false;
-  for (const id in SITES) for (const [x, y] of SITES[id].concat(EXTRA_BLOCK[id] || [])) if (x === gx && y === gy) return false;
+  for (const id in SITES) if (state.upgrades[id] || state.queued.includes(id) || (placing && placing.id === id)) for (const [x, y] of SITES[id].concat(EXTRA_BLOCK[id] || [])) if (x === gx && y === gy) return false;
+  if (placeKeep().has(k)) return false;
   if (MILL && MILL[0] === gx && MILL[1] === gy) return false;
   return true;
 }
@@ -4387,9 +4424,86 @@ function farmPut(id, tiles){
   const v = id === 'field' || id === 'expand' ? 's' : id;
   tiles.forEach(([x, y], i) => { state.deco[x + ',' + y] = FARM_BIG.has(id) && i ? id + '+' : v; });
 }
+// placing a farm build by hand: a ghost on the map, tap or drag it, then Build here
+let fplace = null;
+const N4F = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+function fShape(id, gx, gy){
+  if (id === 'field' || FARM_BIG.has(id)) return [[gx, gy], [gx + 1, gy], [gx, gy + 1], [gx + 1, gy + 1]];
+  if (id === 'expand'){ const t = [[gx, gy]]; let b2 = null, d2 = 1e9; for (const [dx, dy] of N4F){ const x = gx + dx, y = gy + dy; if (farmFree(x, y) && !plots.has(x + ',' + y)){ const q = h2(x, y); if (q < d2){ d2 = q; b2 = [x, y]; } } } if (b2) t.push(b2); return t; }
+  return [[gx, gy]];
+}
+function fTiles(){ const f = fplace; return f.shape ? f.shape.map(([x, y]) => [x + f.gx, y + f.gy]) : fShape(f.id, f.gx, f.gy); }
+function fCheck(){
+  const f = fplace, tiles = fTiles(); f.ok = false; f.why = '';
+  const lift = f.move ? f.move.tiles : []; for (const [x, y] of lift) delete state.deco[x + ',' + y];
+  const free = tiles.every(([x, y]) => farmFree(x, y) || lift.some(t => t[0] === x && t[1] === y));
+  for (const [x, y, v] of lift) state.deco[x + ',' + y] = v;
+  if (!free){ f.why = 'something is in the way.'; return; }
+  if (f.id === 'expand' && !tiles.some(([x, y]) => N4F.some(([dx, dy]) => plots.has((x + dx) + ',' + (y + dy))))){ f.why = 'it has to touch a field.'; return; }
+  const vals = f.vals || tiles.map((_, i) => f.id === 'field' || f.id === 'expand' ? 's' : FARM_BIG.has(f.id) && i ? f.id + '+' : f.id);
+  const keep = new Map(plots), old = f.move ? f.move.tiles : [];
+  for (const [x, y] of old) delete state.deco[x + ',' + y];
+  tiles.forEach(([x, y], i) => { state.deco[x + ',' + y] = vals[i]; }); buildMap();
+  const ok = farmOK(); for (const [x, y] of tiles) delete state.deco[x + ',' + y]; for (const [x, y, v] of old) state.deco[x + ',' + y] = v; buildMap();
+  for (const [k, pl] of keep) if (plots.has(k)) plots.set(k, pl);
+  if (!ok){ f.why = 'that would cut a field off from the path.'; return; }
+  f.ok = true;
+}
+function fplaceSet(gx, gy){ if (!fplace) return; fplace.gx = gx; fplace.gy = gy; fCheck(); placeUI(); }
+function fplaceStart(id, move){
+  decoMode = null; decoUI(); placing = null;
+  state.deco = state.deco || {}; state.farm = state.farm || { nf: 0, ne: 0 };
+  fplace = { id, gx: 0, gy: 0, ok: false };
+  if (move){ fplace.move = move; fplace.shape = move.tiles.map(([x, y]) => [x - move.ax, y - move.ay]); fplace.vals = move.tiles.map(t => t[2]); fplace.gx = move.ax; fplace.gy = move.ay; fCheck(); }
+  else { let got = null; for (const cand of farmSpot(id).slice(0, 24)){ fplace.gx = cand[0][0]; fplace.gy = cand[0][1]; fCheck(); if (fplace.ok){ got = cand; break; } } if (!got){ fplace.gx = trav.gx | 0; fplace.gy = trav.gy | 0; fCheck(); } }
+  settingsEl.hidden = true; syncPressed(); resize();
+  const [cx, cy] = ctr(fplace.gx + .5, fplace.gy + .5); cam.follow = null; cam.tx = cx - OX; cam.ty = cy - OY - 30; cam.rate = 2; setFollowBtn();
+  placeUI();
+  if (!state.told.fplace){ state.told.fplace = true; save(); toast('Tap the map or drag the outline to choose the spot, then press Build here.'); }
+}
+function fplaceDone(go){
+  const f = fplace; if (!f) return;
+  if (!go){
+    fplace = null;
+    placeUI(); if (go !== null) toast(f.move ? 'Left where it was.' : 'Nothing built.'); return;
+  }
+  fCheck(); if (!f.ok){ placeUI(); toast(`Can't go there: ${f.why}`); return; }
+  const it = FARM_ITEMS.find(q => q.id === f.id), tiles = fTiles();
+  if (!f.move){ const c = it.cost(); if (state.grain < c){ toast('Not enough grain for that now.'); return; } state.grain -= c; if (f.id === 'field') state.farm.nf = (state.farm.nf | 0) + 1; if (f.id === 'expand') state.farm.ne = (state.farm.ne | 0) + 1; }
+  const vals = f.vals || tiles.map((_, i) => f.id === 'field' || f.id === 'expand' ? 's' : FARM_BIG.has(f.id) && i ? f.id + '+' : f.id);
+  if (f.move) for (const [x, y] of f.move.tiles) delete state.deco[x + ',' + y];
+  tiles.forEach(([x, y], i) => { state.deco[x + ',' + y] = vals[i]; });
+  fplace = null; buildMap();
+  if (f.move){ f.move.plots.forEach(([, pl], i) => { const t = f.move.tiles.findIndex(q => q[0] + ',' + q[1] === pl.k); const nt = tiles[t]; const p = nt && plots.get(nt[0] + ',' + nt[1]); if (p){ p.p = pl.p; p.type = pl.type; } }); }
+  else for (const [x, y] of tiles){ const p = plots.get(x + ',' + y); if (p) p.p = .2; }
+  buildObjects(); renderStatic(); setGrain(); save(); renderJournal(); placeUI();
+  for (const [x, y] of tiles){ const [cx, cy] = ctr(x, y); burst(cx, cy - 4, 6, 'dust'); }
+  if (A) chime([67, 72], .06);
+  toast(f.move ? 'Moved.' : f.id === 'field' ? 'Fresh field plowed. Seeds are in.' : f.id === 'expand' ? 'The field is a little wider now.' : f.id === 'silo' ? 'A grain silo goes up. It fills a little on its own.' : f.id === 'gbarn' ? 'The great barn is up. Harvests pay a little better.' : f.id === 'gmill' ? 'The big windmill is up. It grinds grain on its own.' : 'Built.');
+}
+// pick up a farm build to move it: a big build as its four tiles, a field as every field tile joined to it
+function fPickUp(gx, gy){
+  const k0 = gx + ',' + gy, v0 = state.deco[k0]; if (!v0) return false;
+  let tiles = [];
+  if (FARM_BIG.has(v0) || v0.endsWith('+')){ const a = bigAnchor(gx, gy); if (!a) return false; for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]){ const x = a[0] + dx, y = a[1] + dy; tiles.push([x, y, state.deco[x + ',' + y]]); } }
+  else if (v0 === 's'){ const q = [[gx, gy]], got = new Set([k0]); while (q.length && got.size < 40){ const [x, y] = q.pop(); tiles.push([x, y, 's']); for (const [dx, dy] of N4F){ const k = (x + dx) + ',' + (y + dy); if (!got.has(k) && state.deco[k] === 's'){ got.add(k); q.push([x + dx, y + dy]); } } } }
+  else if (v0 === 'silo' || v0 === 'shed') tiles = [[gx, gy, v0]];
+  else return false;
+  const ax = Math.min(...tiles.map(t => t[0])), ay = Math.min(...tiles.map(t => t[1]));
+  const pl = tiles.map(([x, y]) => { const p = plots.get(x + ',' + y); return [x + ',' + y, { k: x + ',' + y, p: p ? p.p : .3, type: p ? p.type : CROPS[0] }]; });
+  fplaceStart(v0 === 's' ? 'field' : v0.replace('+', ''), { tiles, ax, ay, plots: pl });
+  return true;
+}
+function fGhost(){
+  if (!fplace) return; const col = fplace.ok ? '#b8ff7a' : '#ff6a4a', tiles = fTiles();
+  b.globalAlpha = .4 + .15 * Math.sin(T * 5); for (const [x, y] of tiles){ const [sx, sy] = isoP(x, y); diamond(sx, sy, col); } b.globalAlpha = 1;
+  for (const [x, y] of tiles){ const [sx, sy] = isoP(x, y), t = [sx, sy], r = [sx + 12, sy + 6], d = [sx, sy + 12], l = [sx - 12, sy + 6]; line(t, r, col); line(r, d, col); line(d, l, col); line(l, t, col); }
+}
+function fDragHit(bx, by){ if (!fplace) return false; return fTiles().some(([x, y]) => { const [cx, cy] = ctr(x, y); return Math.hypot(bx - cx, by - cy) < 16; }); }
 function farmBuy(id){
   const it = FARM_ITEMS.find(f => f.id === id); if (!it || coop.visiting || it.n() >= it.max) return;
   const c = it.cost(); if (state.grain < c) return;
+  if (!(typeof V3 !== 'undefined' && V3.on)){ fplaceStart(id); return; }
   state.deco = state.deco || {}; state.farm = state.farm || { nf: 0, ne: 0 };
   let tiles = null;
   for (const cand of farmSpot(id).slice(0, 24)){
@@ -4410,15 +4524,27 @@ function renderFarmBuilds(ul, away){
   if (away){ const li = document.createElement('li'); li.className = 'jitem away'; li.innerHTML = '<p>Farm builds wait until you’re home.</p>'; ul.appendChild(li); return; }
   for (const it of FARM_ITEMS){
     const n = it.n(), full = n >= it.max, c = it.cost(), li = document.createElement('li'); li.className = 'jitem';
-    const btn = full ? '<span class="chip found">All built</span>' : `<button class="buy" data-farm="${it.id}" ${state.grain < c ? 'disabled' : ''}>Build · ${c} grain</button>`;
+    const btn = full ? '<span class="chip found">All built</span>' : `<button class="buy" data-farm="${it.id}" ${state.grain < c ? 'disabled' : ''}>Place · ${c} grain</button>`;
     li.innerHTML = `<div class="row"><b>${it.name}</b>${btn}</div><p>${it.desc}${it.max > 1 ? ` You have ${n} of ${it.max}.` : ''}${!full && state.grain < c ? ` Needs ${c} grain.` : ''}</p>`;
     ul.appendChild(li);
   }
   const li = document.createElement('li'); li.className = 'jitem away'; li.innerHTML = '<p>Prices go up with each one you build and as the Journal goes on.</p>'; ul.appendChild(li);
   const dl = document.createElement('li'); dl.className = 'jitem';
-  dl.innerHTML = `<div class="row"><b>Paths, lights and decor</b><span class="chip">1 grain each</span></div><p>Pick one, then tap open grass to place as many as you like. Tap one again to take it back.</p><div class="hintrow">` +
-    DECO.map(([k, n]) => `<button class="hintbtn" type="button" data-deco="${k}" ${state.grain < 1 ? 'disabled' : ''}>${n}</button>`).join('') + `</div>`;
+  const dbtn = ([k, n]) => `<button class="hintbtn" type="button" data-deco="${k}" ${state.grain < decoCost(k) ? 'disabled' : ''}>${n}${decoCost(k) > 1 ? ' · ' + decoCost(k) : ''}</button>`;
+  dl.innerHTML = `<div class="row"><b>Paths</b><span class="chip">grain per tile</span></div><p>Pick a path, then tap or drag across open grass to lay it. Lay a different path over one to change it. No refunds.</p><div class="hintrow">` +
+    DECO.filter(([k]) => PATHS.has(k)).map(([k, n]) => `<button class="hintbtn" type="button" data-deco="${k}" ${state.grain < decoCost(k) ? 'disabled' : ''}>${n.replace(' path', '')} · ${decoCost(k)}</button>`).join('') + `</div>`;
   ul.appendChild(dl);
+  const dl2 = document.createElement('li'); dl2.className = 'jitem';
+  dl2.innerHTML = `<div class="row"><b>Lights and decor</b><span class="chip">1 grain each</span></div><p>Pick one, then tap open grass. Tap one again to take it back.</p><div class="hintrow">` +
+    DECO.filter(([k]) => !PATHS.has(k) && !WATER_T.has(k)).map(dbtn).join('') + `</div>`;
+  ul.appendChild(dl2);
+  const wl = document.createElement('li'); wl.className = 'jitem';
+  wl.innerHTML = `<div class="row"><b>Reshape the water</b><span class="chip">2 grain a tile</span></div><p>Dig new brook into open grass, or fill brook and pond back in to tidy the farm. Tap or drag. Bridges and the wharf stay put.</p><div class="hintrow">` +
+    `<button class="hintbtn" type="button" data-deco="wd" ${state.grain < 2 ? 'disabled' : ''}>Dig water</button><button class="hintbtn" type="button" data-deco="wf" ${state.grain < 2 ? 'disabled' : ''}>Fill in water</button></div>`;
+  ul.appendChild(wl);
+  const ml = document.createElement('li'); ml.className = 'jitem';
+  ml.innerHTML = `<div class="row"><b>Move something</b><button class="buy" type="button" data-deco="mv">Choose</button></div><p>Tap a field, silo, barn, mill or Journal building, then pick its new spot. Moving is free.</p>`;
+  ul.appendChild(ml);
   const rl = document.createElement('li'); rl.className = 'jitem';
   rl.innerHTML = `<div class="row"><b>Take something down</b><button class="buy" type="button" data-deco="rm">Choose</button></div><p>Tap a field, silo, barn, mill or bit of decor to clear it away. Build it again from here whenever you like.</p>`;
   ul.appendChild(rl);
@@ -4428,12 +4554,16 @@ const decoBar = document.getElementById('decoBar'), decoTxt = document.getElemen
 function decoName(k){ const d = DECO.find(x => x[0] === k); return d ? d[1] : k; }
 function decoStart(kind){
   if (coop.visiting || placing) return;
-  decoMode = { kind }; for (const e of [journalEl, settingsEl]) e.hidden = true; if (!pairOK()) mixerEl.hidden = true; syncPressed(); resize(); decoUI();
+  fplace = null; placeUI(); decoMode = { kind }; settingsEl.hidden = true; syncPressed(); resize(); decoUI();
 }
 function decoUI(){
   if (!decoMode){ decoBar.hidden = true; return; }
   decoBar.hidden = false;
-  decoTxt.textContent = decoMode.kind === 'rm' ? 'Tap something you built on the farm to take it down.' : `Tap open grass to place a ${decoName(decoMode.kind).toLowerCase()}. 1 grain each, ${state.grain} left.`;
+  const k = decoMode.kind, c = decoCost(k);
+  decoTxt.textContent = k === 'rm' ? 'Tap something you built on the farm to take it down.' : k === 'mv' ? 'Tap a field, silo, barn, mill or building to move it.'
+    : k === 'wd' ? `Tap or drag over open grass to dig water. 2 grain a tile, ${state.grain} left.` : k === 'wf' ? `Tap or drag over brook or pond to fill it in. 2 grain a tile, ${state.grain} left.`
+    : PATHS.has(k) ? `Tap or drag to lay ${decoName(k).toLowerCase()}. ${c} grain a tile, ${state.grain} left. Shift-drag or two fingers to look around.`
+    : `Tap open grass to place a ${decoName(k).toLowerCase()}. 1 grain each, ${state.grain} left.`;
 }
 function decoDone(){ decoMode = null; decoUI(); }
 // open grass for a small build: anywhere on your land that nothing else is using
@@ -4441,9 +4571,40 @@ function decoFree(gx, gy){
   if (!(gx >= 0 && gy >= 0 && gx < NX && gy < NY)) return landOpen(gx, gy) && !(state.deco && state.deco[gx + ',' + gy]);
   const k = gx + ',' + gy; if (blocked.has(k) || (state.deco && state.deco[k]) || !FARM_GROUND.includes(grid[gy][gx])) return false;
   for (const id in SITES) if (state.upgrades[id] || state.queued.includes(id)) for (const [x, y] of SITES[id].concat(EXTRA_BLOCK[id] || [])) if (x === gx && y === gy) return false;
+  if (placeKeep().has(k) && !(decoMode && PATHS.has(decoMode.kind))) return false;
   return true;
 }
 function bigAnchor(gx, gy){ for (const [dx, dy] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]){ const v = state.deco[(gx + dx) + ',' + (gy + dy)]; if (FARM_BIG.has(v)) return [gx + dx, gy + dy, v]; } return null; }
+// dragging with a path or water tool: lay a tile on each new spot, never taking one away
+let paintDirty = 0;
+function decoPaint(gx, gy){
+  if (!decoMode) return; const kind = decoMode.kind, k = gx + ',' + gy, cur = state.deco[k], cost = decoCost(kind);
+  if (WATER_T.has(kind)){ waterEdit(gx, gy, kind, false); return; }
+  if (!PATHS.has(kind) || cur === kind || state.grain < cost) return;
+  if (cur && !PATHS.has(cur)) return;
+  if (!cur && !decoFree(gx, gy)) return;
+  state.deco[k] = kind; state.grain -= cost; buildMap(); setGrain(); decoUI(); paintDirty = T + .12;
+  const [cx, cy] = ctr(gx, gy); burst(cx, cy - 2, 2, 'dust');
+}
+// dig brook into grass, or fill brook and pond back in
+function waterEdit(gx, gy, kind, loud){
+  const k = gx + ',' + gy, say = m => { if (loud) toast(m); };
+  if (!(gx >= 0 && gy >= 0 && gx < NX && gy < NY)){ say('Only on your own farm.'); return; }
+  if (state.grain < 2){ say('Out of grain for now.'); return; }
+  state.water = state.water || {}; const c = grid[gy][gx];
+  if (kind === 'wd'){
+    if (!'.f'.includes(c) || blocked.has(k) || state.deco[k] || plots.has(k) || (gx <= 4 && gy <= 3) || placeKeep().has(k) || FINDS.some(f => f.gx === gx && f.gy === gy)){ say('Water can only go on open grass.'); return; }
+    for (const id in SITES) if ((state.upgrades[id] || state.queued.includes(id)) && SITES[id].concat(EXTRA_BLOCK[id] || []).some(([x, y]) => x === gx && y === gy)){ say('Water can only go on open grass.'); return; }
+    state.water[k] = 'w'; buildMap();
+    if (!farmOK()){ delete state.water[k]; buildMap(); say('That would cut a field off from the path.'); return; }
+  } else {
+    if (!'wo'.includes(c)){ say('Tap brook or pond to fill it in.'); return; }
+    if (state.upgrades.canal && SITES.canal.concat(EXTRA_BLOCK.canal || []).some(([x, y]) => Math.abs(x - gx) + Math.abs(y - gy) <= 1)){ say('The wharf needs that water.'); return; }
+    if (state.water[k] === 'w') delete state.water[k]; else state.water[k] = '.'; buildMap();
+  }
+  state.grain -= 2; setGrain(); save(); decoUI(); buildObjects(); paintDirty = T + .12; if (typeof V3 !== 'undefined') V3.sig = '';
+  const [cx, cy] = ctr(gx, gy); for (let i = 0; i < 4; i++) spawn({ kind: kind === 'wd' ? 'splash' : 'dust', x: cx + rnd(-6, 6), y: cy + rnd(-3, 3) - (kind === 'wd' ? 0 : 4), vx: rnd(-8, 8), vy: kind === 'wd' ? 0 : rnd(-16, -6), life: .5, max: .5 });
+}
 function decoTap(gx, gy){
   if (!decoMode) return;
   const k = gx + ',' + gy, cur = state.deco[k], [cx, cy] = ctr(gx, gy);
@@ -4456,13 +4617,22 @@ function decoTap(gx, gy){
     if (!nudged.takeDown){ nudged.takeDown = true; toast('Taken down. You can build it again from Farm builds any time.'); }
     return;
   }
+  if (decoMode.kind === 'mv'){
+    if (fPickUp(gx, gy)) return;
+    const sid = siteAt(gx, gy) || (EXTRA_BLOCK && Object.keys(EXTRA_BLOCK).find(id => state.upgrades[id] && EXTRA_BLOCK[id].some(([x, y]) => x === gx && y === gy)));
+    if (sid && MOVABLE.has(sid) && !coopGuest && !state.queued.includes(sid)){ if (trav.inside && trav.inside.id === sid) leaveInside(); startPlacing(sid, true); return; }
+    toast('Nothing there that can move. Try a field, silo, barn, mill or building.'); return;
+  }
+  if (WATER_T.has(decoMode.kind)){ waterEdit(gx, gy, decoMode.kind, true); return; }
   if (cur === decoMode.kind){ delete state.deco[k]; buildMap(); renderStatic(); save(); burst(cx, cy - 4, 4, 'dust'); decoUI(); return; }
+  const cost = decoCost(decoMode.kind);
+  if (cur && PATHS.has(cur) && PATHS.has(decoMode.kind)){ if (state.grain < cost){ toast('Out of grain for now.'); return; } state.deco[k] = decoMode.kind; state.grain -= cost; buildMap(); renderStatic(); setGrain(); save(); decoUI(); burst(cx, cy - 4, 4, 'spark'); return; }
   if (cur){ toast('Something of yours is already there.'); return; }
-  if (state.grain < 1){ toast('Out of grain for now.'); return; }
+  if (state.grain < cost){ toast('Out of grain for now.'); return; }
   if (!decoFree(gx, gy)){ toast('That spot isn’t open grass.'); return; }
   state.deco[k] = decoMode.kind; buildMap();
-  if (decoMode.kind !== 'p' && decoMode.kind !== 'fb' && !farmOK()){ delete state.deco[k]; buildMap(); toast('That would block the way to a field.'); return; }
-  state.grain -= 1; renderStatic(); setGrain(); save(); decoUI();
+  if (!PATHS.has(decoMode.kind) && decoMode.kind !== 'fb' && !farmOK()){ delete state.deco[k]; buildMap(); toast('That would block the way to a field.'); return; }
+  state.grain -= cost; renderStatic(); setGrain(); save(); decoUI();
   burst(cx, cy - 4, 5, 'spark'); if (A) chime([72], .05);
 }
 document.getElementById('decoOk').addEventListener('click', decoDone);
@@ -4700,11 +4870,12 @@ function placeTiles(id, dx, dy){ const sh = ([x, y]) => [x + dx, y + dy]; return
 function placeOK(id, dx, dy){
   const taken = new Set();
   for (const o in SITES) if (o !== id && (state.upgrades[o] || state.queued.includes(o))) for (const [x, y] of SITES[o].concat(EXTRA_BLOCK[o] || [])) taken.add(x + ',' + y);
-  const home = dx === 0 && dy === 0;
+  const home = dx === 0 && dy === 0, own = new Set(state.upgrades[id] && SITES[id] ? SITES[id].concat(EXTRA_BLOCK[id] || []).map(([x, y]) => x + ',' + y) : []);
   for (const [x, y] of placeTiles(id, dx, dy)){
     if (x < 0 || y < 0 || x >= NX || y >= NY) return false;
     const k = x + ',' + y; if (taken.has(k)) return false;
-    if (home) continue; // the building's own first spot is always kept clear for it
+    if ((state.deco && state.deco[k]) || plots.has(k)) return false;
+    if (own.has(k) || home) continue; // the building's own first spot is always kept clear for it
     const t = grid[y][x]; if (t !== '.' && t !== 'f' && t !== 'C') return false;
     if (x <= 4 && y <= 3) return false; // the cottage yard
     if (placeKeep().has(k) || plots.has(k) || FINDS.some(f => f.gx === x && f.gy === y)) return false;
@@ -4725,19 +4896,24 @@ function placeSet(gx, gy){
   placing.dx = gx - a[0]; placing.dy = gy - a[1]; placing.ok = placeOK(placing.id, placing.dx, placing.dy); placeUI();
 }
 function placeUI(){
+  if (fplace){ const it = FARM_ITEMS.find(f => f.id === fplace.id), nm = fplace.move ? 'Moving it' : it ? it.name : 'It';
+    placeBar.hidden = false; placeGo.disabled = !fplace.ok; placeGo.textContent = fplace.move ? 'Put it here' : `Build here · ${it ? it.cost() : 0}`;
+    placeTxt.textContent = fplace.ok ? `${nm}: a good spot.` : `${nm}: ${fplace.why || 'something is in the way.'}`; return; }
+  placeGo.textContent = placing && placing.move ? 'Move here' : 'Build here';
   if (!placing){ placeBar.hidden = true; return; }
   const up = UPGRADES.find(u => u.id === placing.id);
   placeBar.hidden = false; placeGo.disabled = !placing.ok;
   placeTxt.textContent = placing.ok ? `${up.name}: a good spot.` : `${up.name}: something is in the way.`;
 }
-function startPlacing(id){
+function startPlacing(id, move){
+  decoMode = null; decoUI(); fplace = null;
   const [dx0, dy0] = placeOff(id); let best = null;
   // start where it stood before, or at its first spot, or the nearest clear ground to that
   for (const [dx, dy] of [[dx0, dy0], [0, 0]]) if (!best && placeOK(id, dx, dy)) best = [dx, dy];
   if (!best) for (let r = 1; r < 30 && !best; r++) for (let ox = -r; ox <= r && !best; ox++) for (const oy of [-r, r]) if (!best && placeOK(id, dx0 + ox, dy0 + oy)) best = [dx0 + ox, dy0 + oy];
   if (!best) best = [dx0, dy0];
-  placing = { id, dx: best[0], dy: best[1] }; placing.ok = placeOK(id, placing.dx, placing.dy);
-  for (const e of [journalEl, settingsEl]) e.hidden = true; if (!pairOK()) mixerEl.hidden = true; syncPressed(); resize();
+  placing = { id, dx: best[0], dy: best[1], move: !!move }; placing.ok = placeOK(id, placing.dx, placing.dy);
+  settingsEl.hidden = true; syncPressed(); resize();
   const a = SITES0[id][0], [cx, cy] = ctr(a[0] + placing.dx, a[1] + placing.dy);
   showFocus = { x: cx, y: cy, focus: true }; cam.follow = showFocus; cam.tz = Math.max(cam.z, 2); cam.rate = 2; showUntil = T + 2.5; setFollowBtn();
   placeUI(); if (!state.told.placing){ state.told.placing = true; save(); toast('Tap the map, or drag the construction site, to choose where it goes. Then press Build here.'); }
@@ -4746,11 +4922,13 @@ function placeDone(go){
   const p = placing; if (!p) return;
   if (go){
     if (!placeOK(p.id, p.dx, p.dy)){ toast('Something is in the way there. Try another spot.'); return; }
-    placing = null; placeUI(); state.place[p.id] = [p.dx, p.dy]; applyPlaces(); buy(p.id, true);
-  } else { placing = null; placeUI(); toast('Nothing built. It is still waiting in the Journal.'); }
+    placing = null; placeUI(); state.place[p.id] = [p.dx, p.dy]; applyPlaces();
+    if (p.move){ save(); buildMap(); renderStatic(); buildObjects(); syncActors(); renderJournal(); const s0 = SITES[p.id][0], [cx, cy] = ctr(s0[0], s0[1]); burst(cx, cy - 8, 10, 'dust'); if (A) thud(); toast(`${UPGRADES.find(u => u.id === p.id).name} moved.`); }
+    else buy(p.id, true);
+  } else { placing = null; placeUI(); toast(p.move ? 'Left where it was.' : 'Nothing built. It is still waiting in the Journal.'); }
 }
-placeGo.addEventListener('click', () => placeDone(true));
-document.getElementById('placeNo').addEventListener('click', () => placeDone(false));
+placeGo.addEventListener('click', () => fplace ? fplaceDone(true) : placeDone(true));
+document.getElementById('placeNo').addEventListener('click', () => fplace ? fplaceDone(false) : placeDone(false));
 function placeGhost(){
   if (!placing) return; const id = placing.id, ok = placing.ok, a = SITES0[id][0];
   b.globalAlpha = .45 + .15 * Math.sin(T * 5);
@@ -4811,7 +4989,7 @@ function finishBuild(id){
   const again = !!state.torn[id]; delete state.torn[id];
   if (!coopGuest && !again) state.picks = (state.picks | 0) + 1; save(); pickHint();
   const oldX = NX, oldY = NY; setReach(true); const grew = NX !== oldX || NY !== oldY;
-  buildMap(); if (grew) resize(); else renderStatic(); renderJournal(); syncActors();
+  buildMap(); rehome(); if (grew) resize(); else renderStatic(); renderJournal(); syncActors();
   if (grew) openLand(oldX, oldY);
   if (id === 'railway'){ train.next = T + 5; }
   if (id === 'canal') barge.next = T + 6; if (id === 'tram') tram.next = T + 4; if (id === 'airship') ship.next = T + 8; if (id === 'telegraph') telAt = T + 20; setCoal();
@@ -4853,6 +5031,7 @@ function onTap(e, at){
   if (intro) return;
   if (askOn){ askClose(); return; }
   const q = toBuf(e), bx = q.bx, by = q.by;
+  if (fplace){ const [gx, gy] = pick(bx, by); fplaceSet(gx, gy); return; }
   if (placing){ const [gx, gy] = pick(bx, by); placeSet(gx, gy); return; }
   if (decoMode){ const [gx, gy] = pick(bx, by); decoTap(gx, gy); return; }
   const onBeat = rhythmTap(at);
@@ -4925,19 +5104,23 @@ cv.addEventListener('pointerdown', e => {
   }
   try { cv.setPointerCapture(e.pointerId); } catch (err) {}
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (ptrs.size === 1){ drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, at: A ? A.ctx.currentTime : 0 }; pinch = null; if (placing){ const q = toBuf(e); drag.site = siteDragHit(q.bx, q.by); } }
-  else if (ptrs.size === 2){ drag = null; cv.classList.remove('drag'); const [p1, p2] = [...ptrs.values()]; pinch = { d: Math.max(20, Math.hypot(p1.x - p2.x, p1.y - p2.y)), z: cam.z }; }
+  if (ptrs.size === 1){ drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, at: A ? A.ctx.currentTime : 0 }; pinch = null; if (placing){ const q = toBuf(e); drag.site = siteDragHit(q.bx, q.by); } if (fplace){ const q = toBuf(e); drag.fsite = fDragHit(q.bx, q.by); } if (decoMode && (PATHS.has(decoMode.kind) || WATER_T.has(decoMode.kind)) && !e.shiftKey){ drag.paint = true; drag.last = ''; } }
+  else if (ptrs.size === 2){ drag = null; cv.classList.remove('drag'); const [p1, p2] = [...ptrs.values()]; pinch = { d: Math.max(20, Math.hypot(p1.x - p2.x, p1.y - p2.y)), z: cam.z, mx: (p1.x + p2.x) / 2, my: (p1.y + p2.y) / 2 }; }
 });
 cv.addEventListener('pointermove', e => {
   const prev = ptrs.get(e.pointerId); if (!prev) return;
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pinch && ptrs.size >= 2){
     const [p1, p2] = [...ptrs.values()], d = Math.hypot(p1.x - p2.x, p1.y - p2.y);
-    zoomAt({ clientX: (p1.x + p2.x) / 2, clientY: (p1.y + p2.y) / 2 }, pinch.z * d / pinch.d / cam.z); return;
+    const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+    if (pinch.mx !== undefined){ const k = DPR / (S * cam.z); cam.rx -= (mx - pinch.mx) * k; cam.ry -= (my - pinch.my) * k; [cam.rx, cam.ry] = camClamp(cam.rx, cam.ry, cam.z); cam.tx = cam.rx; cam.ty = cam.ry; cam.follow = null; } pinch.mx = mx; pinch.my = my;
+    zoomAt({ clientX: mx, clientY: my }, pinch.z * d / pinch.d / cam.z); return;
   }
   if (drag && drag.id === e.pointerId){
     if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6){ drag.moved = true; cv.classList.add('drag'); cam.follow = null; setFollowBtn(); }
-    if (drag.moved && drag.site && placing){ const q = toBuf(e), [gx, gy] = pick(q.bx, q.by + 6); if (gx !== placing.dx + SITES0[placing.id][0][0] || gy !== placing.dy + SITES0[placing.id][0][1]) placeSet(gx, gy); }
+    if (drag.paint && decoMode){ const q = toBuf(e), [gx, gy] = pick(q.bx, q.by), k = gx + ',' + gy; if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6){ drag.moved = true; if (drag.last === '') decoPaint(...pick(...Object.values(toBuf({ clientX: drag.x, clientY: drag.y })).slice(0, 2))); } if (drag.moved && k !== drag.last){ drag.last = k; decoPaint(gx, gy); } return; }
+    if (drag.moved && drag.fsite && fplace){ const q = toBuf(e), [gx, gy] = pick(q.bx, q.by + 6); if (gx !== fplace.gx || gy !== fplace.gy) fplaceSet(gx, gy); }
+    else if (drag.moved && drag.site && placing){ const q = toBuf(e), [gx, gy] = pick(q.bx, q.by + 6); if (gx !== placing.dx + SITES0[placing.id][0][0] || gy !== placing.dy + SITES0[placing.id][0][1]) placeSet(gx, gy); }
     else if (drag.moved){
       const k = DPR / (S * cam.z); cam.rx -= (e.clientX - prev.x) * k; cam.ry -= (e.clientY - prev.y) * k;
       [cam.rx, cam.ry] = camClamp(cam.rx, cam.ry, cam.z); cam.tx = cam.rx; cam.ty = cam.ry; cam.tz = cam.z;
@@ -4958,6 +5141,7 @@ zFollow.addEventListener('click', () => { if (cam.follow){ cam.follow = null; se
 window.addEventListener('keydown', e => {
   if (intro || e.target.closest && e.target.closest('input,textarea,[role="slider"]')) return;
   if (decoMode && !askOn && (e.key === 'Escape' || e.key === 'Enter')){ decoDone(); e.preventDefault(); return; }
+  if (fplace && !askOn && (e.key === 'Escape' || e.key === 'Enter')){ fplaceDone(e.key === 'Enter'); e.preventDefault(); return; }
   if (placing && !askOn && (e.key === 'Escape' || e.key === 'Enter')){ placeDone(e.key === 'Enter'); e.preventDefault(); return; }
   if (askOn){ if (e.key === 'Escape'){ askClose(); e.preventDefault(); } else if (/^[1-3]$/.test(e.key)){ askPick(+e.key - 1); e.preventDefault(); } return; }
   if (e.key === '+' || e.key === '='){ cam.tz = Math.min(ZMAX, cam.tz * 1.5); }
@@ -4967,7 +5151,7 @@ window.addEventListener('keydown', e => {
 
 /* ---------------- boot ---------------- */
 if (!state.grow){ const k = pageUps(state.page).filter(u => state.upgrades[u.id]).length; state.grow = { e: Math.ceil(k / 2), s: Math.floor(k / 2) }; }
-setEra(); buildMap(); setGrain(); setCoal(); renderJournal();
+setEra(); buildMap(); try { rehome(); } catch (e) {} setGrain(); setCoal(); renderJournal();
 if (state.introSeen){ const sb = document.getElementById('startBtn'), bl = document.getElementById('startBlurb'); sb.textContent = 'Continue'; bl.textContent = `Welcome back. Journal page ${state.page + 1} of ${PAGES.length}, ${state.grain} grain in the barn.`; }
 (function(){
   const ta = document.getElementById('saveCode'), sc = document.getElementById('saveCopy'), sl = document.getElementById('saveLoad');
@@ -5610,7 +5794,7 @@ function worldMetNow(){
 }
 // views of a farm that isn't the one you're standing on, drawn with that farm's own rules
 function viewState(s){
-  const st = { levels:{ music:.5, nature:.4, water:.3, effects:.4, magic:.5 }, upgrades:{}, beats:{}, finds:{}, chopped:[], page:0, grow:{ e:0, s:0 }, place:{}, torn:{}, rebuilt:{}, backCut:0, lampOff:{}, queued:[], graves:[], dead:0, hints:{}, told:{}, errands:{}, team:{}, flavor:'a', picks:0, trail:0, all:true, grain:0, coal:0, tone:0, wild:{}, deco:{} };
+  const st = { levels:{ music:.5, nature:.4, water:.3, effects:.4, magic:.5 }, upgrades:{}, beats:{}, finds:{}, chopped:[], page:0, grow:{ e:0, s:0 }, place:{}, torn:{}, rebuilt:{}, backCut:0, lampOff:{}, queued:[], graves:[], dead:0, hints:{}, told:{}, errands:{}, team:{}, flavor:'a', picks:0, trail:0, all:true, grain:0, coal:0, tone:0, wild:{}, deco:{}, water:{} };
   if (!s || typeof s !== 'object') return st;
   for (const id in (s.upgrades || {})) if (UPGRADES.some(u => u.id === id)) st.upgrades[id] = true;
   for (const id in (s.beats || {})) if (BEATS.some(x => x.id === id)) st.beats[id] = true;
@@ -5621,6 +5805,7 @@ function viewState(s){
   for (const k of ['torn', 'rebuilt', 'lampOff']) if (s[k] && typeof s[k] === 'object') for (const id in s[k]) if (s[k][id] === true && id.length < 24) st[k][id] = true;
   if (s.place && typeof s.place === 'object') for (const id in s.place){ const v = s.place[id]; if (MOVABLE.has(id) && Array.isArray(v) && v.length === 2) st.place[id] = [cInt(v[0], -120, 120), cInt(v[1], -120, 120)]; }
   if (s.deco && typeof s.deco === 'object') for (const k in s.deco){ const v = s.deco[k]; if (/^-?\d{1,3},-?\d{1,3}$/.test(k) && typeof v === 'string' && v.length < 12) st.deco[k] = v; }
+  if (s.water && typeof s.water === 'object') for (const k in s.water){ const v = s.water[k]; if (/^\d{1,3},\d{1,3}$/.test(k) && (v === 'w' || v === '.')) st.water[k] = v; }
   if (Array.isArray(s.graves)) st.graves = s.graves.slice(0, 30).filter(g => g && Number.isFinite(g.gx) && Number.isFinite(g.gy)).map(g => ({ gx: g.gx | 0, gy: g.gy | 0, n: String(g.n || 'A neighbor').slice(0, 20) }));
   return st;
 }
@@ -5661,7 +5846,7 @@ function viewFolks(V, list){
 }
 function farmSnap(){
   const src = coop.visiting && coop.mine ? coop.mine : state;
-  const st = { upgrades: src.upgrades, beats: src.beats, finds: src.finds, chopped: src.chopped, page: src.page, grow: src.grow, place: src.place, torn: src.torn, rebuilt: src.rebuilt, backCut: src.backCut, lampOff: src.lampOff, graves: src.graves, dead: src.dead, deco: src.deco || {} };
+  const st = { upgrades: src.upgrades, beats: src.beats, finds: src.finds, chopped: src.chopped, page: src.page, grow: src.grow, place: src.place, torn: src.torn, rebuilt: src.rebuilt, backCut: src.backCut, lampOff: src.lampOff, graves: src.graves, dead: src.dead, deco: src.deco || {}, water: src.water || {} };
   const nx = coop.visiting ? coop.myNX : NX, ny = coop.visiting ? coop.myNY : NY;
   const raw = JSON.stringify(st) + '|' + nx + '|' + ny; let h = 0; for (let i = 0; i < raw.length; i++) h = (Math.imul(h, 31) + raw.charCodeAt(i)) | 0;
   return { st, nx, ny, pl: coop.visiting ? (coop.myPl || '') : plotStr(), sig: String(h) };
@@ -5978,6 +6163,7 @@ function frame(now){
   if (V3.xr && performance.now() - (V3.xrT || 0) < 250) return;
   stepGame(now);
   try { compassTick(); } catch (e){}
+  if (paintDirty && T >= paintDirty){ paintDirty = 0; renderStatic(); save(); }
   if (!V3.on) try { draw(); } catch (e){ glitch('draw', e); }
 }
 /* ---------------- 3D walk-in view and VR (Step in) ---------------- */
@@ -7166,6 +7352,7 @@ function v3hud(){
 function v3btns(){
   const b = document.getElementById('btnStep'), vr = document.getElementById('btnVR');
   b.textContent = V3.on ? 'Map view' : 'Step in'; b.setAttribute('aria-pressed', V3.on ? 'true' : 'false');
+  b.hidden = !(window.MM_DEV || V3.on || VRTEST); // Step in is shelved for now: only in developer mode
   vr.hidden = !(V3.on && V3.canVR); const vd = document.getElementById('btnVRDir'); if (vd) vd.hidden = !(window.MM_DEV && V3.on && V3.canVR && !V3.xr && window.showDirectoryPicker); vr.textContent = V3.xr ? 'Exit VR' : VRTEST ? 'Enter VR test ' + VRTEST : 'Enter VR';
   const jb = document.getElementById('btnJump'); if (jb) jb.hidden = !(V3.on && !V3.xr);
   if (!V3.on || V3.xr){ v3unlock(); V3.popped = null; V3.hold = null; }
@@ -7210,9 +7397,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 6.9, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 7.0, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 6.9' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 7.0' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
@@ -7295,6 +7482,7 @@ async function v3enterVR(){
   } catch (e){ vrlog('error: ' + (e && e.message || e)); toast('Couldn’t enter VR: ' + (e && e.message || e)); try { V3.xr && V3.xr.end(); } catch (x){} }
 }
 document.getElementById('btnStep').addEventListener('click', v3toggle);
+document.getElementById('btnStep').hidden = !(window.MM_DEV || (typeof VRTEST !== 'undefined' && VRTEST));
 document.getElementById('btnVR').addEventListener('click', v3enterVR);
 document.getElementById('btnVRDir').addEventListener('click', vrPickDir);
 
