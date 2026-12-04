@@ -368,7 +368,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 5.6</p>
+    <p class="tver">Version 6.0</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -437,7 +437,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
         <div class="devtools"><select id="devPage" aria-label="Journal page"></select><button class="buy" type="button" data-dev="jump">Go to page</button><button class="buy" type="button" data-dev="finish">Finish this page</button></div>
         <div class="devtools"><button class="buy" type="button" data-dev="grain">+50 grain</button><button class="buy" type="button" data-dev="coal">+20 coal</button><button class="buy" type="button" data-dev="picks">+5 land picks</button><button class="buy" type="button" data-dev="land">Open all land</button></div>
         <div class="devtools"><button class="buy" type="button" data-dev="raid">Start a raid</button><button class="buy" type="button" data-dev="night">Day / night</button><button class="buy" type="button" data-dev="ending">Show ending</button><button class="buy" type="button" data-dev="off">Lock developer mode</button></div>
-        <div class="devtools"><button class="buy" type="button" data-dev="sound">Open the sound board</button></div><div class="devco"><b>Co-op testing</b><pre id="devCoop" class="devcoop">Not connected.</pre></div><div class="devtools"><button class="buy" type="button" data-dev="cMeet">Meet now</button><button class="buy" type="button" data-dev="cVisit">Visit friend</button><button class="buy" type="button" data-dev="cCall">Call friend over</button><button class="buy" type="button" data-dev="cHome">Head home</button></div><div class="devtools"><button class="buy" type="button" data-dev="cFind">Find friend</button><button class="buy" type="button" data-dev="cTo">Jump to friend</button><button class="buy" type="button" data-dev="cMe">Find me</button><button class="buy" type="button" data-dev="cTags" aria-pressed="false">Name tags</button></div><div class="devtools"><button class="buy" type="button" data-dev="cPing">Ping</button><button class="buy" type="button" data-dev="cLog">Copy co-op log</button></div></li>
+        <div class="devtools"><button class="buy" type="button" data-dev="sound">Open the sound board</button></div><div class="devco"><b>Co-op testing</b><pre id="devCoop" class="devcoop">Not connected.</pre></div><div class="devtools"><button class="buy" type="button" data-dev="cMeet">Meet now</button><button class="buy" type="button" data-dev="cVisit">Visit friend</button><button class="buy" type="button" data-dev="cCall">Call friend over</button><button class="buy" type="button" data-dev="cHome">Head home</button></div><div class="devtools"><button class="buy" type="button" data-dev="cFind">Find friend</button><button class="buy" type="button" data-dev="cTo">Jump to friend</button><button class="buy" type="button" data-dev="cMe">Find me</button><button class="buy" type="button" data-dev="cTags" aria-pressed="false">Name tags</button></div><div class="devtools"><button class="buy" type="button" data-dev="cPing">Ping</button><button class="buy" type="button" data-dev="cLog">Copy co-op log</button></div><div class="devtools"><button class="buy" type="button" data-dev="wAll">Reveal world</button><button class="buy" type="button" data-dev="wFell">Fell grove to friend</button><button class="buy" type="button" data-dev="wPost">Go to trading post</button></div></li>
       <li class="savecode notes" id="notesRow" hidden><details id="notesBox"><summary><b>Notes</b><span>Your own notes, and a little message board.</span></summary>
         <div class="ntabs" role="tablist"><button class="buy" type="button" data-nt="mine" aria-pressed="true">My notes</button><button class="buy" type="button" data-nt="board" aria-pressed="false">Board</button><button class="buy" type="button" data-nt="claude" aria-pressed="false">For Claude</button></div>
         <div class="npane" data-np="mine"><p>Saved on this device only.</p><textarea id="myNotes" rows="6" spellcheck="true" placeholder="Ideas, sounds to try, bugs you spotted..."></textarea></div>
@@ -484,7 +484,7 @@ let N = 10, NX = 10, NY = 10; const MAXN = 112, LAND_STEP = 3; // each pick lift
 
 /* ---------------- state ---------------- */
 const LS = 'meadow-mixer-v1';
-const state = { levels:{music:.55, nature:.35, water:.3, effects:.4, magic:.55}, tone:0, all:true, grain:0, beats:{}, upgrades:{}, introSeen:false, hints:{}, told:{}, page:0, chopped:[], queued:[], graves:[], dead:0, coal:0, finds:{}, grow:null, picks:0, trail:0, backCut:0, rebuilt:{}, lampOff:{}, place:{}, torn:{}, errands:{}, team:{}, flavor:'a' };
+let state = { levels:{music:.55, nature:.35, water:.3, effects:.4, magic:.55}, tone:0, all:true, grain:0, beats:{}, upgrades:{}, introSeen:false, hints:{}, told:{}, page:0, chopped:[], queued:[], graves:[], dead:0, coal:0, finds:{}, grow:null, picks:0, trail:0, backCut:0, rebuilt:{}, lampOff:{}, place:{}, torn:{}, errands:{}, team:{}, flavor:'a', wild:{}, wildEnds:{}, wg:null };
 try {
   const s = JSON.parse(localStorage.getItem(LS) || 'null');
   if (s) {
@@ -500,12 +500,26 @@ try {
     state.errands = {}; if (s.errands && typeof s.errands === 'object') for (const k in s.errands){ const v = s.errands[k]; if (v === true) state.errands[k] = true; else if (Number.isInteger(v) && v > 0 && v < 100) state.errands[k] = v; }
     state.team = {}; if (s.team && typeof s.team === 'object') for (const k in s.team){ const v = s.team[k]; if (v && typeof v === 'object') state.team[k] = { me: v.me === true, them: v.them === true, done: v.done === true }; }
     state.flavor = s.flavor === 'b' ? 'b' : 'a';
+    if (s.wild && typeof s.wild === 'object') for (const k in s.wild){ const v = s.wild[k]; if (/^-?\d{1,3},-?\d{1,3}$/.test(k) && (v === 1 || v === 2)) state.wild[k] = v; }
+    if (s.wildEnds && typeof s.wildEnds === 'object') for (const d of ['e', 's', 'w', 'n']){ const v = s.wildEnds[d]; if (Array.isArray(v) && v.length === 2 && v.every(n => Number.isInteger(n) && Math.abs(n) < 999)) state.wildEnds[d] = v; }
+    if (s.wg && Number.isInteger(s.wg.x) && Number.isInteger(s.wg.y) && (s.wg.d === 'e' || s.wg.d === 's')) state.wg = { x: s.wg.x, y: s.wg.y, d: s.wg.d };
     if (Array.isArray(s.queued)) for (const id of s.queued) if (typeof id === 'string'){ if (id.startsWith('rb_')) state.rebuilt[id.slice(3)] = true; else state.upgrades[id] = true; }
   }
 } catch (e) {}
 const coop = { role:null, peer:null, link:null, code:'', friend:null, met:false, visiting:false, hosting:false, awaitHi:false, mine:null, teamTold:false, ghosts:{}, seq:0, sent:[], lastG:0, lastC:0, ack:0, dT:0, sT:0, pT:0, stT:0, smT:0, dirty:false, lastShared:'' };
 let saveT = 0, wiping = false, coopGuest = false;
-function save(){ if (wiping || coopGuest) return; clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} }, 300); }
+// one shared world: every farm has an origin in it; the host's farm sits at 0,0 and the friend's at coop.wg
+let SWAP = null, WALKER = null;
+const WORLD = { seen: new Map(), bb: null, met: false, gap: 99, devAll: false, fell: null, roads: new Set(), postW: null, ver: 0, smT: 0 };
+const wkey = (x, y) => x + ',' + y;
+const coopWorld = () => !!(coop.role && coop.link && coop.link.open && coop.wg && coop.fv >= 6);
+const myOrigin = () => coopWorld() && coop.role === 'guest' ? [coop.wg.x, coop.wg.y] : [0, 0];
+const frOrigin = () => coopWorld() && coop.role === 'host' ? [coop.wg.x, coop.wg.y] : [0, 0];
+const adOrigin = () => coop.visiting ? frOrigin() : myOrigin();
+const adRole = () => coopWorld() ? (coop.visiting ? (coop.role === 'host' ? 'guest' : 'host') : coop.role) : 'host';
+const farmRole = () => SWAP ? SWAP.role : adRole();
+function otherOff(){ const a = adOrigin(), o = coop.visiting ? myOrigin() : frOrigin(); return [o[0] - a[0], o[1] - a[1]]; }
+function save(){ if (wiping || coopGuest || SWAP) return; clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} }, 300); }
 let intro = null;
 const WAKE_AT = { nature: 7, water: 8.5, music: 9.5, effects: 11, magic: 0 };
 function wake(k){ return intro ? Math.max(0, Math.min(1, (intro.t - WAKE_AT[k]) / 2.5)) : 1; }
@@ -673,7 +687,7 @@ function settledN(){ let prev = 0; for (let q = 0; q < state.page; q++) prev = M
 function reachXY(){
   // each new page pushes the clouds back; after each build the player picks which way one more row opens
   const p = state.page, b = Math.max(PAGES[p].n, settledN()), g = state.grow || { e:0, s:0 };
-  return [Math.min(MAXN, b + g.e), Math.min(MAXN, b + g.s)];
+  const cap = reachCap(); return [Math.min(MAXN, cap[0], b + g.e), Math.min(MAXN, cap[1], b + g.s)];
 }
 function setReach(grow){ const [x, y] = reachXY(); NX = grow ? Math.max(NX, x) : x; NY = grow ? Math.max(NY, y) : y; N = Math.max(NX, NY); }
 function vnoise(x, y, sc, k){ const fx = x / sc, fy = y / sc, ix = Math.floor(fx), iy = Math.floor(fy), u = fx - ix, v = fy - iy, sm = t => t * t * (3 - 2 * t), a = h2(ix + k, iy), b2 = h2(ix + 1 + k, iy), c = h2(ix + k, iy + 1), d = h2(ix + 1 + k, iy + 1), su = sm(u), sv = sm(v); return a + (b2 - a) * su + (c - a) * sv + (a - b2 - c + d) * su * sv; }
@@ -712,12 +726,12 @@ const LANTERNS = [[3,3],[3,5],[3,7],[5,9]];
 const MILL = [1, 4];
 const GROVE_FELL = [[7,8],[0,4],[0,0],[1,0],[0,1]], GROVE_PLOTS = [[5,8],[6,8],[6,9]];
 // structures: the tiles they stand on (blocked for walking)
-const SITES = { barn:[[10,10]], coop:[[6,11]], hives:[[5,12],[6,12]], greenhouse:[[12,3]], houses:[[7,17],[1,17],[9,18]], market:[[5,17]], well:[[3,18]], factory:[[19,11]], watertower:[[21,3]], townhall:[[6,21]], rowhouses:[[10,21]], mine:[[24,3]], canal:[[23,8]], miners:[[21,17],[23,17]], textile:[[25,20]], telegraph:[[8,25]], clothier:[[12,25]], gasworks:[[27,12]], bandstand:[[9,28]], steelworks:[[29,18]], locoworks:[[15,17]], powerstation:[[30,25]], exhibition:[[19,31]] };
-const EXTRA_BLOCK = { barn:[[11,10]], factory:[[19,12]], rowhouses:[[11,21]], textile:[[25,21]], steelworks:[[29,19]], locoworks:[[16,17]], powerstation:[[31,25]], exhibition:[[20,31],[19,32],[20,32]] };
-const CLEAR_FOR = { barn:[[11,10]] };
+let SITES = { barn:[[10,10]], coop:[[6,11]], hives:[[5,12],[6,12]], greenhouse:[[12,3]], houses:[[7,17],[1,17],[9,18]], market:[[5,17]], well:[[3,18]], factory:[[19,11]], watertower:[[21,3]], townhall:[[6,21]], rowhouses:[[10,21]], mine:[[24,3]], canal:[[23,8]], miners:[[21,17],[23,17]], textile:[[25,20]], telegraph:[[8,25]], clothier:[[12,25]], gasworks:[[27,12]], bandstand:[[9,28]], steelworks:[[29,18]], locoworks:[[15,17]], powerstation:[[30,25]], exhibition:[[19,31]] };
+let EXTRA_BLOCK = { barn:[[11,10]], factory:[[19,12]], rowhouses:[[11,21]], textile:[[25,21]], steelworks:[[29,19]], locoworks:[[16,17]], powerstation:[[31,25]], exhibition:[[20,31],[19,32],[20,32]] };
+let CLEAR_FOR = { barn:[[11,10]] };
 const ORCHARD = [[9,11],[10,12],[11,11],[12,12]], LAMPS = [[3,16],[5,16],[3,20],[5,20]], BRIDGE = [8,5], BRIDGE_PLOTS = [[10,2],[11,2],[10,3],[11,3]];
 const PEN = [0, 10, 3, 12];
-const SHOW = { clear:[1,7.5], lanterns:[3.5,5], grove:[6,8.5], river:[8,4], mill:[1,4], barn:[10.5,10.5], coop:[6.5,11], bridge:[9.5,3.5], sheep:[1.5,11], orchard:[10.5,11.5], hives:[6,12.5], greenhouse:[12,3.5], houses:[5,17.5], market:[5.5,17], well:[3.5,18], factory:[19,11.5], railway:[8,15], lamps:[4,18], watertower:[21,3], townhall:[6.5,21], rowhouses:[10.5,21], mine:[24,3], canal:[23,8], miners:[22,17], textile:[25,20.5], telegraph:[7,24], clothier:[12,25], gasworks:[27,12], gaslamps:[12,20], bandstand:[9,28], steelworks:[29,18.5], ironbridge:[27,7], locoworks:[15.5,17], powerstation:[30.5,25], elights:[14,18], tram:[4,24], exhibition:[19.5,31.5], airship:[16,16], fireworks:[14,22] };
+let SHOW = { clear:[1,7.5], lanterns:[3.5,5], grove:[6,8.5], river:[8,4], mill:[1,4], barn:[10.5,10.5], coop:[6.5,11], bridge:[9.5,3.5], sheep:[1.5,11], orchard:[10.5,11.5], hives:[6,12.5], greenhouse:[12,3.5], houses:[5,17.5], market:[5.5,17], well:[3.5,18], factory:[19,11.5], railway:[8,15], lamps:[4,18], watertower:[21,3], townhall:[6.5,21], rowhouses:[10.5,21], mine:[24,3], canal:[23,8], miners:[22,17], textile:[25,20.5], telegraph:[7,24], clothier:[12,25], gasworks:[27,12], gaslamps:[12,20], bandstand:[9,28], steelworks:[29,18.5], ironbridge:[27,7], locoworks:[15.5,17], powerstation:[30.5,25], elights:[14,18], tram:[4,24], exhibition:[19.5,31.5], airship:[16,16], fireworks:[14,22] };
 // buildings the player places: each keeps its shape and is moved as a whole from its first spot
 const SITES0 = JSON.parse(JSON.stringify(SITES)), EXTRA0 = JSON.parse(JSON.stringify(EXTRA_BLOCK)), SHOW0 = JSON.parse(JSON.stringify(SHOW)), CLEAR0 = JSON.parse(JSON.stringify(CLEAR_FOR));
 const MOVABLE = new Set(Object.keys(SITES).filter(id => id !== 'canal')); // the wharf has to sit on the brook
@@ -860,9 +874,9 @@ function fellTargets(){
   if (U.barn) out.push(...CLEAR_FOR.barn);
   return out.filter(([gx, gy]) => gx < NX && gy < NY && grid[gy] && grid[gy][gx] === 'T');
 }
-const blocked = new Set();
+let blocked = new Set();
 let grid = [];
-const plots = new Map();
+let plots = new Map();
 const CROPS = ['pumpkin','wheat','berry'];
 let objects = [], waterTiles = [], widenTiles = [], clouds = [];
 
@@ -899,10 +913,8 @@ function buildMap(){
 }
 function tileAt(gx, gy){
   if (gx >= 0 && gy >= 0 && gx < NX && gy < NY) return grid[gy][gx];
-  if (gx === 4 && gy >= NY) return 'p';
-  if (gx === 8 && gy < 0) return 'w';
-  if (gy === 7 && gx >= NX) return 'w';
-  if (gy === 15 && state.upgrades.railway && NY > 15) return 'R';
+  const wt = wildTile(gx, gy); if (wt) return wt;
+  const ln = laneAt(gx, gy); if (ln) return ln;
   if (gx < NX && gy < NY && backDepth(gx, gy) <= backD()) return 'C';
   return 'F';
 }
@@ -986,9 +998,13 @@ function renderStatic(){
   const fogM = document.createElement('canvas'), hazeM = document.createElement('canvas');
   fogM.width = hazeM.width = W; fogM.height = hazeM.height = H;
   const fmx = fogM.getContext('2d'), hmx = hazeM.getContext('2d');
-  for (let gy = -R; gy < NY + R; gy++) for (let gx = -R; gx < NX + R; gx++){
+  const WR = worldExt() ? worldRect() : [0, 0, NX, NY], othT = [];
+  for (let gy = WR[1] - R; gy < WR[3] + R; gy++) for (let gx = WR[0] - R; gx < WR[2] + R; gx++){
     const [sx, sy] = isoP(gx, gy);
     if (sx < -14 || sx > W + 14 || sy < -14 || sy > H + 30) continue;
+    if (inOther(gx, gy) && otherVis(gx, gy)){ othT.push([gx, gy, sx, sy]); continue; }
+    const wt = (gx < 0 || gy < 0 || gx >= NX || gy >= NY) && wildTile(gx, gy);
+    if (wt){ paintTile(gx, gy, sx, sy, wt); if (wt === 'w' || wt === 'o') waterTiles.push({ gx, gy, sx, sy, pond: wt === 'o' }); continue; }
     const band = gx >= 0 && gy >= 0 && gx < MAXN && gy < MAXN && gx < NX + 6 && gy < NY + 6 && (gx >= NX || gy >= NY), inside = gx >= 0 && gy >= 0 && gx < NX && gy < NY;
     let t = tileAt(gx, gy);
     if (band){
@@ -1007,6 +1023,8 @@ function renderStatic(){
       if (!nearFront && !lane) (fr ? front : back).push([gx, gy]);
     }
   }
+  const OVr = otherView();
+  if (OVr && othT.length){ const of = otherOff(); withView(OVr, () => { for (const [gx, gy, sx, sy] of othT){ const lx = gx - of[0], ly = gy - of[1], t = grid[ly] ? grid[ly][lx] : '.'; paintTile(lx, ly, sx, sy, t); if (t === 'w' || t === 'o') waterTiles.push({ gx, gy, sx, sy, pond: t === 'o' }); } }); }
   for (const [gx, gy] of WIDEN) if (tileAt(gx, gy) === '.') widenTiles.push({ gx, gy, sx: isoP(gx, gy)[0], sy: isoP(gx, gy)[1] });
   const order = (a, c2) => (a[0] + a[1]) - (c2[0] + c2[1]) || a[0] - c2[0];
   back.sort(order); front.sort(order);
@@ -1014,7 +1032,7 @@ function renderStatic(){
   gctx.globalAlpha = .62; gctx.drawImage(fogM, 0, 0); gctx.globalAlpha = .16; gctx.drawImage(hazeM, 0, 0); gctx.globalAlpha = 1;
   const tinted = (list, alpha, wild) => {
     const c = document.createElement('canvas'); c.width = W; c.height = H; X = c.getContext('2d');
-    for (const [gx, gy] of list){ const [cx, cy] = ctr(gx, gy); tree(cx, cy, h2(gx, gy + 7), 0, !wild); }
+    for (const [gx, gy] of list){ const [cx, cy] = ctr(gx, gy); treeFast(cx, cy, h2(gx, gy + 7), 0, !wild); }
     X.globalCompositeOperation = 'source-atop'; X.globalAlpha = alpha; X.fillStyle = '#d8dee3'; X.fillRect(0, 0, W, H);
     return c;
   };
@@ -1025,7 +1043,7 @@ function renderStatic(){
   fctx.drawImage(tinted(farF, .16), 0, 0);
   // the rim of the world: the woods darken toward the edge and big cloud banks hide where it ends
   edgeC.width = W; edgeC.height = H; const ex = edgeC.getContext('2d'); edgeClouds = [];
-  const dia = k => [isoP(-R + k, -R + k), isoP(NX + R - k, -R + k), isoP(NX + R - k, NY + R - k), isoP(-R + k, NY + R - k)];
+  const dia = k => [isoP(WR[0] - R + k, WR[1] - R + k), isoP(WR[2] + R - k, WR[1] - R + k), isoP(WR[2] + R - k, WR[3] + R - k), isoP(WR[0] - R + k, WR[3] + R - k)];
   for (let k = 0; k <= 7; k++){
     const d = dia(k); ex.beginPath(); ex.rect(0, 0, W, H); ex.moveTo(d[0][0], d[0][1]); for (let i = 1; i < 4; i++) ex.lineTo(d[i][0], d[i][1]); ex.closePath();
     ex.fillStyle = k === 0 ? '#0e200f' : 'rgba(14,32,15,.14)'; ex.fill('evenodd');
@@ -1068,6 +1086,7 @@ function buildObjects(){
   objects.push({ k: 5.5, type:'cottage' });
   for (const [gx, gy] of backTiles(0, backD())){
     const d = backDepth(gx, gy), k = gx + gy;
+    if (wildCut(gx, gy)) continue;
     if (backTreeAt(gx, gy)) objects.push(d > state.backCut ? { k, type:'btree', gx, gy, d, seed: h2(gx, gy + 7) } : { k, type:'stump', gx, gy, seed: h2(gx, gy + 7) });
     else if (d <= state.backCut && h2(gx * 5 + 13, gy * 11 + 7) < .07 && tileAt(gx, gy) === 'C') objects.push({ k, type:'logs', gx, gy });
   }
@@ -1080,21 +1099,22 @@ function buildObjects(){
   if (state.upgrades.lanterns) for (const [gx, gy] of LANTERNS) objects.push({ k: gx + gy + .2, type:'lantern', gx, gy });
   if (raise) objects.push({ k: raise.gx + raise.gy + .5, type:'raise' });
   if (state.upgrades.mill) objects.push({ k: 5.6, type:'mill', gx: MILL[0], gy: MILL[1] });
+  worldObjects();
   objects.sort((a, c2) => a.k - c2.k);
 }
 
 /* ---------------- sprites ---------------- */
 // trees are drawn from a small cache of ready-made pictures: 8 shapes x each sway step
 const TREE_C = new Map(); let edgeCol = '#0e200f', edgeAt = 0;
-function treeFast(cx, cy, seed, sw){
-  const q = Math.min(7, seed * 8 | 0), k = q * 64 + (Math.max(-12, Math.min(12, sw)) + 12);
+function treeFast(cx, cy, seed, sw, forest){
+  const q = Math.min(7, seed * 8 | 0), k = q * 64 + (Math.max(-12, Math.min(12, sw)) + 12) + (forest ? 100000 : 0);
   let c = TREE_C.get(k);
   if (!c){
     c = document.createElement('canvas'); c.width = 64; c.height = 56; const g = c.getContext && c.getContext('2d');
     if (!g){ TREE_C.set(k, c = null); }
-    else { const sv = X; X = g; try { tree(32, 46, (q + .5) / 8, Math.max(-12, Math.min(12, sw)), false); } finally { X = sv; } TREE_C.set(k, c); }
+    else { const sv = X; X = g; try { tree(32, 46, (q + .5) / 8, Math.max(-12, Math.min(12, sw)), !!forest); } finally { X = sv; } TREE_C.set(k, c); }
   }
-  if (c) X.drawImage(c, cx - 32, cy - 46); else tree(cx, cy, seed, sw, false);
+  if (c) X.drawImage(c, cx - 32, cy - 46); else tree(cx, cy, seed, sw, !!forest);
 }
 function tree(cx, cy, seed, sway, forest){
   const s = .85 + seed * .35, r = Math.round(7 * s), top = Math.round(15 * s);
@@ -1126,7 +1146,7 @@ function rotTick(){
 }
 function cottage(night){
   const top = isoP(2,1), right = isoP(4,1), bottom = isoP(4,3), left = isoP(2,3), hh = 15;
-  const RC = ROT >= 2 ? ['#7c5246', '#5c3a32', '#694238', '#93685a'] : ['#93402f', '#6e2c24', '#7a3427', '#b8604a'];
+  const blue = farmRole() === 'guest', RC = ROT >= 2 ? (blue ? ['#5a6a8a', '#3e4a66', '#4a5876', '#7a8aaa'] : ['#7c5246', '#5c3a32', '#694238', '#93685a']) : (blue ? ['#3f5fa8', '#2c4680', '#34508e', '#6a8ad0'] : ['#93402f', '#6e2c24', '#7a3427', '#b8604a']);
   if (capHook) capHook([top, right, bottom, left], hh, { rh:13, roof: RC[0], roofD: RC[1] });
   const up = (p, d) => [p[0], p[1] - d];
   const T_ = up(top, hh), R_ = up(right, hh), B_ = up(bottom, hh), L_ = up(left, hh);
@@ -1435,7 +1455,7 @@ function drawActor(e){ if (e.grave) graveSprite(e.a); else if (e.walker) walker(
 
 /* ---------------- traveler, critters, camera ---------------- */
 const trav = { on:false, gx:3.5, gy:3.5, route:[], wait:2, x:0, y:0, k:0, step:false, t:0, job:null };
-const critters = [], folks = [], animals = [], jobs = [];
+const critters = [], jobs = []; let folks = [], animals = [];
 const train = { on:false, gx:-6, next:0, cars:[], paid:false };
 let rabbitAt = 0, millA = 0, showUntil = 0, showFocus = null, eggAt = 0, marketAt = 0, flash = 0;
 /* a found tune makes the farm celebrate for a few seconds, a different way each time */
@@ -1452,26 +1472,26 @@ function partyTick(dt){
   if (party.kind === 'glow' && Math.random() < dt * 14 * k){ const [x, y] = spot(); spawn({ kind:'spark', x: x + rnd(-6, 6), y: y - rnd(0, 10), vx: 0, vy: rnd(-10, -4), life: rnd(.8, 1.6), max: 1.6 }); }
 }
 const WALK_OK = '.pfsRB';
-function walkable(gx, gy){ return gx >= 0 && gy >= 0 && gx < NX && gy < NY && WALK_OK.includes(grid[gy][gx]) && !blocked.has(gx + ',' + gy); }
+function walkable(gx, gy){ if (gx >= 0 && gy >= 0 && gx < NX && gy < NY) return WALK_OK.includes(grid[gy][gx]) && !blocked.has(gx + ',' + gy); return WALKER === trav && !SWAP && wideWalk(gx, gy); }
 function bfs(sx, sy, goal, maxD){
-  const key = (x, y) => y * 64 + x, prev = new Map([[key(sx, sy), -1]]), q = [[sx, sy, 0]];
+  const key = (x, y) => (y + 512) * 2048 + x + 512, prev = new Map([[key(sx, sy), -1]]), q = [[sx, sy, 0]];
   for (let h = 0; h < q.length; h++){
     const [x, y, d] = q[h];
-    if (goal(x, y)){ const path = []; let k = key(x, y); while (k !== -1){ path.unshift([k % 64, k / 64 | 0]); k = prev.get(k); } return path; }
+    if (goal(x, y)){ const path = []; let k = key(x, y); while (k !== -1){ path.unshift([k % 2048 - 512, (k / 2048 | 0) - 512]); k = prev.get(k); } return path; }
     if (maxD && d >= maxD) continue;
     for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx = x + dx, ny = y + dy, nk = key(nx, ny); if (prev.has(nk) || !walkable(nx, ny)) continue; prev.set(nk, key(x, y)); q.push([nx, ny, d + 1]); }
   }
   return null;
 }
-const tileOf = a => [Math.max(0, Math.min(NX - 1, Math.floor(a.gx))), Math.max(0, Math.min(NY - 1, Math.floor(a.gy)))];
-function routeTo(a, goal, maxD){ const [sx, sy] = tileOf(a), path = bfs(sx, sy, goal, maxD); if (!path) return null; a.route = path.map(([x, y]) => [x + .5, y + .5]); return path; }
+const tileOf = a => { const x = Math.floor(a.gx), y = Math.floor(a.gy); if (a === trav && !(x >= 0 && y >= 0 && x < NX && y < NY) && !SWAP && wideWalk(x, y)) return [x, y]; return [Math.max(0, Math.min(NX - 1, x)), Math.max(0, Math.min(NY - 1, y))]; };
+function routeTo(a, goal, maxD){ WALKER = a; try { const [sx, sy] = tileOf(a), path = bfs(sx, sy, goal, maxD); if (!path) return null; a.route = path.map(([x, y]) => [x + .5, y + .5]); return path; } finally { WALKER = null; } }
 function stepAgent(a, dt, sp){
   const [tx, ty] = a.route[0], dx = tx - a.gx, dy = ty - a.gy, d = Math.hypot(dx, dy), s = sp * dt;
   if (d <= s){ a.gx = tx; a.gy = ty; a.route.shift(); } else { a.gx += dx / d * s; a.gy += dy / d * s; }
   a.t += dt;
 }
 function placeAgent(a){ const [x, y] = ctr(a.gx - .5, a.gy - .5); a.x = x; a.y = y; a.k = a.gx + a.gy - 1; a.step = a.route.length > 0 && Math.floor(a.t * 5) % 2 === 0; }
-function wanderGoal(sx, sy){ return (x, y) => (x !== sx || y !== sy) && Math.random() < (grid[y][x] === 'p' ? .12 : .05); }
+function wanderGoal(sx, sy){ return (x, y) => (x !== sx || y !== sy) && Math.random() < ((grid[y] && grid[y][x]) === 'p' ? .12 : .05); }
 function travStart(){ trav.inside = null; trav.chop = null; trav.build = null; trav.on = true; trav.gx = 3.5; trav.gy = 3.5; trav.route = []; trav.job = null; jobs.length = 0; trav.wait = 3; travTick(0); }
 function sameJob(a, c2){ return a && c2 && a.kind === c2.kind && a.gx === c2.gx && a.gy === c2.gy && a.who === c2.who; }
 function queueJob(j){
@@ -1492,7 +1512,8 @@ function clearQueue(){
 }
 function noReach(){ if (A) thud(); if (!nudged.noReach){ nudged.noReach = true; toast('The traveler can’t reach that spot yet.'); } }
 function startJob(j){
-  const ok = walkable(j.gx, j.gy) ? (x, y) => x === j.gx && y === j.gy : (x, y) => Math.abs(x - j.gx) + Math.abs(y - j.gy) === 1;
+  WALKER = trav; const wk = walkable(j.gx, j.gy); WALKER = null;
+  const ok = wk ? (x, y) => x === j.gx && y === j.gy : (x, y) => Math.abs(x - j.gx) + Math.abs(y - j.gy) === 1;
   if (!routeTo(trav, ok)) return false;
   trav.job = j; return true;
 }
@@ -1848,7 +1869,7 @@ function update(dt){
   if (!intro && U.coop){ if (!eggAt) eggAt = T + 40; if (T >= eggAt){ eggAt = T + 40; const [cx, cy] = ctr(SITES.coop[0][0], SITES.coop[0][1]); addGrain(1, cx, cy - 12); if (A) chime([79, 84], .06); } }
   if (!intro && U.market){ const mk = 30 / (U.textile ? 2 : 1) / (U.powerstation ? 1.5 : 1); if (!marketAt) marketAt = T + mk; if (T >= marketAt){ marketAt = T + mk; const [cx, cy] = ctr(SITES.market[0][0], SITES.market[0][1]); addGrain(1, cx, cy - 18); } }
   if (!intro) industryTick(dt);
-  coopTick(dt); landTick(dt);
+  coopTick(dt); landTick(dt); worldTick(dt);
   if (factChim && U.factory && Math.random() < dt * 6 * rate0) spawn({ kind:'smog', x: factChim[0] + rnd(-1, 1), y: factChim[1], vx: 3 + gust * 6, vy: rnd(-9, -6), life: 4, max: 4 });
   if (U.hives && Math.random() < dt * 3 * rate0){ const [cx, cy] = ctr(5.5, 12); spawn({ kind:'bee', x: cx + rnd(-10, 10), y: cy - rnd(2, 12), vx: rnd(-8, 8), vy: rnd(-4, 4), life: 2.5, max: 2.5, s: Math.random() * 6 }); }
   if (flash > 0) flash = Math.max(0, flash - dt * 3);
@@ -1978,35 +1999,17 @@ function draw(){
   const dnc = partyK('dance'), sway = (s) => Math.round(Math.sin(T * 1.6 + s * 6) * (.3 + nat * (1.2 + gust * 2.2)) + Math.sin(T * 5.5 + s * 9) * 3 * dnc);
   const wk = walkerPos(), acts = actorList(); let ai = 0; winGlow = [];
   cultGlow();
+  const OV = otherView(), ofs = OV && OV.anyVis ? otherOff() : null, drawOV = () => drawOther(OV, ofs, sway, mus, fx, nat, vis, whole, tiny);
+  if (ofs && ofs[0] + ofs[1] < 0) drawOV();
   for (const o of objects){
     while (ai < acts.length && acts[ai].k < o.k) drawActor(acts[ai++]);
     if (!whole && o.gx !== undefined){ const q = ctr(o.gx, o.gy); if (!vis(q[0], q[1], o.type === 'struct' ? 120 : 60)) continue; }
     if (tiny && (o.type === 'flowers' || o.type === 'lily' || o.type === 'junk')) continue; // too small to see from this far out
-    if (o.type === 'tree'){ const [cx, cy] = ctr(o.gx, o.gy); treeFast(cx, cy, o.seed, sway(o.seed)); }
-    else if (o.type === 'plot') plotSprite(o, mus, fx);
-    else if (o.type === 'flowers') flowers(o.gx, o.gy, mus, pulse);
-    else if (o.type === 'brush') brush(o.gx, o.gy, nat);
-    else if (o.type === 'lily') lily(o.gx, o.gy);
-    else if (o.type === 'cottage') cottage(night);
-    else if (o.type === 'lantern') lanternPost(o.gx, o.gy, lampOn(o.gx, o.gy) ? night : 0);
-    else if (o.type === 'mill') mill(o.gx, o.gy);
-    else if (o.type === 'struct') struct(o);
-    else if (o.type === 'csite') csiteDraw(o);
-    else if (o.type === 'otree') otree(o, sway(o.seed));
-    else if (o.type === 'lamp') lampPost(o.gx, o.gy);
-    else if (o.type === 'raise') raiseFrame();
-    else if (o.type === 'fence') fence(o.back);
-    else if (o.type === 'pole') poleSprite(o);
-    else if (o.type === 'ibridge') ironBridge(o);
-    else if (o.type === 'find') findSprite(o.f);
-    else if (o.type === 'place') placeSprite(o.f, true);
-    else if (o.type === 'junk') junk(o);
-    else if (o.type === 'btree') btreeDraw(o, sway);
-    else if (o.type === 'stump'){ const [cx, cy] = ctr(o.gx, o.gy); stumpDraw(cx, cy, o.seed); }
-    else if (o.type === 'logs'){ const [cx, cy] = ctr(o.gx, o.gy); logPile(cx, cy); }
+    drawOne(o, sway, mus, fx, nat);
   }
   wires();
   while (ai < acts.length) drawActor(acts[ai++]);
+  if (ofs && ofs[0] + ofs[1] >= 0) drawOV();
   bulletsDraw();
   blit(frontC);
   insideIcon(); buildBar(); placeGhost();
@@ -2021,6 +2024,7 @@ function draw(){
     b.globalAlpha = c.a; circle(x, y, c.r, '#eef2f4'); circle(x + c.r * .9, y + 1, c.r - 2, '#eef2f4'); circle(x - c.r * .8, y + 1, c.r - 3, '#e2e8ec');
   }
   b.globalAlpha = 1;
+  postHint();
   airshipDraw();
   // world particles
   for (const p of parts){
@@ -2102,6 +2106,31 @@ function glow(x, y, r, c){ const g = b.createRadialGradient(x, y, 0, x, y, r); g
 /* ---------------- intro cut-scene ---------------- */
 const INTRO_LINES = [[.6, 'Long ago, this little farm went quiet and fell to pieces.'], [4.6, 'Then a traveler came down the road and pushed open the broken door.'], [9.2, 'Under the dust sat an old field radio. Every dial woke something up.'], [13.8, 'Tune it gently, and the farm will mend and grow with you.']];
 const INTRO_LEN = 18.5, WALK = [[4.5, 14], [4.5, 3.6], [3.3, 3.5]];
+function drawOne(o, sway, mus, fx, nat){
+    if (o.type === 'tree'){ const [cx, cy] = ctr(o.gx, o.gy); treeFast(cx, cy, o.seed, sway(o.seed)); }
+    else if (o.type === 'plot') plotSprite(o, mus, fx);
+    else if (o.type === 'flowers') flowers(o.gx, o.gy, mus, pulse);
+    else if (o.type === 'brush') brush(o.gx, o.gy, nat);
+    else if (o.type === 'lily') lily(o.gx, o.gy);
+    else if (o.type === 'cottage') cottage(night);
+    else if (o.type === 'lantern') lanternPost(o.gx, o.gy, lampOn(o.gx, o.gy) ? night : 0);
+    else if (o.type === 'mill') mill(o.gx, o.gy);
+    else if (o.type === 'struct') struct(o);
+    else if (o.type === 'csite') csiteDraw(o);
+    else if (o.type === 'otree') otree(o, sway(o.seed));
+    else if (o.type === 'lamp') lampPost(o.gx, o.gy);
+    else if (o.type === 'raise') raiseFrame();
+    else if (o.type === 'fence') fence(o.back);
+    else if (o.type === 'pole') poleSprite(o);
+    else if (o.type === 'ibridge') ironBridge(o);
+    else if (o.type === 'find') findSprite(o.f);
+    else if (o.type === 'place') placeSprite(o.f, true);
+    else if (o.type === 'junk') junk(o);
+    else if (o.type === 'btree') btreeDraw(o, sway);
+    else if (o.type === 'stump'){ const [cx, cy] = ctr(o.gx, o.gy); stumpDraw(cx, cy, o.seed); }
+    else if (o.type === 'logs'){ const [cx, cy] = ctr(o.gx, o.gy); logPile(cx, cy); }
+    else if (o.type === 'tpost') tradePost(o.gx, o.gy);
+}
 function walkerPos(){
   if (!intro) return null;
   const u = Math.max(0, Math.min(1, (intro.t - 3.5) / 10.5));
@@ -2273,7 +2302,7 @@ function resize(){
   applyMode(); fitPanels();
   const ins = sceneInset(), wasFit = !cam.follow && !cam.tx && !cam.ty && Math.abs(cam.tz - ZFIT) < .02;
   const uw = Math.max(220, cw - ins.left - ins.right), uh = Math.max(150, ch - ins.bottom - 44);
-  const sw = (NX + NY) * 12 + 22, sh = (NX + NY) * 6 + 48, fitR = Math.min(uw / sw, uh / sh) * DPR, big = fitR < 1;
+  const sw = (NX + NY) * 12 + 22, sh = (NX + NY) * 6 + 48, fitR = Math.min(uw / sw, uh / sh) * DPR, wext = worldExt(), big = fitR < 1 || wext;
   S = Math.max(1, Math.floor(fitR));
   VW = Math.ceil(devW / S); VH = Math.ceil(devH / S);
   const cxCss = ins.left + uw / 2, cyCss = 44 + (ch - ins.bottom - 44) / 2;
@@ -2282,11 +2311,14 @@ function resize(){
     W = VW; H = VH;
     OX = Math.round(cxCss * DPR / S) - (NX - NY) * 6; OY = Math.round(cyCss * DPR / S - sh / 2 + 26);
   } else { // a world too big for the screen: draw it on a bigger canvas and let the camera zoom out below 1
-    ZFIT = clampN(fitR * .96, .25, 1);
-    W = Math.max(VW, sw + 480); H = Math.max(VH, sh + 400);
-    OX = Math.round(W / 2) - (NX - NY) * 6; OY = Math.round(H / 2 - sh / 2 + 26);
+    ZFIT = clampN(fitR / S * .96, .25, wext ? 2 : 1);
+    if (wext){
+      const R0 = worldRect(), mx = (R0[0] - R0[3]) * 12, Mx = (R0[2] - R0[1]) * 12, my = (R0[0] + R0[1]) * 6, My = (R0[2] + R0[3]) * 6;
+      W = Math.max(VW, Mx - mx + 480); H = Math.max(VH, My - my + 448); OX = Math.round((W - (Mx - mx)) / 2) - mx; OY = Math.round((H - (My - my)) / 2) - my;
+    } else { W = Math.max(VW, sw + 480); H = Math.max(VH, sh + 400); OX = Math.round(W / 2) - (NX - NY) * 6; OY = Math.round(H / 2 - sh / 2 + 26); }
   }
   ZMIN = Math.min(1, ZFIT);
+  if (wext) ZMIN = clampN(Math.min(uw * DPR / (S * W), uh * DPR / (S * H)), .2, ZMIN);
   buf.width = W; buf.height = H;
   { const [ax, ay] = anchor(); SCX = big ? Math.round(cxCss * DPR / S) : ax; SCY = big ? Math.round(cyCss * DPR / S) : ay; }
   if (ow && oh){
@@ -3576,6 +3608,7 @@ function cdevMeet(){
   if (!coop.link || !coop.link.open){ toast('Connect to a friend first.'); return false; }
   if (coop.met) return true;
   if (coop.visiting){ toast('Head home first.'); return false; }
+  if (coopWorld()){ WORLD.devAll = true; worldRebuild(true); return coop.met; }
   const need = TRAIL_GAP - (coop.friend ? coop.friend.trail : 0);
   if ((state.trail | 0) < need) state.trail = need;
   save(); coopStatus(); checkMet();
@@ -3592,7 +3625,7 @@ function cdevTo(){
   const g = cdevGhost(); if (!g){ cdevFind(); return; }
   if (trav.inside) leaveInside();
   trav.build = null; trav.chop = null; trav.route = []; trav.job = null; trav.on = true;
-  trav.gx = Math.max(.5, Math.min(NX - .5, g.gx + .6)); trav.gy = Math.max(.5, Math.min(NY - .5, g.gy + .3)); travTick(0);
+  if (coopWorld()){ trav.gx = g.gx + .6; trav.gy = g.gy + .3; } else { trav.gx = Math.max(.5, Math.min(NX - .5, g.gx + .6)); trav.gy = Math.max(.5, Math.min(NY - .5, g.gy + .3)); } travTick(0);
   followIt(trav); toast('Jumped next to your friend.');
 }
 const CTAG = {};
@@ -3636,17 +3669,27 @@ settingsEl.addEventListener('click', e => {
   if (!window.MM_DEV) return;
   if (k === 'off'){ devOn(false); toast('Developer mode locked. Enter the pass code at the bottom of Settings to open it again.'); return; }
   if (k === 'sound'){ try { localStorage.setItem('mm-soundboard-ok', SB_H); } catch (e) {} window.open('soundboard.html', '_blank', 'noopener'); return; }
+  if (k === 'wAll'){ WORLD.devAll = !WORLD.devAll; worldRebuild(true); toast(WORLD.devAll ? 'The whole world is uncovered.' : 'The fog is back.'); return; }
+  if (k === 'wFell'){ if (!coopWorld()) toast('Connect to a friend first.'); else { if (coop.visiting) coopHome(true); const d = coop.role === 'guest' ? (coop.wg.d === 'e' ? 'w' : 'n') : coop.wg.d; state.picks = Math.max(1, state.picks | 0); if (!fellGrove(d)) toast('Can’t fell a grove right now.'); } return; }
+  if (k === 'wPost'){
+    if (!coopWorld() || !WORLD.postW){ toast('Connect to a friend first. The trading post sits between your farms.'); return; }
+    if (coop.visiting) coopHome(true);
+    const mo = myOrigin(), P = WORLD.postW; if (!state.wild) state.wild = {};
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) state.wild[wkey(P[0] + dx - mo[0], P[1] + dy - mo[1])] = 2;
+    save(); worldRebuild(true); if (trav.inside) leaveInside(); trav.build = null; trav.chop = null; trav.job = null; jobs.length = 0; trav.route = []; trav.on = true;
+    trav.gx = P[0] - mo[0] + .5; trav.gy = P[1] - mo[1] + 1.5; placeAgent(trav); followIt(trav); toast('Jumped to the trading post.'); return;
+  }
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 5.6 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 6.0 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 5.6, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 6.0, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -4349,7 +4392,7 @@ function onTap(e, at){
   if (!tgt) for (const off of [2, 7, -1]){ const [gx, gy] = pick(bx, by + off); if (plots.has(gx + ',' + gy)){ tgt = [gx, gy]; break; } }
   if (!tgt) tgt = tallAt(bx, by);
   if (!tgt){ const [gx, gy] = pick(bx, by); if (csiteAt(gx, gy)){ toast('Still a building site. The traveler gets to it in turn.'); return; } }
-  if (!tgt){ const [gx, gy] = pick(bx, by); if (gx >= 0 && gy >= 0 && gx < NX && gy < NY) tgt = [gx, gy]; }
+  if (!tgt){ const [gx, gy] = pick(bx, by); if (gx >= 0 && gy >= 0 && gx < NX && gy < NY) tgt = [gx, gy]; else if (wildTile(gx, gy) || (inOther(gx, gy) && otherVis(gx, gy))) tgt = [gx, gy]; }
   if (!tgt){ const [gx, gy] = pick(bx, by); if (gx >= 0 && gy >= 0 && gx < MAXN && gy < MAXN) toast('That land is still under the clouds. Keep building and the farm will grow into it.'); if (A) thud(); return; }
   queueJob({ kind:'go', gx: tgt[0], gy: tgt[1] });
 }
@@ -4455,7 +4498,7 @@ if (state.introSeen){ const sb = document.getElementById('startBtn'), bl = docum
    East picks also count toward meeting a co-op friend, whose town lies east past the fog. */
 let pickIdle = 0;
 function canPick(){ return !intro && !coopGuest && (state.picks | 0) > 0 && state.grow && pickDirs().length > 0; }
-function pickDirs(){ const [x, y] = reachXY(), d = []; if (x < MAXN) d.push('e'); if (y < MAXN) d.push('s'); return d; }
+function pickDirs(){ const [x, y] = reachXY(), cap = reachCap(), d = []; if (x < Math.min(MAXN, cap[0])) d.push('e'); if (y < Math.min(MAXN, cap[1])) d.push('s'); return d; }
 function arrowAt(dir){ return dir === 'e' ? ctr(NX - .7, NY * .5 - .5) : ctr(NX * .5 - .5, NY - .7); }
 function pickHint(){
   if (!canPick() || state.told.pick) return;
@@ -4472,7 +4515,8 @@ function pickLand(dir){
 }
 function landTap(bx, by){
   if (canPick()) for (const d of pickDirs()){ const [x, y] = arrowAt(d); if (Math.hypot(bx - x, by - (y - 6)) < 13){ pickLand(d); return true; } }
-  if (coop.met && !coop.visiting){ const [x, y] = signAt(); if (Math.hypot(bx - x, by - (y - 8)) < 11){ if (!coop.hosting) coopVisit(); else toast('Your friend is visiting right now. Go say hello.'); return true; } }
+  if (axeTap(bx, by) || postTap(bx, by)) return true;
+  if (coop.met && !coop.visiting && !coopWorld()){ const [x, y] = signAt(); if (Math.hypot(bx - x, by - (y - 8)) < 11){ if (!coop.hosting) coopVisit(); else toast('Your friend is visiting right now. Go say hello.'); return true; } }
   return false;
 }
 function landTick(dt){
@@ -4494,7 +4538,8 @@ function landArrows(){
       if ((state.picks | 0) > 1 && d === pickDirs()[0]){ const n = Math.min(9, state.picks); rect(x - 2, cy - 18, 5, 6, '#3a2814'); for (let i = 0; i < n; i++) px(x - 1 + (i % 3), cy - 17 + Math.floor(i / 3) * 2, '#ffe08a'); }
     }
   }
-  if (coop.met && !coop.visiting) signpost();
+  axeArrows();
+  if (coop.met && !coop.visiting && !coopWorld()) signpost();
 }
 function signAt(){ return ctr(NX + .2, Math.max(1, Math.floor(NY * .3)) - .5); }
 function signpost(){
@@ -4611,7 +4656,7 @@ function coopLib(){
     next(0);
   });
 }
-const coopGap = () => coop.friend ? Math.max(0, TRAIL_GAP - (state.trail | 0) - coop.friend.trail) : TRAIL_GAP;
+const coopGap = () => coopWorld() ? WORLD.gap : coop.friend ? Math.max(0, TRAIL_GAP - (state.trail | 0) - coop.friend.trail) : TRAIL_GAP;
 function coopSay(t){ coopEl.st.textContent = t; }
 function coopUI(){
   const on = !!coop.role, linked = !!(coop.link && coop.link.open);
@@ -4621,12 +4666,12 @@ function coopUI(){
   coopEl.hud.hidden = !on;
   if (!linked){ coopEl.n.textContent = '1'; coopEl.word.textContent = 'waiting'; }
   else if (coop.met){ coopEl.n.textContent = '2'; coopEl.word.textContent = coop.visiting ? 'visiting' : coop.hosting ? 'guests' : 'neighbors'; }
-  else { coopEl.n.textContent = coopGap(); coopEl.word.textContent = 'rows apart'; }
+  else { coopEl.n.textContent = coopGap(); coopEl.word.textContent = coopWorld() ? 'tiles apart' : 'rows apart'; }
 }
 function coopSend(m){ if (coop.link && coop.link.open) try { coop.link.send(m); CDEV.out++; if (m && m.t !== 'p') cdevLog('out', m); } catch (e) { cdevLog('err', { t: 'send failed' }); } }
 function coopStatus(){
   const m = me(), tm = []; for (const id in (m.team || {})) if (m.team[id].me) tm.push(id);
-  coopSend({ t:'st', trail: coop.visiting ? coop.myTrail : (state.trail | 0), page: m.page, fl: m.flavor || 'a', lv: ALL4.map(k => +state.levels[k].toFixed(2)), tm }); coopUI();
+  coopSend({ t:'st', v: 6, wg: coop.role === 'host' ? coop.wg : undefined, trail: coop.visiting ? coop.myTrail : (state.trail | 0), page: m.page, fl: m.flavor || 'a', lv: ALL4.map(k => +state.levels[k].toFixed(2)), tm }); coopUI();
 }
 // the two Journals get different tunes: if both have the same set, the friend who joined switches
 function coopFlavor(fl){
@@ -4643,7 +4688,7 @@ function teamWake(){
   renderTeam();
 }
 function checkMet(){
-  if (coop.met || !coop.friend || !coop.link) return;
+  if (coop.met || !coop.friend || !coop.link || coopWorld()) return;
   if (coopGap() > 0){ coopUI(); return; }
   coop.met = true; coopUI();
   const [x, y] = signAt(); burst(x, y - 8, 18, 'spark');
@@ -4687,11 +4732,12 @@ function mergeShared(s, who){
   if (A && newUps.length) chime([67, 72], .06);
 }
 // the friend's traveler, drawn only when you're both on the same farm
-function coopGhosts(){ const L = []; for (const id in coop.ghosts){ const g = coop.ghosts[id]; if (g.on && g.gx < NX && g.gy < NY) L.push(g); } return L; }
+function coopGhosts(){ const L = []; for (const id in coop.ghosts){ const g = coop.ghosts[id], x = Math.floor(g.gx), y = Math.floor(g.gy); if (g.on && (coopWorld() ? (x >= 0 && y >= 0 && x < NX && y < NY) || wseen(x, y) || (inOther(x, y) && otherVis(x, y)) : g.gx < NX && g.gy < NY)) L.push(g); } return L; }
 function coopPos(m){
   let g = coop.ghosts.friend;
-  if (!g){ g = coop.ghosts.friend = { gx: +m.gx || 3.5, gy: +m.gy || 3.5, tx: 3.5, ty: 3.5, x: 0, y: 0, k: 0, t: 0, step: false, on: true, pal: coop.role === 'host' ? COOP_PAL[0] : COOP_PAL.host, seen: T, kind:'coop', route: [] }; }
-  g.tx = Math.max(0, Math.min(MAXN, +m.gx || 0)); g.ty = Math.max(0, Math.min(MAXN, +m.gy || 0)); g.on = !!m.on; g.seen = T;
+  const wa = coopWorld() && Number.isFinite(+m.wx) && Number.isFinite(+m.wy) ? adOrigin() : null, tx = wa ? clampN(+m.wx - wa[0], -400, 400) : Math.max(0, Math.min(MAXN, +m.gx || 0)), ty = wa ? clampN(+m.wy - wa[1], -400, 400) : Math.max(0, Math.min(MAXN, +m.gy || 0));
+  if (!g){ g = coop.ghosts.friend = { gx: tx || 3.5, gy: ty || 3.5, tx: 3.5, ty: 3.5, x: 0, y: 0, k: 0, t: 0, step: false, on: true, pal: coop.role === 'host' ? COOP_PAL[0] : COOP_PAL.host, seen: T, kind:'coop', route: [] }; }
+  g.tx = tx; g.ty = ty; g.on = !!m.on; g.seen = T;
   const d = m.d > 0 ? 1 : -1;
   g.build = m.w === 'b' ? { phase:'work', t0: g.build ? g.build.t0 : T, dir: d } : null;
   g.chop = m.w === 'c' ? { t0: g.chop ? g.chop.t0 : T, dir: d } : null;
@@ -4710,11 +4756,18 @@ function coopTick(dt){
   if (coop.pT <= 0){
     coop.pT = .16;
     const d = trav.build ? (trav.build.dir || 1) : trav.chop ? (trav.chop.dir || 1) : 1;
-    coopSend({ t:'p', f: coop.visiting ? 'theirs' : 'mine', gx: +trav.gx.toFixed(2), gy: +trav.gy.toFixed(2), on: trav.on && !trav.inside, w: trav.build && trav.build.phase === 'work' ? 'b' : trav.chop ? 'c' : '', d });
+    const ao = adOrigin();
+    coopSend({ t:'p', f: coop.visiting ? 'theirs' : 'mine', gx: +trav.gx.toFixed(2), gy: +trav.gy.toFixed(2), wx: +(trav.gx + ao[0]).toFixed(2), wy: +(trav.gy + ao[1]).toFixed(2), on: trav.on && !trav.inside, w: trav.build && trav.build.phase === 'work' ? 'b' : trav.chop ? 'c' : '', d });
   }
   coop.stT -= dt; if (coop.stT <= 0){ coop.stT = 3; coopStatus(); }
   // before the towns meet, the friend's chimneys smoke beyond the eastern fog
-  if (!coop.met && coop.friend && !coop.visiting){ coop.smT -= dt; if (coop.smT <= 0){ coop.smT = .5; const gap = coopGap(), [sx, sy] = ctr(NX + 2 + gap * .4, NY * .3); spawn({ kind:'smoke', x: sx + rnd(-3, 3), y: sy - 10, vx: 2, vy: -6, life: 3, max: 3 }); } }
+  if (coopWorld()){
+    coop.fsT = (coop.fsT || 0) - dt;
+    if (coop.fsT <= 0){ coop.fsT = 2; const sn = farmSnap(), msg = { t:'fs', nx: sn.nx, ny: sn.ny, pl: sn.pl, sig: sn.sig }; if (sn.sig !== coop.fsSig || coop.fsAll){ msg.st = sn.st; coop.fsSig = sn.sig; coop.fsAll = false; } coopSend(msg); }
+    coop.fkT = (coop.fkT || 0) - dt;
+    if (coop.fkT <= 0 && !coop.visiting){ coop.fkT = .4; coopSend({ t:'fk', f: folks.slice(0, 16).map(f => [Math.round(f.gx * 10), Math.round(f.gy * 10), Math.max(0, FOLK_PALS.indexOf(f.pal)), f.scaredT > T ? 1 : 0]) }); }
+  }
+  if (!coop.met && coop.friend && !coop.visiting && !coopWorld()){ coop.smT -= dt; if (coop.smT <= 0){ coop.smT = .5; const gap = coopGap(), [sx, sy] = ctr(NX + 2 + gap * .4, NY * .3); spawn({ kind:'smoke', x: sx + rnd(-3, 3), y: sy - 10, vx: 2, vy: -6, life: 3, max: 3 }); } }
   if (coop.visiting){
     // what I earn or spend on my friend's farm goes into their barn
     coop.dT -= dt;
@@ -4737,19 +4790,34 @@ function coopData(m){
   if (t === 'dv'){ if (m.a === 'visit'){ if (coop.met && !coop.visiting && !coop.hosting){ toast('Your friend called you over. Walking down the road…'); coopVisit(); } else if (!coop.met) toast('Your friend called you over, but your towns haven’t met yet. Press Meet now in developer mode.'); } return; }
   if (t === 'st'){
     const lv = Array.isArray(m.lv) && m.lv.length === 4 ? m.lv.map(v => Math.max(0, Math.min(1, +v || 0))) : null;
-    coop.friend = { trail: cInt(m.trail, 0, 999), page: cInt(m.page, 0, 11), lv }; checkMet(); coopUI();
+    coop.friend = { trail: cInt(m.trail, 0, 999), page: cInt(m.page, 0, 11), lv };
+    { const was = coopWorld(); coop.fv = cInt(m.v, 0, 99);
+      if (coop.role === 'guest' && m.wg && typeof m.wg === 'object' && Number.isFinite(+m.wg.x) && Number.isFinite(+m.wg.y)){ const g = { x: cInt(m.wg.x, -900, 900), y: cInt(m.wg.y, -900, 900), d: m.wg.d === 's' ? 's' : 'e' }; if (!coop.wg || coop.wg.x !== g.x || coop.wg.y !== g.y || coop.wg.d !== g.d){ coop.wg = g; if (was) worldLinked(); } }
+      if (!was && coopWorld()) worldLinked(); }
+    checkMet(); coopUI();
     coopFlavor(m.fl);
     if (Array.isArray(m.tm)){ let ch = false; for (const id of m.tm.slice(0, 20)) if (TEAM.some(x => x.id === id)){ const r = teamRec(id); if (!r.them){ r.them = true; ch = true; } } if (ch){ save(); teamCheck(); } }
     teamWake();
   }
-  else if (t === 'p'){ const same = coop.visiting ? m.f === 'mine' : (coop.hosting && m.f === 'theirs'); if (same) coopPos(m); else delete coop.ghosts.friend; }
+  else if (t === 'p'){ const same = coop.visiting ? m.f === 'mine' : (coop.hosting && m.f === 'theirs'); if (same || coopWorld()) coopPos(m); else delete coop.ghosts.friend; }
+  else if (t === 'fs'){
+    if (!coopWorld()) return;
+    const sn = coop.fsnap || {}; if (m.st && typeof m.st === 'object'){ sn.st = m.st; sn.sig = String(m.sig || ''); }
+    sn.nx = m.nx; sn.ny = m.ny; sn.pl = typeof m.pl === 'string' ? m.pl.slice(0, 4000) : ''; coop.fsnap = sn; if (!sn.st) return;
+    const V = coop.fview;
+    if (!V || V.sig !== sn.sig || V.NX !== cInt(sn.nx, 4, MAXN) || V.NY !== cInt(sn.ny, 4, MAXN)){ coop.fview = makeView(sn, coop.role === 'host' ? 'guest' : 'host'); if (!coop.visiting) worldDirty = worldDirty || T + .2; }
+    else viewPlots(V, sn.pl);
+  }
+  else if (t === 'fk'){ if (coop.fview && !coop.visiting) viewFolks(coop.fview, m.f); }
+  else if (t === 'wl'){ if (coopWorld()) wildIn(m.a, false); }
+  else if (t === 'wa'){ if (coopWorld()) wildIn(m.a, true); }
   else if (t === 'visit'){
-    if (!coop.met || coop.visiting || coop.awaitHi){ coopSend({ t:'busy' }); return; }
+    if ((!coop.met && !coopWorld()) || coop.visiting || coop.awaitHi){ coopSend({ t:'busy' }); return; }
     coop.hosting = true; coop.ack = 0; coop.dirty = false; coop.sT = 1;
     coopSend({ t:'hi', g: state.grain, c: state.coal, s: sharedPart() });
     toast('Your friend is walking over to visit. What they grow here goes into your barn.'); if (A) chime([72, 76, 79], .07); coopUI();
   }
-  else if (t === 'busy'){ coop.awaitHi = false; coopSay('Your friend is out visiting. Try again in a bit.'); }
+  else if (t === 'busy'){ coop.awaitHi = false; walkBack(); coopSay('Your friend is out visiting. Try again in a bit.'); if (coopWorld()) toast('Your friend is out visiting right now, so their gate is shut. Try again in a bit.'); }
   else if (t === 'hi'){ if (coop.awaitHi){ coop.awaitHi = false; coopAdopt(m); } }
   else if (t === 's'){ if (coop.visiting) coopSnapIn(m); }
   else if (t === 'd'){
@@ -4760,22 +4828,24 @@ function coopData(m){
   }
   else if (t === 'home'){ if (coop.hosting){ coop.hosting = false; delete coop.ghosts.friend; toast('Your friend headed home.'); coopUI(); } }
   else if (t === 'gift'){
-    if (!coop.met) return;
-    const g = cInt(m.g, 0, 50);
-    if (coop.visiting && coop.mine) coop.mine.grain = (coop.mine.grain | 0) + g;
-    else { state.grain += g; save(); setGrain(); }
-    toast(`Your friend sent you ${g} grain down the road.`); if (A) chime([76, 79], .06);
+    if (!coop.met && !coopWorld()) return;
+    const g = cInt(m.g, 0, 50), c = cInt(m.c, 0, 20), how = m.via === 'post' ? 'by cart from the trading post' : 'down the road';
+    if (coop.visiting && coop.mine){ coop.mine.grain = (coop.mine.grain | 0) + g; coop.mine.coal = (coop.mine.coal | 0) + c; }
+    else { state.grain += g; state.coal += c; save(); setGrain(); setCoal(); }
+    toast(g && c ? `Your friend sent you ${g} grain and ${c} coal ${how}.` : c ? `Your friend sent you ${c} coal ${how}.` : `Your friend sent you ${g} grain ${how}.`); if (A) chime([76, 79], .06);
   }
   else if (t === 'full'){ toast('That room already has two farmers.'); coopLeave(); }
 }
 function coopVisit(){
   if (coop.visiting){ coopHome(true); return; }
-  if (!coop.met || coop.hosting || !coop.link || !coop.link.open || coop.awaitHi) return;
+  if ((!coop.met && !coop.walkIn) || coop.hosting || !coop.link || !coop.link.open || coop.awaitHi){ coop.walkIn = false; return; }
   coop.awaitHi = true; coopSend({ t:'visit' }); coopSay('Walking down the road…');
-  setTimeout(() => { if (coop.awaitHi){ coop.awaitHi = false; coopSay('No answer from your friend’s town. Try again.'); } }, 10000);
+  setTimeout(() => { if (coop.awaitHi){ coop.awaitHi = false; walkBack(); coopSay('No answer from your friend’s town. Try again.'); } }, 10000);
 }
 // arriving: take on the friend's farm as it stands, keeping my own farm safe to restore
+function walkBack(){ if (coop.walkIn && coop.lastOut){ trav.gx = coop.lastOut[0]; trav.gy = coop.lastOut[1]; trav.route = []; trav.job = null; jobs.length = 0; placeAgent(trav); } coop.walkIn = false; }
 function coopAdopt(m){
+  const wOff = otherOff(), wIn = coop.walkIn && coopWorld(), wAt = [trav.gx, trav.gy]; coop.myNX = NX; coop.myNY = NY; coop.myPl = plotStr();
   coop.mine = JSON.parse(JSON.stringify(state)); coop.myTrail = state.trail | 0; clearTimeout(saveT); coopGuest = true; coop.visiting = true;
   const s = m.s || {};
   state.upgrades = {}; for (const id in (s.upgrades || {})) if (UPGRADES.some(u => u.id === id)) state.upgrades[id] = true;
@@ -4787,6 +4857,8 @@ function coopAdopt(m){
   state.grain = Math.max(0, m.g | 0); state.coal = Math.max(0, m.c | 0); coop.lastG = state.grain; coop.lastC = state.coal; coop.sent = []; coop.lastShared = JSON.stringify(sharedPart());
   for (const id in state.upgrades) state.told[id] = true;
   setEra(); NX = 0; NY = 0; coopRefresh(-1); travStart(); delete coop.ghosts.friend; coopUI();
+  if (wIn){ trav.gx = wAt[0] - wOff[0]; trav.gy = wAt[1] - wOff[1]; trav.wait = 1; placeAgent(trav); } coop.walkIn = false;
+  if (coopWorld()){ coop.mview = makeView(farmSnap(), coop.role); worldRebuild(true); }
   coopSay('Visiting your friend’s town. Head home from here or the signpost.');
   toast(`You walk down the road into your friend’s town, page ${state.page + 1}. What you grow here goes into their barn.`);
   did('visit');
@@ -4794,9 +4866,12 @@ function coopAdopt(m){
 function coopHome(tell){
   if (!coop.visiting) return;
   if (tell) coopSend({ t:'home' });
+  const wOff = otherOff(), wIn = coop.walkIn && coopWorld(), wAt = [trav.gx, trav.gy];
   const o = coop.mine; for (const k in o) state[k] = o[k];
   coop.visiting = false; coop.mine = null; applyFlavor(); coopGuest = false; coop.sent = []; delete coop.ghosts.friend;
-  viewPage = state.page; setEra(); NX = 0; NY = 0; coopRefresh(-1); travStart(); save(); coopUI();
+  viewPage = state.page; setEra(); NX = 0; NY = 0; coop.mview = null; coopRefresh(-1); travStart(); save(); coopUI();
+  if (wIn){ trav.gx = wAt[0] - wOff[0]; trav.gy = wAt[1] - wOff[1]; trav.wait = 1; placeAgent(trav); } coop.walkIn = false;
+  if (coop.fview || coopWorld()) worldRebuild(true);
   coopSay(coop.link && coop.link.open ? 'Home again. Your towns are neighbors now.' : 'Home again.');
   toast('Back home in your own town.');
 }
@@ -4815,13 +4890,15 @@ function coopGift(){
 }
 function coopLinked(c){
   cdevLog('in', { t: 'link open' }); CDEV.since = Date.now();
-  coop.link = c; coop.friend = null; coop.met = false; coop.stT = 0;
+  coop.link = c; coop.friend = null; coop.met = false; coop.stT = 0; coop.fv = 0;
+  if (coop.role === 'host') coop.wg = makeWg();
   c.on('data', coopData);
   const drop = () => {
     if (coop.link !== c) return;
     cdevLog('err', { t: 'link dropped' });
     coop.link = null; coop.friend = null; coop.met = false; coop.hosting = false; coop.awaitHi = false; delete coop.ghosts.friend;
     if (coop.visiting) coopHome(false);
+    worldDrop();
     toast('Your friend’s connection dropped.');
     if (coop.role === 'guest'){ coop.role = null; try { coop.peer && coop.peer.destroy(); } catch (e) {} coopSay('Disconnected. Join again with the room code.'); }
     else coopSay(`Room ${coop.code} is open. Waiting for your friend to join again.`);
@@ -4865,9 +4942,391 @@ async function coopJoin(){
 function coopLeave(){
   if (coop.visiting) coopHome(true);
   try { coop.peer && coop.peer.destroy(); } catch (e) {}
-  coop.role = null; coop.peer = null; coop.link = null; coop.friend = null; coop.met = false; coop.hosting = false; coop.ghosts = {}; coop.teamTold = false; renderTeam();
+  coop.role = null; coop.peer = null; coop.link = null; coop.friend = null; coop.met = false; coop.hosting = false; coop.ghosts = {}; coop.teamTold = false; renderTeam(); worldDrop();
   coopSay('Not connected.'); coopUI(); save();
 }
+/* ---------------- one shared world: the wild land between the farms ----------------
+   Every farm sits in one world. World tiles count from the host farm's corner; a guest's farm lies
+   a long way east or south (coop.wg). Each player keeps the wild land they opened in their own save
+   (state.wild, in their own farm's tiles: 1 seen, 2 cut). A friend's opened land arrives as world tiles. */
+function wildGen(wx, wy){
+  if (WORLD.roads.has(wkey(wx, wy))) return 'p';
+  if (WORLD.postW && Math.abs(wx - WORLD.postW[0]) <= 1 && Math.abs(wy - WORLD.postW[1]) <= 1) return '.';
+  const X0 = wx + 600, Y0 = wy + 600, lake = vnoise(X0, Y0, 8, 977), wood = vnoise(X0, Y0, 9, 401) * .7 + vnoise(X0, Y0, 4, 433) * .3, r = h2(X0 * 13 + 5, Y0 * 7 + 3);
+  if (lake > .8) return 'o';
+  if (wood > .54) return r < .86 ? 'T' : 'b';
+  if (wood < .3 && r < .3) return 'f';
+  return r < .04 ? 'b' : '.';
+}
+const allSeen = () => WORLD.devAll || (coopWorld() && (me().page | 0) >= 11);
+function wseen(lx, ly){ const a = adOrigin(), v = WORLD.seen.get(wkey(lx + a[0], ly + a[1])); return v || (allSeen() ? 1 : 0); }
+function otherView(){ return coopWorld() ? (coop.visiting ? coop.mview : coop.fview) || null : null; }
+function inOther(lx, ly, back){ const V = otherView(); if (!V) return false; const o = otherOff(), x = lx - o[0], y = ly - o[1], b = back ? V.bd + 1 : 0; return x >= -b && y >= -b && x < V.NX && y < V.NY; }
+function otherVis(lx, ly){ const V = otherView(); if (!V || !V.anyVis) return false; if (V.vis.all) return true; const o = otherOff(); return V.vis.has(wkey(lx - o[0], ly - o[1])); }
+function inMyBack(lx, ly){ const d = backDepth(lx, ly); return d > 0 && d <= backD() + 1 && lx < NX && ly < NY; }
+function laneAt(gx, gy){ if (gx === 4 && gy >= NY) return 'p'; if (gx === 8 && gy < 0) return 'w'; if (gy === 7 && gx >= NX) return 'w'; if (gy === 15 && state.upgrades.railway && NY > 15) return 'R'; return null; }
+function wildTile(lx, ly){
+  if (SWAP || (!WORLD.seen.size && !allSeen())) return null;
+  if (lx >= 0 && ly >= 0 && lx < NX && ly < NY) return null;
+  if (inOther(lx, ly)) return null;
+  const v = wseen(lx, ly); if (!v) return null;
+  const a = adOrigin(), wx = lx + a[0], wy = ly + a[1], road = WORLD.roads.has(wkey(wx, wy));
+  if (inMyBack(lx, ly) || inOther(lx, ly, true)) return road ? 'p' : v === 2 ? '.' : null;
+  const ln = laneAt(lx, ly);
+  if (ln === 'w') return road || v === 2 ? 'B' : 'w';
+  if (ln) return ln;
+  let t = wildGen(wx, wy);
+  if (v === 2) t = t === 'T' || t === 'b' ? '.' : t === 'o' ? 'B' : t;
+  return t;
+}
+const wildCut = (lx, ly) => { const t = !SWAP && (lx < 0 || ly < 0) && wildTile(lx, ly); return t === '.' || t === 'p'; };
+function wideWalk(gx, gy){
+  const V = otherView();
+  if (V && inOther(gx, gy)){
+    if (coop.hosting || coop.awaitHi || !otherVis(gx, gy)) return false;
+    const o = otherOff(), x = gx - o[0], y = gy - o[1];
+    return !!V.grid[y] && WALK_OK.includes(V.grid[y][x]) && !V.blocked.has(x + ',' + y);
+  }
+  const w = wildTile(gx, gy); return !!w && '.fpBR'.includes(w);
+}
+function worldRect(){
+  const bd = backD() + 1; let x0 = -bd, y0 = -bd, x1 = NX, y1 = NY;
+  const V = otherView(); if (V){ const o = otherOff(); x0 = Math.min(x0, o[0] - V.bd - 1); y0 = Math.min(y0, o[1] - V.bd - 1); x1 = Math.max(x1, o[0] + V.NX); y1 = Math.max(y1, o[1] + V.NY); }
+  const a = adOrigin();
+  if (WORLD.bb){ x0 = Math.min(x0, WORLD.bb[0] - a[0] - 2); y0 = Math.min(y0, WORLD.bb[1] - a[1] - 2); x1 = Math.max(x1, WORLD.bb[2] - a[0] + 3); y1 = Math.max(y1, WORLD.bb[3] - a[1] + 3); }
+  if (WORLD.postW){ x0 = Math.min(x0, WORLD.postW[0] - a[0] - 3); y0 = Math.min(y0, WORLD.postW[1] - a[1] - 3); x1 = Math.max(x1, WORLD.postW[0] - a[0] + 4); y1 = Math.max(y1, WORLD.postW[1] - a[1] + 4); }
+  const L = 60; return [Math.max(x0, -L), Math.max(y0, -L), Math.min(x1, NX + L), Math.min(y1, NY + L)];
+}
+const worldExt = () => !!(otherView() || WORLD.bb || WORLD.postW);
+// where the guest's farm sits, made once by the host and kept in the host's save
+function makeWg(){
+  if (state.wg && Number.isFinite(state.wg.x)) return state.wg;
+  const d = Math.random() < .5 ? 'e' : 's', [rx, ry] = reachXY(), along = Math.round(rnd(-8, 14)), far = Math.max(56, (d === 'e' ? rx : ry) + 22);
+  state.wg = d === 'e' ? { x: far, y: along, d } : { x: along, y: far, d }; save(); return state.wg;
+}
+function reachCap(){ // the host's farm stops growing well short of the guest's farm
+  if (!coopWorld() || adRole() !== 'host') return [MAXN, MAXN];
+  const g = coop.wg; return g.d === 'e' ? [Math.max(12, g.x - 6), MAXN] : [MAXN, Math.max(12, g.y - 6)];
+}
+// the trading post sits in the wild between the farms, with a cart road running off to each
+function worldLayout(){
+  WORLD.roads = new Set(); WORLD.postW = null;
+  if (!coopWorld()) return;
+  const g = coop.wg, e = g.d === 'e', D = e ? g.x : g.y, al = e ? g.y : g.x, p = [D - 17, Math.round(al / 2 + 5 + (h2(D, al + 99) * 5 | 0) - 2)];
+  const P = e ? p : [p[1], p[0]]; WORLD.postW = P;
+  const road = (a, b, c) => { // along the main axis from a to b at row c (world coords, main axis first)
+    for (let t = Math.min(a, b); t <= Math.max(a, b); t++) WORLD.roads.add(e ? wkey(t, c) : wkey(c, t)); };
+  const bend = (c0, c1, t) => { for (let c = Math.min(c0, c1); c <= Math.max(c0, c1); c++) WORLD.roads.add(e ? wkey(t, c) : wkey(c, t)); };
+  // toward the host: straight back to the host's edge, then along to the middle of the farm
+  road(D - 21, p[0] - 2, p[1]);
+  // toward the guest: on to a bend, then to the guest's farm edge
+  const gc = al + 5; road(p[0] + 2, D - 13, p[1]); bend(p[1], gc, D - 13); road(D - 13, D - 1, gc);
+}
+function worldSeen(){
+  WORLD.seen = new Map(); const add = (k, v) => { if (v > (WORLD.seen.get(k) || 0)) WORLD.seen.set(k, v); };
+  const mo = myOrigin(), mw = me().wild || {};
+  for (const k in mw){ const i = k.indexOf(','); add(wkey(+k.slice(0, i) + mo[0], +k.slice(i + 1) + mo[1]), mw[k]); }
+  if (coopWorld() && coop.wildW) for (const [k, v] of coop.wildW) add(k, v);
+  let bb = null; for (const k of WORLD.seen.keys()){ const i = k.indexOf(','), x = +k.slice(0, i), y = +k.slice(i + 1); if (!bb) bb = [x, y, x, y]; else { if (x < bb[0]) bb[0] = x; if (y < bb[1]) bb[1] = y; if (x > bb[2]) bb[2] = x; if (y > bb[3]) bb[3] = y; } }
+  WORLD.bb = bb;
+}
+// which tiles of the friend's farm show through, and whether the two farms are joined by open land
+function worldVis(){
+  const V = otherView(); WORLD.met = false; WORLD.gap = 99; if (!V) return;
+  const o = otherOff(), a = adOrigin();
+  const boxD = (x, y, X0, Y0, X1, Y1) => Math.max(X0 - x, x - (X1 - 1), Y0 - y, y - (Y1 - 1), 0);
+  const oD = (x, y) => boxD(x, y, o[0], o[1], o[0] + V.NX, o[1] + V.NY), mD = (x, y) => boxD(x, y, 0, 0, NX, NY);
+  const open = new Set(), seenL = [];
+  for (const k of WORLD.seen.keys()){ const i = k.indexOf(','), lx = +k.slice(0, i) - a[0], ly = +k.slice(i + 1) - a[1]; seenL.push([lx, ly]); const t = wildTile(lx, ly); if (t && '.fpBR'.includes(t)) open.add(wkey(lx, ly)); }
+  // the gap: the shortest straight-line distance from my farm, or open land joined to it, to the friend's farm
+  let gap = Math.max(0, Math.min(oD(0, 0), oD(NX - 1, 0), oD(0, NY - 1), oD(NX - 1, NY - 1), oD(Math.min(NX - 1, Math.max(0, o[0])), Math.min(NY - 1, Math.max(0, o[1]))) ) - 1);
+  // the open land joined to each farm; where the two come within a few trees of each other, the neighbors clear the rest
+  const region = near => { const q = [], seen = new Set(); for (const k of open){ const i = k.indexOf(','), x = +k.slice(0, i), y = +k.slice(i + 1); if (near(x, y) <= 1){ q.push([x, y]); seen.add(k); } }
+    for (let h = 0; h < q.length; h++){ const [x, y] = q[h]; for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const k = wkey(x + dx, y + dy); if (open.has(k) && !seen.has(k)){ seen.add(k); q.push([x + dx, y + dy]); } } } return q; };
+  const R1 = region(mD), R2 = region(oD), R2s = new Set(R2.map(([x, y]) => wkey(x, y)));
+  const ring = (X0, Y0, X1, Y1, f) => { for (let x = X0 - 1; x <= X1; x++){ f(x, Y0 - 1); f(x, Y1); } for (let y = Y0; y < Y1; y++){ f(X0 - 1, y); f(X1, y); } };
+  ring(o[0], o[1], o[0] + V.NX, o[1] + V.NY, (x, y) => R2s.add(wkey(x, y)));
+  const R1p = R1.slice(); ring(0, 0, NX, NY, (x, y) => R1p.push([x, y]));
+  for (const [x, y] of R1) gap = Math.min(gap, Math.max(0, oD(x, y) - 1));
+  for (const [x, y] of R2) gap = Math.min(gap, Math.max(0, mD(x, y) - 1));
+  let pair = null;
+  for (const [x, y] of R1p){ if (R2s.has(wkey(x, y)) && R1.length && open.has(wkey(x, y))){ gap = 0; pair = null; break; } for (let r = 1; r <= 4 && (!pair || r <= pair[2]); r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === r && R2s.has(wkey(x + dx, y + dy))){ gap = Math.min(gap, r - 1); if (!pair || r < pair[2]) pair = [[x, y], [x + dx, y + dy], r]; } }
+  if (pair && gap > 0 && !SWAP){
+    const m = me(); if (!m.wild) m.wild = {}; const mo = myOrigin(), add = [], [[x0, y0], [x1, y1]] = pair;
+    const cut = (x, y) => { if (x >= 0 && y >= 0 && x < NX && y < NY) return; const k = wkey(x + a[0] - mo[0], y + a[1] - mo[1]); if (m.wild[k] !== 2){ m.wild[k] = 2; add.push([x + a[0] - mo[0], y + a[1] - mo[1], 2]); } };
+    for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) cut(x, y0);
+    for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) cut(x1, y);
+    if (add.length){ if (!coop.visiting) save(); wildSend(add); worldDirty = T + .4; toast('Only a few trees stood between the two trails. The neighbors cleared them, and the way through is open!'); }
+  }
+  WORLD.gap = allSeen() ? 0 : gap; WORLD.met = WORLD.gap <= 0;
+  V.vis = new Set(); V.vis.all = WORLD.met || coop.visiting;
+  if (!V.vis.all){
+    const R = 5, mark = (x, y) => { for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++){ const ox = x + dx - o[0], oy = y + dy - o[1]; if (ox >= -V.bd - 1 && oy >= -V.bd - 1 && ox < V.NX && oy < V.NY) V.vis.add(wkey(ox, oy)); } };
+    for (const [x, y] of seenL) if (oD(x, y) <= R + 1) mark(x, y);
+    if (gap <= R) for (let y = -1; y <= NY; y++) for (let x = -1; x <= NX; x++) if ((x < 0 || y < 0 || x >= NX || y >= NY) && oD(x, y) <= R) mark(x, y);
+  }
+  V.anyVis = V.vis.all || V.vis.size > 0;
+}
+let worldDirty = 0;
+function worldRebuild(render){
+  worldLayout(); worldSeen(); worldVis(); WORLD.ver++;
+  if (trav.on && !trav.inside){ const x = Math.floor(trav.gx), y = Math.floor(trav.gy); if (!(x >= 0 && y >= 0 && x < NX && y < NY)){ WALKER = trav; const ok = walkable(x, y); WALKER = null; if (!ok) travStart(); } }
+  if (coopWorld()){ const was = coop.met; coop.met = WORLD.met; if (!was && coop.met) worldMetNow(); coopUI(); }
+  if (render){ if (cv.clientWidth) resize(); }
+}
+function worldMetNow(){
+  const V = otherView(); if (!V) return;
+  if (A) chime([67, 72, 76, 79, 84], .1);
+  const o = otherOff(), [x, y] = ctr(o[0] + 3, o[1] + 2); burst(x, y - 8, 18, 'spark');
+  if (!coop.metOnce){ coop.metOnce = true; addGrain(5, trav.x, trav.y - 14); toast('You found a way through to your friend’s farm! Walk over to visit, or send gifts from Settings and the trading post.'); }
+}
+// views of a farm that isn't the one you're standing on, drawn with that farm's own rules
+function viewState(s){
+  const st = { levels:{ music:.5, nature:.4, water:.3, effects:.4, magic:.5 }, upgrades:{}, beats:{}, finds:{}, chopped:[], page:0, grow:{ e:0, s:0 }, place:{}, torn:{}, rebuilt:{}, backCut:0, lampOff:{}, queued:[], graves:[], dead:0, hints:{}, told:{}, errands:{}, team:{}, flavor:'a', picks:0, trail:0, all:true, grain:0, coal:0, tone:0, wild:{}, deco:{} };
+  if (!s || typeof s !== 'object') return st;
+  for (const id in (s.upgrades || {})) if (UPGRADES.some(u => u.id === id)) st.upgrades[id] = true;
+  for (const id in (s.beats || {})) if (BEATS.some(x => x.id === id)) st.beats[id] = true;
+  for (const id in (s.finds || {})) if (FINDS.some(f => f.id === id)) st.finds[id] = true;
+  st.chopped = Array.isArray(s.chopped) ? s.chopped.filter(k => typeof k === 'string' && /^\d{1,3},\d{1,3}$/.test(k)).slice(0, 3000) : [];
+  st.page = cInt(s.page, 0, PAGES.length - 1); st.grow = { e: cInt(s.grow && s.grow.e, 0, MAXN), s: cInt(s.grow && s.grow.s, 0, MAXN) };
+  st.backCut = cInt(s.backCut, 0, 10); st.dead = cInt(s.dead, 0, 50);
+  for (const k of ['torn', 'rebuilt', 'lampOff']) if (s[k] && typeof s[k] === 'object') for (const id in s[k]) if (s[k][id] === true && id.length < 24) st[k][id] = true;
+  if (s.place && typeof s.place === 'object') for (const id in s.place){ const v = s.place[id]; if (MOVABLE.has(id) && Array.isArray(v) && v.length === 2) st.place[id] = [cInt(v[0], -120, 120), cInt(v[1], -120, 120)]; }
+  if (s.deco && typeof s.deco === 'object') for (const k in s.deco){ const v = s.deco[k]; if (/^\d{1,3},\d{1,3}$/.test(k) && typeof v === 'string' && v.length < 12) st.deco[k] = v; }
+  if (Array.isArray(s.graves)) st.graves = s.graves.slice(0, 30).filter(g => g && Number.isFinite(g.gx) && Number.isFinite(g.gy)).map(g => ({ gx: g.gx | 0, gy: g.gy | 0, n: String(g.n || 'A neighbor').slice(0, 20) }));
+  return st;
+}
+function withView(V, fn){
+  if (SWAP) return fn();
+  const o = otherOff() || [0, 0];
+  const sv = [state, grid, plots, blocked, objects, SITES, EXTRA_BLOCK, SHOW, CLEAR_FOR, NX, NY, N, ROT, folks, animals, raise, fellSkip, OX, OY, chimney, cotLights, factChim];
+  state = V.st; grid = V.grid; plots = V.plots; blocked = V.blocked; objects = V.objects; SITES = V.SITES; EXTRA_BLOCK = V.EXTRA; SHOW = V.SHOW; CLEAR_FOR = V.CLEAR;
+  NX = V.NX; NY = V.NY; N = Math.max(NX, NY); ROT = V.ROT; folks = V.folks; animals = V.animals; raise = null; fellSkip = V.fellSkip;
+  OX += (o[0] - o[1]) * 12; OY += (o[0] + o[1]) * 6; SWAP = V;
+  try { return fn(); }
+  finally {
+    V.grid = grid; V.objects = objects; V.ROT = ROT; V.fellSkip = fellSkip;
+    [state, grid, plots, blocked, objects, SITES, EXTRA_BLOCK, SHOW, CLEAR_FOR, NX, NY, N, ROT, folks, animals, raise, fellSkip, OX, OY, chimney, cotLights, factChim] = sv; SWAP = null;
+  }
+}
+function makeView(snap, role){
+  const cp = o => JSON.parse(JSON.stringify(o));
+  const V = { st: viewState(snap.st), NX: cInt(snap.nx, 4, MAXN), NY: cInt(snap.ny, 4, MAXN), grid: [], plots: new Map(), blocked: new Set(), objects: [], SITES: cp(SITES0), EXTRA: cp(EXTRA0), SHOW: cp(SHOW0), CLEAR: cp(CLEAR0), folks: [], animals: [], ROT: 0, fellSkip: new Set(), role, vis: new Set(), anyVis: false, sig: String(snap.sig || ''), fk: [] };
+  V.bd = BACK_AT[V.st.page] | 0;
+  withView(V, () => { applyPlaces(); buildMap(); ROT = rotStage(); buildObjects(); try { syncActors(); } catch (e) {} folks.length = 0; });
+  viewPlots(V, snap.pl);
+  return V;
+}
+function plotOrder(P){ return [...P.values()].sort((p, q) => p.gy - q.gy || p.gx - q.gx); }
+function plotStr(){ return plotOrder(plots).map(p => Math.max(0, Math.min(9, Math.floor(p.p * 9)))).join(''); }
+function viewPlots(V, s){ if (typeof s !== 'string') return; const L = plotOrder(V.plots); if (L.length !== s.length) return; L.forEach((p, i) => { const d = +s[i] || 0; p.p = d >= 9 ? 1 : d / 9; }); }
+function viewFolks(V, list){
+  if (!Array.isArray(list)) return;
+  const L = list.slice(0, 16);
+  while (V.folks.length > L.length) V.folks.pop();
+  L.forEach((f, i) => {
+    if (!Array.isArray(f)) return;
+    let w = V.folks[i];
+    if (!w){ w = V.folks[i] = { kind:'neighbor', gx: (+f[0] || 0) / 10, gy: (+f[1] || 0) / 10, route:[], x:0, y:0, k:0, t: Math.random() * 3, step:false, pal: FOLK_PALS[0] }; }
+    w.tx = (+f[0] || 0) / 10; w.ty = (+f[1] || 0) / 10; w.pal = FOLK_PALS[cInt(f[2], 0, FOLK_PALS.length - 1)]; w.scaredT = f[3] ? T + .5 : 0;
+  });
+}
+function farmSnap(){
+  const src = coop.visiting && coop.mine ? coop.mine : state;
+  const st = { upgrades: src.upgrades, beats: src.beats, finds: src.finds, chopped: src.chopped, page: src.page, grow: src.grow, place: src.place, torn: src.torn, rebuilt: src.rebuilt, backCut: src.backCut, lampOff: src.lampOff, graves: src.graves, dead: src.dead, deco: src.deco || {} };
+  const nx = coop.visiting ? coop.myNX : NX, ny = coop.visiting ? coop.myNY : NY;
+  const raw = JSON.stringify(st) + '|' + nx + '|' + ny; let h = 0; for (let i = 0; i < raw.length; i++) h = (Math.imul(h, 31) + raw.charCodeAt(i)) | 0;
+  return { st, nx, ny, pl: coop.visiting ? (coop.myPl || '') : plotStr(), sig: String(h) };
+}
+// what happens each frame out in the world
+function worldTick(dt){
+  // the other farm's chickens, sheep and neighbors keep moving
+  const V = otherView();
+  if (V && V.anyVis) withView(V, () => {
+    for (const a of animals) animalTick(a, dt);
+    for (const w of folks){
+      const dx = w.tx - w.gx, dy = w.ty - w.gy, d = Math.hypot(dx, dy);
+      if (d > 4){ w.gx = w.tx; w.gy = w.ty; } else if (d > .01){ const s = Math.min(1, dt * 4); w.gx += dx * s; w.gy += dy * s; }
+      w.t += dt; const [x, y] = ctr(w.gx - .5, w.gy - .5); w.x = x; w.y = y; w.k = w.gx + w.gy - 1; w.step = d > .05 && Math.floor(w.t * 5) % 2 === 0;
+    }
+  });
+  fellTick(dt); roadTick();
+  if (coopWorld() && trav.on && !trav.inside && !coop.awaitHi){
+    const fx = Math.floor(trav.gx), fy = Math.floor(trav.gy), inO = inOther(fx, fy);
+    if (!inO) coop.lastOut = [trav.gx, trav.gy];
+    if (inO && !coop.visiting && !coop.hosting){ coop.walkIn = true; coopVisit(); }
+    else if (inO && coop.visiting){ coop.walkIn = true; coopHome(true); }
+  }
+  if (worldDirty && T > worldDirty){ worldDirty = 0; worldRebuild(true); }
+  // hints: smoke from the friend's chimney rises over the fog once you're getting close
+  if (V && !WORLD.met){
+    WORLD.smT = (WORLD.smT || 0) - dt;
+    if (WORLD.smT <= 0 && WORLD.gap <= 26){ WORLD.smT = WORLD.gap <= 14 ? .35 : .9; const o = otherOff(), [sx, sy] = ctr(o[0] + 3, o[1] + 1.5); spawn({ kind:'smoke', x: sx + rnd(-2, 2), y: sy - 26, vx: rnd(1, 4), vy: rnd(-9, -5), life: 4, max: 4 }); }
+  }
+}
+// cutting a grove a ways out into the wild instead of lifting the next row of cloud
+// which way a grove can be felled: the host along its land arrows, the friend who joined back toward the host's farm
+function fellDirs(){
+  if (!coopWorld() || coopGuest || !(state.picks > 0) || WORLD.fell) return [];
+  if (coop.role === 'guest') return [coop.wg.d === 'e' ? 'w' : 'n'];
+  return ['e', 's'];
+}
+function axeAt(dir){ return dir === 'e' ? ctr(NX - .7, NY * .5 + 1.5) : dir === 's' ? ctr(NX * .5 + 1.5, NY - .7) : dir === 'w' ? ctr(-.3, NY * .5 + 1) : ctr(NX * .5 + 1, -.3); }
+function fellGrove(dir){
+  if (!fellDirs().includes(dir)) return false;
+  const m = state; if (!m.wild) m.wild = {}; if (!m.wildEnds) m.wildEnds = {};
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v)), H = dir === 'e' || dir === 'w', sg = dir === 'e' || dir === 's' ? 1 : -1;
+  const row = H ? cl(Math.floor(trav.gy), 1, NY - 2) : cl(Math.floor(trav.gx), 1, NX - 2);
+  let [cx, cy] = m.wildEnds[dir] || (dir === 'e' ? [NX, row] : dir === 's' ? [row, NY] : dir === 'w' ? [-1, row] : [row, -1]);
+  if (dir === 'e' && cx < NX) cx = NX; if (dir === 's' && cy < NY) cy = NY;
+  const tiles = [];
+  for (let i = 0; i < 12; i++){
+    if (i && i % 4 === 0){ const w = (h2(cx * 7 + i, cy * 3 + 11) * 3 | 0) - 1; if (H) cy += w; else cx += w; }
+    for (let w = -2; w <= 2; w++) tiles.push([H ? cx : cx + w, H ? cy + w : cy, Math.abs(w) <= 1 ? 2 : 1, i]);
+    if (H) cx += sg; else cy += sg;
+  }
+  for (let w = -3; w <= 3; w++) for (let k = 0; k < 2; k++) tiles.push([H ? cx + k * sg : cx + w, H ? cy + w : cy + k * sg, 1, 12]);
+  m.wildEnds[dir] = [cx, cy];
+  state.picks--; save(); pickIdle = 0;
+  WORLD.fell = { tiles, t0: T, dir, n: 0 };
+  const t0 = tiles[0]; routeNear(trav, cl(t0[0], 0, NX - 1), cl(t0[1], 0, NY - 1));
+  const way = { e:'east', s:'south', w:'west', n:'north' }[dir];
+  toast(`The traveler and the neighbors fell a grove a long way ${way}. A trail opens into the wild.`);
+  if (A) chime([67, 74], .07); did('grove'); coopUI();
+  return true;
+}
+function fellTick(dt){
+  const F = WORLD.fell; if (!F) return;
+  const step = Math.min(13, Math.floor((T - F.t0) / .35));
+  while (F.n <= step && F.n <= 12){
+    for (const [gx, gy, , i] of F.tiles) if (i === F.n){ const [x, y] = ctr(gx, gy); if (Math.random() < .5) for (let k = 0; k < 3; k++) spawn({ kind:'leaf', x: x + rnd(-8, 8), y: y - rnd(8, 22), vx: rnd(-6, 6), vy: rnd(2, 8), life: 1.6, max: 1.6, s: Math.random() * 6, c: '#9cc25a' }); }
+    if (A && F.n % 2 === 0) chopSnd();
+    F.n++;
+  }
+  if (F.n > 12 && T - F.t0 > 4.6){
+    WORLD.fell = null; const m = state, add = [];
+    if (!m.wild) m.wild = {};
+    for (const [gx, gy, lv] of F.tiles){ if (gx >= 0 && gy >= 0 && gx < NX && gy < NY) continue; const k = wkey(gx, gy); if ((m.wild[k] || 0) < lv){ m.wild[k] = lv; add.push([gx, gy, lv]); } }
+    save(); fellSnd(); wildSend(add); worldRebuild(true);
+    for (const [gx, gy, lv] of F.tiles) if (lv === 2 && Math.random() < .3){ const [x, y] = ctr(gx, gy); spawn({ kind:'dust', x, y: y - 6, vx: rnd(-10, 10), vy: rnd(-20, -6), life: 1, max: 1 }); }
+  }
+}
+function wildSend(add){ if (!coopWorld() || !add.length) return; const mo = myOrigin(); coopSend({ t:'wl', a: add.slice(0, 400).map(([x, y, v]) => [x + mo[0], y + mo[1], v]) }); }
+function wildAll(){ if (!coopWorld()) return; const mo = myOrigin(), mw = me().wild || {}, a = []; for (const k in mw){ const i = k.indexOf(','); a.push([+k.slice(0, i) + mo[0], +k.slice(i + 1) + mo[1], mw[k]]); } coopSend({ t:'wa', a: a.slice(0, 3000) }); }
+function wildIn(list, all){
+  if (!Array.isArray(list)) return; if (!coop.wildW || all) coop.wildW = new Map();
+  for (const e of list.slice(0, 3000)) if (Array.isArray(e)){ const x = cInt(e[0], -900, 900), y = cInt(e[1], -900, 900), v = cInt(e[2], 1, 2), k = wkey(x, y); if (v > (coop.wildW.get(k) || 0)) coop.wildW.set(k, v); }
+  worldDirty = T + .3;
+}
+// following a cart road opens the land just ahead of you
+let roadAt = 0;
+function roadTick(){
+  if (!WORLD.roads.size || !trav.on || T < roadAt) return; roadAt = T + .5;
+  const a = adOrigin(), wx = Math.floor(trav.gx) + a[0], wy = Math.floor(trav.gy) + a[1];
+  const onRoad = WORLD.roads.has(wkey(wx, wy)), nearPost = WORLD.postW && Math.max(Math.abs(wx - WORLD.postW[0]), Math.abs(wy - WORLD.postW[1])) <= 3;
+  if (!onRoad && !nearPost) return;
+  const m = me(); if (!m.wild) m.wild = {}; const mo = myOrigin(), add = [];
+  const put = (x, y, v) => { const lx = x - mo[0], ly = y - mo[1], k = wkey(lx, ly); if ((m.wild[k] || 0) < v){ m.wild[k] = v; add.push([lx, ly, v]); } };
+  for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++){ const x = wx + dx, y = wy + dy; if (WORLD.roads.has(wkey(x, y))){ put(x, y, 2); for (const [ex, ey] of [[1,0],[-1,0],[0,1],[0,-1]]) put(x + ex, y + ey, 1); } }
+  if (WORLD.postW && nearPost){ for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) put(WORLD.postW[0] + dx, WORLD.postW[1] + dy, Math.abs(dx) <= 1 && Math.abs(dy) <= 1 ? 2 : 1); if (!m.told || !m.told.post){ if (m.told) m.told.post = true; toast('A trading post! Cart roads run off both ways. Follow one and the land opens ahead of you. Tap the post to trade.'); if (A) chime([72, 76, 79], .07); } }
+  if (add.length){ if (!coop.visiting) save(); wildSend(add); worldSeen(); if (!worldDirty) worldDirty = T + 1.2; }
+}
+
+// the wild land's own trees, brush, flowers and lilies, and the trading post
+function worldObjects(){
+  if (SWAP || (!WORLD.seen.size && !allSeen() && !WORLD.postW)) return;
+  const a = adOrigin(), add = (lx, ly) => {
+    const t = wildTile(lx, ly); if (!t) return;
+    const wx = lx + a[0], wy = ly + a[1], k = lx + ly + lx * .01;
+    if (t === 'T') objects.push({ k, type:'tree', gx: lx, gy: ly, seed: h2(wx * 3 + 600, wy) });
+    else if (t === 'f') objects.push({ k, type:'flowers', gx: lx, gy: ly });
+    else if (t === 'b') objects.push({ k, type:'brush', gx: lx, gy: ly });
+    else if (t === 'o' && h2(wx, wy) < .5) objects.push({ k: k - .5, type:'lily', gx: lx, gy: ly });
+  };
+  if (allSeen()){ const R = worldRect(); for (let y = R[1]; y < R[3]; y++) for (let x = R[0]; x < R[2]; x++) if (x < 0 || y < 0 || x >= NX || y >= NY) add(x, y); }
+  else for (const k of WORLD.seen.keys()){ const i = k.indexOf(','); add(+k.slice(0, i) - a[0], +k.slice(i + 1) - a[1]); }
+  if (WORLD.postW){ const lx = WORLD.postW[0] - a[0], ly = WORLD.postW[1] - a[1]; if (wseen(lx, ly)) objects.push({ k: lx + ly + .5, type:'tpost', gx: lx, gy: ly }); }
+}
+function postFlag(x, y, h){ rect(x, y - h, 1, h, '#6b4a30'); const w = Math.round(Math.sin(T * 3) * 1.5); poly([[x + 1, y - h], [x + 9, y - h + 2 + w], [x + 1, y - h + 5]], '#e0b13a'); px(x, y - h - 1, '#ffe38a'); }
+function tradePost(gx, gy){
+  const [cx, cy] = ctr(gx, gy);
+  rect(cx - 12, cy + 1, 25, 2, 'rgba(8,20,10,.28)');
+  rect(cx - 10, cy - 8, 20, 8, '#8a6440'); rect(cx - 10, cy - 8, 20, 2, '#b08452'); rect(cx - 10, cy - 1, 20, 1, '#5c3f26');
+  rect(cx - 10, cy - 20, 2, 12, '#5c3f26'); rect(cx + 8, cy - 20, 2, 12, '#5c3f26');
+  for (let i = 0; i < 6; i++) rect(cx - 11 + i * 4, cy - 23, 4, 4, i % 2 ? '#f0e6d0' : '#c0503c');
+  rect(cx - 11, cy - 19, 24, 1, 'rgba(8,20,10,.3)');
+  rect(cx - 7, cy - 12, 4, 4, '#c9a46a'); rect(cx + 2, cy - 12, 5, 4, '#d8b04a'); px(cx - 6, cy - 11, '#7a5232'); px(cx + 4, cy - 11, '#f4d27a');
+  postFlag(cx + 11, cy - 6, 22);
+}
+// from far off: a flag on a tall pole above the treetops, where the cart roads meet
+function postHint(){
+  if (!coopWorld() || !WORLD.postW || WORLD.met || WORLD.gap > 34) return;
+  const a = adOrigin(), lx = WORLD.postW[0] - a[0], ly = WORLD.postW[1] - a[1]; if (wseen(lx, ly)) return;
+  const [x, y] = ctr(lx, ly); b.globalAlpha = .85; postFlag(x, y - 6, 34); b.globalAlpha = 1;
+}
+function postTap(bx, by){
+  if (!coopWorld() || !WORLD.postW) return false;
+  const a = adOrigin(), lx = WORLD.postW[0] - a[0], ly = WORLD.postW[1] - a[1]; if (!wseen(lx, ly)) return false;
+  const [x, y] = ctr(lx, ly); if (Math.hypot(bx - x, by - (y - 10)) > 16) return false;
+  ask('The trading post', 'A stall where the cart roads meet. Whatever you leave here rides the next cart to your friend’s farm.', [
+    { label: 'Send 5 grain', fn: () => postSend(5, 0) },
+    { label: 'Send 10 grain', fn: () => postSend(10, 0) },
+    ...(state.coal >= 2 ? [{ label: 'Send 2 coal', fn: () => postSend(0, 2) }] : []),
+    { label: 'Never mind', quiet: true }]);
+  return true;
+}
+function postSend(g, c){
+  if (coop.visiting){ toast('Head home first. The cart takes goods from your own barn.'); return; }
+  if (state.grain < g){ toast(`You need ${g} grain in the barn.`); return; }
+  if (state.coal < c){ toast(`You need ${c} coal.`); return; }
+  state.grain -= g; state.coal -= c; save(); setGrain(); setCoal();
+  coopSend({ t:'gift', g, c, via:'post' });
+  toast(g ? `You leave ${g} grain at the trading post. The cart takes it to your friend.` : `You leave ${c} coal at the trading post. The cart takes it to your friend.`);
+  if (A) chime([72, 76], .06); did('gift');
+}
+function axeIcon(x, y){
+  rect(x - 1, y - 7, 2, 14, '#7a5232'); rect(x, y - 7, 1, 14, '#a8804c');
+  poly([[x + 1, y - 7], [x + 7, y - 9], [x + 8, y - 4], [x + 1, y - 3]], '#c9ccd0'); line([x + 7, y - 9], [x + 8, y - 4], '#f4f6f8'); rect(x - 2, y - 8, 4, 2, '#5c3f26');
+}
+function axeArrows(){
+  for (const d of fellDirs()){ const [x, y] = axeAt(d), cy = y - 8 + Math.round(Math.sin(T * 3 + 1) * 1.5); glow(x, cy, 16, 'rgba(255,214,110,.3)'); axeIcon(x, cy); }
+}
+function axeTap(bx, by){
+  for (const d of fellDirs()){ const [x, y] = axeAt(d); if (Math.hypot(bx - x, by - (y - 8)) < 11){ fellGrove(d); return true; } }
+  return false;
+}
+// the friend's farm drawn into the same world, with its own buildings, crops, animals and neighbors
+function drawOther(V, of, sway, mus, fx, nat, vis, whole, tiny){
+  withView(V, () => {
+    const show = (x, y) => otherVis(x + of[0], y + of[1]);
+    const acts = [...folks.map(a => ({ k: a.k, a, walker: true })), ...animals.map(a => ({ k: a.k, a, animal: true }))].sort((p, q) => p.k - q.k); let ai = 0;
+    const actor = e => { if (show(Math.floor(e.a.gx), Math.floor(e.a.gy))) drawActor(e); };
+    for (const o of objects){
+      while (ai < acts.length && acts[ai].k < o.k) actor(acts[ai++]);
+      if (o.type === 'find') continue;
+      if (o.gx !== undefined){
+        if (o.gx < 0 || o.gy < 0 || o.gx >= NX || o.gy >= NY || !show(o.gx, o.gy)) continue;
+        if (!whole){ const q = ctr(o.gx, o.gy); if (!vis(q[0], q[1], o.type === 'struct' ? 120 : 60)) continue; }
+      } else if (o.type === 'cottage' ? !show(3, 2) : !V.vis.all) continue;
+      if (tiny && (o.type === 'flowers' || o.type === 'lily' || o.type === 'junk')) continue;
+      drawOne(o, sway, mus, fx, nat);
+      if (o.type === 'cottage') V.chim = chimney.slice();
+    }
+    while (ai < acts.length) actor(acts[ai++]);
+  });
+}
+function worldLinked(){
+  if (!coopWorld()) return;
+  coop.fsAll = true; coop.fsSig = ''; coop.fview = null; coop.fsnap = null; coop.wildW = new Map(); coop.metOnce = false;
+  wildAll(); worldRebuild(true);
+  const way = coop.role === 'host' ? (coop.wg.d === 'e' ? 'east' : 'south') : (coop.wg.d === 'e' ? 'west' : 'north');
+  toast(`Your friend’s farm is out there somewhere ${way}, past the fog. Clear land that way or fell a grove with the axe, and watch for chimney smoke.`);
+}
+function worldDrop(){
+  coop.fv = 0; coop.fview = null; coop.mview = null; coop.wildW = null; coop.fsnap = null; if (coop.role !== 'host') coop.wg = null;
+  WORLD.fell = null; worldRebuild(true);
+}
+
 coopEl.host.addEventListener('click', () => coopHost(0));
 coopEl.join.addEventListener('click', coopJoin);
 coopEl.leave.addEventListener('click', coopLeave);
@@ -4876,7 +5335,7 @@ coopEl.gift.addEventListener('click', coopGift);
 coopEl.code.addEventListener('keydown', e => { if (e.key === 'Enter') coopJoin(); });
 window.addEventListener('beforeunload', () => { if (coop.visiting) coopHome(false); try { coop.peer && coop.peer.destroy(); } catch (e) {} });
 window.addEventListener('resize', resize);
-resize(); syncActors();
+worldRebuild(false); resize(); syncActors();
 if (state.introSeen){ travStart(); rabbitAt = 10; checkPage(); if (!state.told.walk){ state.told.walk = true; save(); setTimeout(() => toast('New: tap anywhere and the traveler walks over to help. Tap ripe crops to harvest.'), 2500); } }
 let lastT = performance.now();
 function qBeat(){
@@ -5950,9 +6409,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 5.6, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 6.0, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 5.6' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 6.0' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
