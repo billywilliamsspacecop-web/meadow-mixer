@@ -393,7 +393,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 7.1</p>
+    <p class="tver">Version 7.1.1</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -3996,14 +3996,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 7.1 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 7.1.1 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 7.1, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 7.1.1, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -4464,7 +4464,16 @@ function fCheck(){
   if (!ok){ f.why = 'that would cut a field off from the path.'; return; }
   f.ok = true;
 }
-function fplaceSet(gx, gy){ if (!fplace) return; fplace.gx = gx; fplace.gy = gy; fCheck(); placeUI(); }
+function fplaceSet(gx, gy, aim){ if (!fplace) return; fplace.gx = gx; fplace.gy = gy; fCheck(); placeUI(); if (aim) aimPlace(gx + .5, gy + .5); }
+// while placing, the camera sits on the outline and stays there
+const placeFocus = { x: 0, y: 0, focus: true };
+function aimPlace(gx, gy){ const [cx, cy] = ctr(gx, gy); placeFocus.x = cx; placeFocus.y = cy - 6; cam.follow = placeFocus; cam.tz = Math.max(cam.z, 2.4); cam.rate = 2.2; showUntil = 0; setFollowBtn(); }
+// a bouncing arrow over whatever is being placed, so it can't be missed
+function placeArrow(cx, cy, ok){
+  const col = ok ? '#e8ffb8' : '#ffb09a', dk = ok ? '#3a6a1a' : '#7a2a14', y0 = Math.round(cy - 34 - Math.abs(Math.sin(T * 4)) * 6);
+  rect(cx - 2, y0 - 9, 5, 9, dk); rect(cx - 1, y0 - 8, 3, 8, col);
+  for (let i = 0; i < 5; i++){ rect(cx - 5 + i, y0 + i, 11 - 2 * i, 1, dk); if (i < 4) rect(cx - 4 + i, y0 + i, 9 - 2 * i, 1, col); }
+}
 function fplaceStart(id, move){
   decoMode = null; decoUI(); placing = null;
   state.deco = state.deco || {}; state.farm = state.farm || { nf: 0, ne: 0 };
@@ -4472,12 +4481,13 @@ function fplaceStart(id, move){
   if (move){ fplace.move = move; fplace.shape = move.tiles.map(([x, y]) => [x - move.ax, y - move.ay]); fplace.vals = move.tiles.map(t => t[2]); fplace.gx = move.ax; fplace.gy = move.ay; fCheck(); }
   else { let got = null; for (const cand of farmSpot(id).slice(0, 24)){ fplace.gx = cand[0][0]; fplace.gy = cand[0][1]; fCheck(); if (fplace.ok){ got = cand; break; } } if (!got){ fplace.gx = trav.gx | 0; fplace.gy = trav.gy | 0; fCheck(); } }
   settingsEl.hidden = true; syncPressed(); resize();
-  const [cx, cy] = ctr(fplace.gx + .5, fplace.gy + .5); cam.follow = null; cam.tx = cx - OX; cam.ty = cy - OY - 30; cam.rate = 2; setFollowBtn();
+  { const t = fTiles(), mx = t.reduce((a, q) => a + q[0], 0) / t.length, my = t.reduce((a, q) => a + q[1], 0) / t.length; aimPlace(mx + .5, my + .5); }
   placeUI();
   if (!state.told.fplace){ state.told.fplace = true; save(); toast('Tap the map or drag the outline to choose the spot, then press Build here.'); }
 }
+function unaim(){ if (cam.follow === placeFocus){ cam.follow = null; cam.tx = placeFocus.x - OX; cam.ty = placeFocus.y - OY; setFollowBtn(); } }
 function fplaceDone(go){
-  const f = fplace; if (!f) return;
+  const f = fplace; if (!f) return; unaim();
   if (!go){
     fplace = null;
     placeUI(); if (go !== null) toast(f.move ? 'Left where it was.' : 'Nothing built.'); return;
@@ -4513,6 +4523,7 @@ function fGhost(){
   if (!fplace) return; const col = fplace.ok ? '#b8ff7a' : '#ff6a4a', tiles = fTiles();
   b.globalAlpha = .4 + .15 * Math.sin(T * 5); for (const [x, y] of tiles){ const [sx, sy] = isoP(x, y); diamond(sx, sy, col); } b.globalAlpha = 1;
   for (const [x, y] of tiles){ const [sx, sy] = isoP(x, y), t = [sx, sy], r = [sx + 12, sy + 6], d = [sx, sy + 12], l = [sx - 12, sy + 6]; line(t, r, col); line(r, d, col); line(d, l, col); line(l, t, col); }
+  { const mx = tiles.reduce((a, q) => a + q[0], 0) / tiles.length, my = tiles.reduce((a, q) => a + q[1], 0) / tiles.length, [cx, cy] = ctr(mx + .5, my + .5); placeArrow(Math.round(cx), Math.round(cy), fplace.ok); }
 }
 function fDragHit(bx, by){ if (!fplace) return false; return fTiles().some(([x, y]) => { const [cx, cy] = ctr(x, y); return Math.hypot(bx - cx, by - cy) < 16; }); }
 function farmBuy(id){
@@ -4752,7 +4763,7 @@ function renderJournal(){
   note.hidden = !(done && (p < state.page || p === PAGES.length - 1));
   { const eb = document.getElementById('endBtn'); if (eb) eb.hidden = !(done && p === PAGES.length - 1); }
   note.textContent = p === PAGES.length - 1 ? 'You filled the whole Journal. The town keeps humming, and the radio is yours to play.' : 'This chapter is complete.';
-  if (!done && p === state.page && !coopGuest){ const left = pageBeats(p).filter(x => !state.beats[x.id]).length + pageErr(p).filter(e => state.errands[e.id] !== true).length + pageUps(p).filter(u => !state.upgrades[u.id]).length; note.hidden = false; note.textContent = `${left} left on this page before you can turn it.`; }
+  if (!done && p === state.page && !coopGuest){ const left = pageBeats(p).filter(x => !state.beats[x.id]).length + pageErr(p).filter(e => state.errands[e.id] !== true).length + pageUps(p).filter(u => !state.upgrades[u.id]).length; note.hidden = false; note.textContent = `${left} must-do ${left === 1 ? "step" : "steps"} left before the next chapter.`; }
   if (coopGuest) note.hidden = true;
   bl.querySelectorAll('button[data-hint]').forEach(btn => btn.addEventListener('click', () => {
     const id = btn.dataset.hint, c = +btn.dataset.cost, l = +btn.dataset.lvl;
@@ -4981,11 +4992,11 @@ function startPlacing(id, move){
   placing = { id, dx: best[0], dy: best[1], move: !!move }; placing.ok = placeOK(id, placing.dx, placing.dy);
   settingsEl.hidden = true; syncPressed(); resize();
   const a = SITES0[id][0], [cx, cy] = ctr(a[0] + placing.dx, a[1] + placing.dy);
-  showFocus = { x: cx, y: cy, focus: true }; cam.follow = showFocus; cam.tz = Math.max(cam.z, 2); cam.rate = 2; showUntil = T + 2.5; setFollowBtn();
+  aimPlace(a[0] + placing.dx + .5, a[1] + placing.dy + .5);
   placeUI(); if (!state.told.placing){ state.told.placing = true; save(); toast('Tap the map, or drag the construction site, to choose where it goes. Then press Build here.'); }
 }
 function placeDone(go){
-  const p = placing; if (!p) return;
+  const p = placing; if (!p) return; if (!go || placeOK(p.id, p.dx, p.dy)) unaim();
   if (go){
     if (!placeOK(p.id, p.dx, p.dy)){ toast('Something is in the way there. Try another spot.'); return; }
     placing = null; placeUI(); state.place[p.id] = [p.dx, p.dy]; applyPlaces();
@@ -5002,7 +5013,7 @@ function placeGhost(){
   for (const [x, y] of tiles){ const [sx, sy] = isoP(x, y); diamond(sx, sy, col); }
   b.globalAlpha = 1;
   for (const [x, y] of tiles){ const [sx, sy] = isoP(x, y), t = [sx, sy], r = [sx + 12, sy + 6], d = [sx, sy + 12], l = [sx - 12, sy + 6]; line(t, r, col); line(r, d, col); line(d, l, col); line(l, t, col); }
-  scaffold(...ctr(a[0] + placing.dx, a[1] + placing.dy), 8, ok);
+  scaffold(...ctr(a[0] + placing.dx, a[1] + placing.dy), 8, ok); { const [cx, cy] = ctr(a[0] + placing.dx, a[1] + placing.dy); placeArrow(cx, cy - 10, ok); }
 }
 function scaffold(cx, cy, h, ok){
   const w = '#7a5232', d = '#5a3d26';
@@ -5097,8 +5108,8 @@ function onTap(e, at){
   if (intro) return;
   if (askOn){ askClose(); return; }
   const q = toBuf(e), bx = q.bx, by = q.by;
-  if (fplace){ const [gx, gy] = pick(bx, by); fplaceSet(gx, gy); return; }
-  if (placing){ const [gx, gy] = pick(bx, by); placeSet(gx, gy); return; }
+  if (fplace){ const [gx, gy] = pick(bx, by); fplaceSet(gx, gy, true); return; }
+  if (placing){ const [gx, gy] = pick(bx, by); placeSet(gx, gy); aimPlace(gx + .5, gy + .5); return; }
   if (decoMode){ const [gx, gy] = pick(bx, by); decoTap(gx, gy); return; }
   const onBeat = rhythmTap(at);
   spawn({ kind:'ring', x: bx, y: by, vx: 0, vy: 0, life: .5, max: .5, c: onBeat ? '#ffd36b' : 'rgba(240,235,220,.7)' });
@@ -7463,9 +7474,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 7.1, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 7.1.1, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 7.1' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 7.1.1' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
