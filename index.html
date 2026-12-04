@@ -368,7 +368,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
     <button id="startBtn" type="button">Begin</button>
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit">Created by <b>Print-Brick Studios</b></p>
-    <p class="tver">Version 5.5</p>
+    <p class="tver">Version 5.6</p>
   </div>
 
   <div class="start endcard" id="endCard" role="dialog" aria-label="The end" hidden>
@@ -1477,9 +1477,18 @@ function sameJob(a, c2){ return a && c2 && a.kind === c2.kind && a.gx === c2.gx 
 function queueJob(j){
   if (!trav.on || trav.inside) return;
   if (sameJob(trav.job, j) || jobs.some(x => sameJob(x, j))) return;
+  if (j.kind === 'go'){ for (let i = jobs.length - 1; i >= 0; i--) if (jobs[i].kind === 'go') jobs.splice(i, 1); if (trav.job && trav.job.kind === 'go'){ trav.job = null; trav.route = []; } }
   if (!trav.job && !trav.chop){ if (!startJob(j)) noReach(); }
   else if (jobs.length < 5) jobs.push(j);
   else if (A) thud();
+}
+let tapHist = [];
+function clearQueue(){
+  jobs.length = 0; trav.job = null; trav.route = []; if (trav.chop){ trav.chop = null; } trav.wait = 1; trav.manualT = T + 25;
+  if (trav.on) placeAgent(trav);
+  spawn({ kind:'ring', x: trav.x, y: trav.y - 6, vx: 0, vy: 0, life: .6, max: .6, c: '#f4efe2' });
+  if (A) thud();
+  toast(nudged.clearQ ? 'To-do list cleared.' : 'To-do list cleared. He stops and waits for you. Tap three times in one spot any time to do this.'); nudged.clearQ = true;
 }
 function noReach(){ if (A) thud(); if (!nudged.noReach){ nudged.noReach = true; toast('The traveler can’t reach that spot yet.'); } }
 function startJob(j){
@@ -1676,6 +1685,7 @@ function travTick(dt){
     if (trav.job){ const j = trav.job; trav.job = null; doJob(j); trav.wait = 1.4; }
     else if (jobs.length){ while (jobs.length && !startJob(jobs.shift())); }
     else if (padHold()){}
+    else if (trav.manualT > T){ trav.route = []; }
     else { trav.wait -= dt; if (trav.wait <= 0 && !intro && nextFell()){} else if (trav.wait <= 0){ const [sx, sy] = tileOf(trav); if (!routeTo(trav, wanderGoal(sx, sy), 7)) trav.wait = 2; } }
   } else stepAgent(trav, dt, (trav.job ? 2.5 : .75) * (perk('prophet') ? 2 : 1));
   placeAgent(trav);
@@ -3629,14 +3639,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 5.5 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 5.6 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 5.5, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 5.6, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -4320,6 +4330,9 @@ function onTap(e, at){
   if (placing){ const [gx, gy] = pick(bx, by); placeSet(gx, gy); return; }
   const onBeat = rhythmTap(at);
   spawn({ kind:'ring', x: bx, y: by, vx: 0, vy: 0, life: .5, max: .5, c: onBeat ? '#ffd36b' : 'rgba(240,235,220,.7)' });
+  const tapNow = performance.now() / 1000; tapHist = tapHist.filter(q2 => tapNow - q2.t < .7 && Math.hypot(q2.x - bx, q2.y - by) < 16); tapHist.push({ t: tapNow, x: bx, y: by });
+  if (trav.on) trav.manualT = T + 25;
+  if (tapHist.length >= 3 && !raid){ tapHist = []; clearQueue(); return; }
   if (landTap(bx, by)) return;
   const rr = raiderAt(bx, by); if (rr){ travShoot(rr); return; }
   if (trav.inside){ leaveInside(); return; }
@@ -5937,9 +5950,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 5.5, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 5.6, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 5.5' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 5.6' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
