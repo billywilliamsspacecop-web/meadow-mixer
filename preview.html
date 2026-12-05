@@ -470,7 +470,9 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
   #journal .leafnav span{white-space:nowrap;font-size:10px;letter-spacing:.2px}
 }
 /* 9.4 Adjust game interface: drag and resize the on-screen pieces */
-#layEdit{position:fixed;inset:0;z-index:90;background:rgba(10,6,2,.28);touch-action:none}
+#layEdit{position:fixed;inset:0;z-index:90;background:rgba(10,6,2,.28);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#layEdit.drag .lebar{opacity:.3;pointer-events:none}
+@media (pointer:coarse){.leb button{min-height:42px;padding:8px 14px;font-size:14px}.leh span{font-size:12px;padding:3px 8px}}
 #layEdit[hidden]{display:none}
 .leh{position:fixed;border:2px dashed #ffd36b;background:rgba(255,211,107,.12);border-radius:6px;cursor:grab;touch-action:none;display:flex;align-items:flex-start;justify-content:center;box-sizing:border-box}
 .leh span{background:#2b1a0a;color:#ffd36b;font:700 11px/1.2 var(--label);padding:2px 6px;border-radius:0 0 4px 4px;white-space:nowrap;pointer-events:none}
@@ -4928,7 +4930,7 @@ function layOpen(){
   settingsEl.hidden = true; mixerEl.hidden = false; journalEl.hidden = false; if (commEl.btn) commEl.btn.hidden = false;
   coachEl.hidden = false; coachT.innerHTML = 'Beat prompts show up here'; toastEl.textContent = 'Hints and news show up here'; toastEl.dataset.show = 'true';
   syncPressed(); resize(); layEl.hidden = false;
-  leTxt.textContent = `Layout for ${LAY_NAMES[LAYED.preset]}. Drag a box to move it. Tap one, then Smaller or Bigger.`;
+  leTxt.textContent = `Layout for ${LAY_NAMES[LAYED.preset]}. Drag a box to move it. Tap one, then Smaller or Bigger${matchMedia('(pointer:coarse)').matches ? ', or pinch it with two fingers' : ''}.`;
   layBoxes(); layBtns();
 }
 function layClose(save){
@@ -4945,7 +4947,8 @@ function layBoxes(){
     const el = P.els().find(e => e && !e.hidden && layVis(e)); let bx = E.boxes[P.id];
     if (!el){ if (bx) bx.hidden = true; continue; }
     if (!bx){ bx = E.boxes[P.id] = document.createElement('div'); bx.className = 'leh'; const t = document.createElement('span'); t.textContent = P.name; bx.appendChild(t); layEl.appendChild(bx); layDrag(bx, P); }
-    const r = el.getBoundingClientRect(); bx.hidden = false; Object.assign(bx.style, { left: r.left + 'px', top: r.top + 'px', width: Math.max(40, r.width) + 'px', height: Math.max(28, r.height) + 'px' });
+    const r = el.getBoundingClientRect(), mw = Math.max(48, r.width), mh = Math.max(44, r.height); bx.hidden = false; // 9.4: at least finger sized, and small boxes sit above big ones
+    Object.assign(bx.style, { left: (r.left - (mw - r.width) / 2) + 'px', top: (r.top - (mh - r.height) / 2) + 'px', width: mw + 'px', height: mh + 'px', zIndex: String(Math.max(1, 2000 - Math.round(mw * mh / 400))) });
     bx.classList.toggle('sel', E.sel === P.id);
   }
 }
@@ -4954,11 +4957,11 @@ function laySpotOf(r, s){ const A = app.getBoundingClientRect(), cx = (r.left + 
 function layDrag(bx, P){
   let st = null;
   bx.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const el = P.els().find(x => x && !x.hidden); if (!el) return; try { bx.setPointerCapture(e.pointerId); } catch (er){} const r = el.getBoundingClientRect(); st = { x: e.clientX, y: e.clientY, r: { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, moved: false }; });
-  bx.addEventListener('pointermove', e => { if (!st) return; const dx = e.clientX - st.x, dy = e.clientY - st.y; if (!st.moved && Math.hypot(dx, dy) < 6) return; st.moved = true;
+  bx.addEventListener('pointermove', e => { if (!st || (LAYED && LAYED.pinch)) return; const dx = e.clientX - st.x, dy = e.clientY - st.y; if (!st.moved && Math.hypot(dx, dy) < 6) return; if (!st.moved) layEl.classList.add('drag'); st.moved = true;
     const E = LAYED, cur = E.spots[P.id], A = app.getBoundingClientRect(), w = st.r.right - st.r.left, h = st.r.bottom - st.r.top;
     const L = Math.max(A.left, Math.min(A.right - w, st.r.left + dx)), T0 = Math.max(A.top, Math.min(A.bottom - h, st.r.top + dy));
     E.spots[P.id] = laySpotOf({ left: L, top: T0, right: L + w, bottom: T0 + h }, cur ? cur.s : 1); E.sel = P.id; layApply(); layBoxes(); layBtns(); });
-  const up = () => { if (!st) return; if (!st.moved){ LAYED.sel = LAYED.sel === P.id ? null : P.id; layBoxes(); layBtns(); } st = null; };
+  const up = () => { if (!st) return; layEl.classList.remove('drag'); if (!st.moved){ LAYED.sel = LAYED.sel === P.id ? null : P.id; layBoxes(); layBtns(); } st = null; };
   bx.addEventListener('pointerup', up); bx.addEventListener('pointercancel', up);
 }
 function layBtns(){
@@ -4972,10 +4975,23 @@ function layScale(d){
   resize(); layApply(); layBoxes(); layBtns();
 }
 document.getElementById('leSm').addEventListener('click', e => { e.stopPropagation(); layScale(-.1); });
+(() => { // 9.4: two fingers pinch the piece under the first finger (or the selected one) bigger or smaller
+  const pts = new Map(); let pz = null, raf = 0;
+  const dist = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
+  layEl.addEventListener('pointerdown', e => { if (!LAYED || e.pointerType !== 'touch') return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2){ const E = LAYED; if (!E.sel){ const hit = e.target.closest && e.target.closest('.leh'); for (const k in E.boxes) if (E.boxes[k] === hit) E.sel = k; }
+      const P = LAY_PIECES.find(p => p.id === E.sel), el = P && P.els().find(x => x && !x.hidden); if (!el) return;
+      const cur = E.spots[P.id] || laySpotOf(el.getBoundingClientRect(), 1); E.spots[P.id] = cur; pz = { d0: dist(), s0: cur.s, id: P.id }; E.pinch = true; layEl.classList.add('drag'); layBoxes(); layBtns(); } }, true);
+  layEl.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!pz || pts.size < 2 || !LAYED || raf) return; raf = requestAnimationFrame(() => { raf = 0; if (!pz || !LAYED) return; const cur = LAYED.spots[pz.id]; if (!cur) return;
+      cur.s = Math.max(.6, Math.min(1.6, Math.round(pz.s0 * dist() / pz.d0 * 20) / 20)); resize(); layApply(); layBoxes(); layBtns(); }); }, true);
+  const lift = e => { pts.delete(e.pointerId); if (pts.size < 2 && pz){ pz = null; if (LAYED){ LAYED.pinch = false; layEl.classList.remove('drag'); } } };
+  layEl.addEventListener('pointerup', lift, true); layEl.addEventListener('pointercancel', lift, true);
+})();
 document.getElementById('leBg').addEventListener('click', e => { e.stopPropagation(); layScale(.1); });
 document.getElementById('leReset').addEventListener('click', e => { e.stopPropagation(); if (!LAYED) return; LAYED.spots = {}; LAYED.sel = null; resize(); layBoxes(); layBtns(); leTxt.textContent = `Back to the ${LAY_NAMES[LAYED.preset]} layout. Press Done to keep it.`; });
 document.getElementById('leDone').addEventListener('click', e => { e.stopPropagation(); layClose(true); });
-layEl.addEventListener('pointerdown', e => { if (e.target === layEl && LAYED){ LAYED.sel = null; layBoxes(); layBtns(); leTxt.textContent = 'Drag a box to move it. Tap one, then Smaller or Bigger.'; } });
+layEl.addEventListener('pointerdown', e => { if (e.target === layEl && LAYED && !LAYED.pinch){ LAYED.sel = null; layBoxes(); layBtns(); leTxt.textContent = 'Drag a box to move it. Tap one, then Smaller or Bigger.'; } });
 (() => { // the bar itself can be dragged out of the way by its title
   const bar = document.getElementById('leBar'), grab = document.getElementById('leGrab'); let st = null;
   grab.addEventListener('pointerdown', e => { e.preventDefault(); const r = bar.getBoundingClientRect(); st = { x: e.clientX - r.left, y: e.clientY - r.top }; try { grab.setPointerCapture(e.pointerId); } catch (er){} });
