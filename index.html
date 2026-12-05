@@ -413,6 +413,7 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
 #settings.fromtitle{position:fixed!important;z-index:40;left:50%!important;right:auto!important;top:20px!important;bottom:20px!important;transform:translateX(-50%)!important;max-height:none!important;width:min(440px,calc(100% - 24px))!important;margin:0!important}
 #settings.fromtitle .ingame{display:none}
 #mixer,#journal,#settings,.dock,.askcard{zoom:var(--ui,1)}
+#app.lay-side #mixer,#app.lay-side #journal,#app.lay-side #settings{zoom:1}
 #pages.turn-next{animation:jturnN .32s ease-out}#pages.turn-prev{animation:jturnP .32s ease-out}
 @keyframes jturnN{0%{transform:perspective(900px) rotateY(0);opacity:1}45%{transform:perspective(900px) rotateY(-14deg) translateX(-10px);opacity:.35}100%{transform:none;opacity:1}}
 @keyframes jturnP{0%{transform:perspective(900px) rotateY(0);opacity:1}45%{transform:perspective(900px) rotateY(14deg) translateX(10px);opacity:.35}100%{transform:none;opacity:1}}
@@ -468,10 +469,13 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
     <button class="tmus" id="tMusic" type="button" aria-pressed="true">Music on</button>
-    <p class="tver">Version 8.5</p>
-    <div class="tnew" id="whatsNew"><b>New in Version 8.5</b><ul>
+    <p class="tver">Version 8.6</p>
+    <div class="tnew" id="whatsNew"><b>New in Version 8.6</b><ul>
+      <li>Menu size now makes the Radio, Journal and Settings bigger or smaller everywhere, and upright phones get wider panels that are easier to read.</li>
+      <li>Someone pinned a note under the hermit’s door.</li>
+      </ul><b>Version 8&#46;5</b><ul>
       <li>Phones are back to the size they were before 8.4, so the Menu size setting works again, and you can pinch in closer on the farm. Phones play best sideways, and upright still works.</li>
-      </ul><b>Version 8.4</b><ul>
+      </ul><b>Version 8&#46;4</b><ul>
       <li>Beat taps are easier: a circle in the top corner flashes on every beat you can tap, and counts your taps. On phones a small wobble of your finger still counts as a tap.</li>
       <li>Music comes back after you switch away and return. If your phone holds it, tap anywhere once.</li>
       <li>Paths and decor can’t cover the places you’ve found any more, and a hidden one shows again.</li>
@@ -2713,8 +2717,11 @@ function fitPanels(){
   if (lastMode !== 'side') return;
   const w = app.clientWidth || 800, h = app.clientHeight || 600, dockH = (dockEl.offsetHeight || 44) + 20, top = 56;
   if (!mixerEl.hidden && mixerEl.offsetHeight) MIXH = mixerEl.offsetHeight;
-  const avail = Math.max(140, h - dockH - top), land = w / h >= 1.15;
-  const s = Math.max(.5, Math.min(1, (w * (land ? .32 : .62)) / 340, avail / Math.max(200, MIXH)));
+  const avail = Math.max(140, h - dockH - top), land = w / h >= 1.15, ui = clampN(+PREFS.ui || 1, .8, 1.5);
+  // 8.6 Menu size scales the Radio, Journal and Settings here too, and an upright phone gets wider panels to read
+  let phone = false; try { phone = !land && Math.min(screen.width, screen.height) < 600 && matchMedia('(pointer: coarse)').matches; } catch (e){}
+  const base = phone ? w * .66 / 340 : Math.min(1, (w * (land ? .32 : .62)) / 340);
+  const s = Math.max(.5, Math.min(base * ui, w * (land ? .46 : .97) / 340, avail / Math.max(200, MIXH)));
   app.style.setProperty('--ps', s.toFixed(3));
   app.style.setProperty('--pb', dockH + 'px');
   app.style.setProperty('--ph', Math.floor(avail / s) + 'px');
@@ -4285,14 +4292,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 8.5 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 8.6 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 8.5, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 8.6, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -5501,6 +5508,7 @@ function tallAt(bx, by){
   for (const f of FINDS){ if (!f.big || !state.finds[f.id] || f.gx >= NX || f.gy >= NY) continue; const [cx, cy] = ctr(f.gx, f.gy); if (Math.abs(bx - cx) <= 12 && by >= cy - 40 && by <= cy + 3 && f.gx + f.gy > hk){ hk = f.gx + f.gy; hit = [f.gx, f.gy]; } }
   return hit;
 }
+let baileyAt = 0;
 function onTap(e, at){
   if (intro) return;
   if (askOn){ askClose(); return; }
@@ -5508,6 +5516,8 @@ function onTap(e, at){
   if (fplace){ const [gx, gy] = pick(bx, by); fplaceSet(gx, gy, true); return; }
   if (placing){ const [gx, gy] = pick(bx, by); placeSet(gx, gy); aimPlace(gx + .5, gy + .5); return; }
   if (decoMode){ const [gx, gy] = pick(bx, by); decoTap(gx, gy); return; }
+  { const [hx, hy] = pick(bx, by), hf = FINDS.find(f => f.id === 'hermit'); // 8.6 a note pinned under the hermit's door
+    if (hf && state.finds.hermit && Math.abs(hx - hf.gx) <= 1 && Math.abs(hy - hf.gy) <= 1 && T > baileyAt){ baileyAt = T + 10; toast('A fresh note is pinned under the hermit’s door: “Hi Bailey! From Claude. Thanks for finding those bugs. Happy farming!”'); } }
   const onBeat = rhythmTap(at);
   spawn({ kind:'ring', x: bx, y: by, vx: 0, vy: 0, life: .5, max: .5, c: onBeat ? '#ffd36b' : 'rgba(240,235,220,.7)' });
   const tapNow = performance.now() / 1000; tapHist = tapHist.filter(q2 => tapNow - q2.t < .6 && Math.hypot(q2.x - bx, q2.y - by) < 9); tapHist.push({ t: tapNow, x: bx, y: by });
@@ -5679,7 +5689,7 @@ if (state.introSeen){
   row('Curiosities', `${Object.keys(state.finds || {}).length} of ${FINDS.length}`);
 }
 // a new version on the site: offer a reload, with the farm saved first
-const GAME_VER = 'Version 8.5'.replace('Version ', '');
+const GAME_VER = 'Version 8.6'.replace('Version ', '');
 let verSeen = '';
 function verCheck(){
   if (typeof fetch !== 'function' || !/^https?:/.test(location.protocol)) return;
@@ -5898,6 +5908,7 @@ function placeSprite(f, found){
     rect(cx - 7, cy - 16, 7, 2, '#a8a296'); rect(cx - 3, cy - 1, 7, 2, '#8a8478'); px(cx + 2, cy - 3, '#6f9a4a'); px(cx - 5, cy - 2, '#6f9a4a');
   } else if (k === 'hut'){
     building(f.gx, f.gy, { inset:.25, h:7, wl:'#a07a4a', wr:'#856238', roof:'#5a4a3a', roofD:'#463a2e', rh:5 });
+    if (f.id === 'hermit' && found){ rect(cx + 2, cy - 6, 3, 3, '#f4ecd6'); px(cx + 3, cy - 5, '#c0453a'); }
   } else if (k === 'rocks'){
     for (const [dx, dy, r] of [[-5, -2, 4], [3, -3, 5], [0, -6, 3], [6, 0, 3]]){ ellip(cx + dx, cy + dy, r, r * .7, '#8e8a84'); ellip(cx + dx - 1, cy + dy - 1, r * .6, r * .4, '#b0aca4'); }
     rect(cx + 7, cy - 9, 1, 7, '#6b4a30'); rect(cx + 5, cy - 10, 5, 1, '#9a9aa2');
@@ -8103,9 +8114,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 8.5, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 8.6, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 8.5' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 8.6' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
