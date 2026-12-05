@@ -527,8 +527,8 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
     <button class="tmus" id="tMusic" type="button" aria-pressed="true">Music on</button>
-    <p class="tver">Version 9.3</p>
-    <div class="tnew" id="whatsNew"><b>New in Version 9.3</b><ul>
+    <p class="tver">Version 9.4</p>
+    <div class="tnew" id="whatsNew"><b>New in Version 9.4</b><ul><li>Screen layouts: phone upright, phone sideways, Fold or tablet, and computer. The game picks one from your screen shape, or choose it in Settings, Graphics.</li><li>Adjust game interface in Settings: drag the Radio, Journal, buttons, hint box and beat prompt where you like and make them bigger or smaller. On phones, drag with a finger or pinch with two. Each screen layout keeps its own, and Reset all puts them back.</li><li>Hints and beat prompts stack neatly instead of piling on top of the buttons, and the Journal fits narrow screens.</li></ul><b>Version 9&#46;3</b><ul>
       <li>Step in is tucked away for now, everywhere, while the farm itself gets the attention.</li>
     </ul><b>Version 9&#46;1</b><ul>
       <li>A scruffy stray dog turns up on the farm from page 2. Tap it and offer some grain, twice, and it becomes your farm dog.</li>
@@ -4529,14 +4529,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 9.3 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 9.4 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 9.3, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 9.4, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -6115,7 +6115,7 @@ if (state.introSeen){
   row('Curiosities', `${Object.keys(state.finds || {}).length} of ${FINDS.length}`);
 }
 // a new version on the site: offer a reload, with the farm saved first
-const GAME_VER = 'Version 9.3'.replace('Version ', '');
+const GAME_VER = 'Version 9.4'.replace('Version ', '');
 let verSeen = '';
 function verCheck(){
   if (typeof fetch !== 'function' || !/^https?:/.test(location.protocol)) return;
@@ -8808,9 +8808,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 9.3, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 9.4, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 9.3' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 9.4' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
