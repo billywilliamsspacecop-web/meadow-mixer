@@ -8204,6 +8204,22 @@ function audioKick(){
   else audioRestore();
 }
 for (const ev of ['pointerdown', 'touchend', 'keydown']) document.addEventListener(ev, audioKick, { capture: true, passive: true });
+// 8.4 full screen: browsers that allow it go full screen; iPhone Safari doesn't, so it explains the home screen way
+(function(){
+  const b = document.getElementById('pFull'), pP = document.getElementById('pFullP'); if (!b) return;
+  const de = document.documentElement, req = de.requestFullscreen || de.webkitRequestFullscreen, fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  const label = () => { b.textContent = app ? 'On' : fsEl() ? 'Exit' : req ? 'Full screen' : 'How to'; };
+  if (app) pP.textContent = 'You are playing from the home screen, so the browser bars are already gone.';
+  else if (!req) pP.textContent = 'On iPhone: tap Share, then Add to Home Screen, and open Meadow Mixer from there. That copy keeps its own save, so copy your save code below first and paste it in there.';
+  b.addEventListener('click', () => {
+    if (app) return;
+    if (fsEl()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    if (req){ try { const r = req.call(de); if (r && r.catch) r.catch(() => toast('This browser said no to full screen.')); } catch (e){ toast('This browser said no to full screen.'); } }
+    else toast('iPhone Safari has no full screen button. Tap Share, then Add to Home Screen. Copy your save code first.');
+  });
+  document.addEventListener('fullscreenchange', label); document.addEventListener('webkitfullscreenchange', label); label();
+})();
 document.addEventListener('visibilitychange', () => { if (document.hidden){ if (!PREFS.bg) audioSleep(); } else audioWake(); });
 window.addEventListener('pageshow', audioWake);
 try { navigator.mediaDevices && navigator.mediaDevices.addEventListener && navigator.mediaDevices.addEventListener('devicechange', () => { aWatch.stall = 0; audioWake(); }); } catch (e){}
