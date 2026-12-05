@@ -470,8 +470,11 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
     <button class="tmus" id="tMusic" type="button" aria-pressed="true">Music on</button>
-    <p class="tver">Version 8.8</p>
-    <div class="tnew" id="whatsNew"><b>New in Version 8.8</b><ul>
+    <p class="tver">Version 8.9</p>
+    <div class="tnew" id="whatsNew"><b>New in Version 8.9</b><ul>
+      <li>Co-op friends leave their farm behind: it stays in your world, quiet, and they land right back on it when they rejoin.</li>
+      <li>The trading post, cart roads and the land they opened stay too. Settings, Co-op, Forget their farm to clear it.</li>
+    </ul><b>Version 8&#46;8</b><ul>
       <li>Backups: the game keeps a copy of your farm every few minutes and before Start over or Load. Settings, Backups, to bring one back.</li>
       <li>Save to file and Load from file in Settings keep your farm as a small file on your device.</li>
       </ul><b>Version 8&#46;7</b><ul>
@@ -583,7 +586,7 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
       <li class="savecode"><div><b>Save code</b><p>Your farm saves on this computer by itself. To move it to another computer, copy this code there and press Load.</p><textarea id="saveCode" rows="3" spellcheck="false" aria-label="Save code"></textarea></div><div class="savebtns"><button class="buy" id="saveCopy" type="button">Show code</button><button class="buy" id="saveLoad" type="button">Load</button></div></li>
       <li class="savecode"><div><b>Save file</b><p>Keep your farm as a small file on this device, and load it back any time, here or on another device.</p></div><div class="savebtns"><button class="buy" id="saveFile" type="button">Save to file</button><button class="buy" id="loadFile" type="button">Load from file</button><input type="file" id="loadFileIn" accept=".json,.txt,application/json,text/plain" hidden></div></li>
       <li class="savecode"><div><b>Backups</b><p id="bkNote">The game keeps a backup of your farm every few minutes, and before Start over or Load.</p><select class="setsel" id="bkList" aria-label="Backups" style="width:100%;margin-top:6px"><option value="">No backups yet</option></select></div><div class="savebtns"><button class="buy" id="bkRestore" type="button">Restore</button></div></li>
-      <li class="savecode coop ingame"><div><b>Co-op</b><p>Two towns that start apart. One of you presses Host and shares the room code, the other types it and presses Join. Every build lets you open land east or south; east picks bring your towns closer. Once they meet, you can visit each other and send gifts. Your room code stays the same every time you host, and both farms keep their progress.</p><input id="coopCode" class="coopcode" maxlength="5" placeholder="Room code" aria-label="Room code" autocomplete="off" spellcheck="false"><input id="coopName" class="coopname" maxlength="14" placeholder="Your name for name tags" aria-label="Your name" autocomplete="off" spellcheck="false"><p class="coopst" id="coopStatus">Not connected.</p></div><div class="savebtns"><button class="buy" id="coopHost" type="button">Host</button><button class="buy" id="coopJoin" type="button">Join</button><button class="buy" id="coopVisit" type="button" hidden>Visit</button><button class="buy" id="coopGift" type="button" hidden>Send 5 grain</button><button class="buy" id="coopLeave" type="button" hidden>Leave</button></div></li>
+      <li class="savecode coop ingame"><div><b>Co-op</b><p>Two towns that start apart. One of you presses Host and shares the room code, the other types it and presses Join. Every build lets you open land east or south; east picks bring your towns closer. Once they meet, you can visit each other and send gifts. Your room code stays the same every time you host, and both farms keep their progress. When a friend leaves, their farm stays in your world, and it comes back to the same spot when they rejoin.</p><input id="coopCode" class="coopcode" maxlength="5" placeholder="Room code" aria-label="Room code" autocomplete="off" spellcheck="false"><input id="coopName" class="coopname" maxlength="14" placeholder="Your name for name tags" aria-label="Your name" autocomplete="off" spellcheck="false"><p class="coopst" id="coopStatus">Not connected.</p></div><div class="savebtns"><button class="buy" id="coopHost" type="button">Host</button><button class="buy" id="coopJoin" type="button">Join</button><button class="buy" id="coopVisit" type="button" hidden>Visit</button><button class="buy" id="coopGift" type="button" hidden>Send 5 grain</button><button class="buy" id="coopLeave" type="button" hidden>Leave</button><button class="buy" id="coopForget" type="button" hidden>Forget their farm</button></div></li>
       <li class="savecode dev" id="devLock"><div><b>Developer mode</b><p>Enter the pass code to open the testing tools.</p></div><div class="savebtns"><input id="devCode" class="coopcode" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Pass code" aria-label="Developer pass code"><button class="buy" id="devUnlock" type="button">Unlock</button></div></li>
       <li class="savecode dev" id="devRow" hidden><div><b>Developer mode</b><p>Testing tools. Changes here save to your farm.</p></div>
         <div class="devtools"><select id="devPage" aria-label="Journal page"></select><button class="buy" type="button" data-dev="jump">Go to page</button><button class="buy" type="button" data-dev="finish">Finish this page</button></div>
@@ -688,10 +691,15 @@ let SWAP = null, WALKER = null;
 const WORLD = { seen: new Map(), bb: null, met: false, gap: 99, devAll: false, fell: null, roads: new Set(), postW: null, ver: 0, smT: 0 };
 const wkey = (x, y) => x + ',' + y;
 const coopWorld = () => !!(coop.role && coop.link && coop.link.open && coop.wg && coop.fv >= 6);
-const myOrigin = () => coopWorld() && coop.role === 'guest' ? [coop.wg.x, coop.wg.y] : [0, 0];
-const frOrigin = () => coopWorld() && coop.role === 'host' ? [coop.wg.x, coop.wg.y] : [0, 0];
+// 8.9 a friend's farm stays in your world after they leave (state.keep, by their player id), quiet until they come back
+const keptOn = () => !!(coop.kv && coop.kept && !coop.visiting && !coopWorld());
+const wOn = () => coopWorld() || keptOn();
+const wRole = () => coopWorld() ? coop.role : keptOn() ? coop.kept.r : null;
+const wG = () => coopWorld() ? coop.wg : keptOn() ? coop.kept.wg : null;
+const myOrigin = () => wRole() === 'guest' ? [wG().x, wG().y] : [0, 0];
+const frOrigin = () => wRole() === 'host' ? [wG().x, wG().y] : [0, 0];
 const adOrigin = () => coop.visiting ? frOrigin() : myOrigin();
-const adRole = () => coopWorld() ? (coop.visiting ? (coop.role === 'host' ? 'guest' : 'host') : coop.role) : 'host';
+const adRole = () => coopWorld() ? (coop.visiting ? (coop.role === 'host' ? 'guest' : 'host') : coop.role) : keptOn() ? coop.kept.r : 'host';
 const farmRole = () => SWAP ? SWAP.role : adRole();
 function otherOff(){ const a = adOrigin(), o = coop.visiting ? myOrigin() : frOrigin(); return [o[0] - a[0], o[1] - a[1]]; }
 function save(){ if (wiping || coopGuest || SWAP) return; clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} }, 300); }
@@ -4304,14 +4312,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 8.8 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 8.9 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 8.8, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 8.9, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -5705,7 +5713,7 @@ if (state.introSeen){
   row('Curiosities', `${Object.keys(state.finds || {}).length} of ${FINDS.length}`);
 }
 // a new version on the site: offer a reload, with the farm saved first
-const GAME_VER = 'Version 8.8'.replace('Version ', '');
+const GAME_VER = 'Version 8.9'.replace('Version ', '');
 let verSeen = '';
 function verCheck(){
   if (typeof fetch !== 'function' || !/^https?:/.test(location.protocol)) return;
@@ -6035,6 +6043,7 @@ function coopUI(){
   coopEl.visit.hidden = !(coop.met && linked && !coop.hosting); coopEl.visit.textContent = coop.visiting ? 'Head home' : 'Visit';
   coopEl.gift.hidden = !(coop.met && linked && !coop.visiting && !coop.hosting);
   coopEl.hud.hidden = !on;
+  { const fb = document.getElementById('coopForget'); if (fb) fb.hidden = !keptOn(); }
   if (!linked){ coopEl.n.textContent = '1'; coopEl.word.textContent = 'waiting'; }
   else if (coop.met){ coopEl.n.textContent = '2'; coopEl.word.textContent = coop.visiting ? 'visiting' : coop.hosting ? 'guests' : 'neighbors'; }
   else { coopEl.n.textContent = coopGap(); coopEl.word.textContent = coopWorld() ? 'tiles apart' : 'rows apart'; }
@@ -6042,7 +6051,7 @@ function coopUI(){
 function coopSend(m){ if (coop.link && coop.link.open) try { coop.link.send(m); CDEV.out++; if (m && m.t !== 'p') cdevLog('out', m); } catch (e) { cdevLog('err', { t: 'send failed' }); } }
 function coopStatus(){
   const m = me(), tm = []; for (const id in (m.team || {})) if (m.team[id].me) tm.push(id);
-  coopSend({ t:'st', v: 6, nm: myName || undefined, wg: coop.role === 'host' ? coop.wg : undefined, trail: coop.visiting ? coop.myTrail : (state.trail | 0), page: m.page, fl: m.flavor || 'a', lv: ALL4.map(k => +state.levels[k].toFixed(2)), tm, dp: coop.role === 'host' && !intro ? +dayP.toFixed(4) : undefined }); coopUI();
+  coopSend({ t:'st', v: 6, id: myPid(), nm: myName || undefined, wg: coop.role === 'host' ? coop.wg : undefined, trail: coop.visiting ? coop.myTrail : (state.trail | 0), page: m.page, fl: m.flavor || 'a', lv: ALL4.map(k => +state.levels[k].toFixed(2)), tm, dp: coop.role === 'host' && !intro ? +dayP.toFixed(4) : undefined }); coopUI();
 }
 // the two Journals get different tunes: if both have the same set, the friend who joined switches
 function coopFlavor(fl){
@@ -6167,6 +6176,9 @@ function coopData(m){
     const lv = Array.isArray(m.lv) && m.lv.length === 4 ? m.lv.map(v => Math.max(0, Math.min(1, +v || 0))) : null;
     coop.friend = { trail: cInt(m.trail, 0, 999), page: cInt(m.page, 0, 11), lv, nm: cleanName(m.nm) };
     { const was = coopWorld(); coop.fv = cInt(m.v, 0, 99);
+      if (m.nm) coop.fnm = cleanName(m.nm);
+      if (!coop.fid) coop.fid = keepId(m.id);
+      if (coop.role === 'host' && !coop.wg){ coop.wg = wgFor(coop.fid); setTimeout(coopStatus, 0); }
       if (coop.role === 'guest' && m.wg && typeof m.wg === 'object' && Number.isFinite(+m.wg.x) && Number.isFinite(+m.wg.y)){ const g = { x: cInt(m.wg.x, -900, 900), y: cInt(m.wg.y, -900, 900), d: m.wg.d === 's' ? 's' : 'e' }; if (!coop.wg || coop.wg.x !== g.x || coop.wg.y !== g.y || coop.wg.d !== g.d){ coop.wg = g; if (was) worldLinked(); } }
       if (!was && coopWorld()) worldLinked(); }
     checkMet(); coopUI();
@@ -6274,15 +6286,17 @@ function coopGift(){
 function coopLinked(c){
   cdevLog('in', { t: 'link open' }); CDEV.since = Date.now();
   coop.link = c; coop.friend = null; coop.met = false; coop.stT = 0; coop.fv = 0;
-  if (coop.role === 'host') coop.wg = makeWg();
+  coop.wg = null; coop.fid = ''; coop.fnm = ''; // the host picks the friend's spot once it knows who they are (8.9)
   c.on('data', coopData);
   const drop = () => {
     if (coop.link !== c) return;
     cdevLog('err', { t: 'link dropped' });
     coop.link = null; coop.friend = null; coop.met = false; coop.hosting = false; coop.awaitHi = false; delete coop.ghosts.friend;
     if (coop.visiting) coopHome(false);
+    const kept = keepFriend(), who = coop.fnm || 'Your friend';
     worldDrop();
-    if (!autoQuiet) toast('Your friend’s connection dropped.');
+    if (kept) toast(`${who} headed off. Their farm stays in your world until they come back.`);
+    else if (!autoQuiet) toast('Your friend’s connection dropped.');
     if (coop.role === 'guest'){ coop.role = null; try { coop.peer && coop.peer.destroy(); } catch (e) {} coop.peer = null; if (coop.code === LOBBY){ autoAt = T + 5; autoTries = Math.min(autoTries, 4); } coopSay('Disconnected. Join again with the room code.'); }
     else coopSay(`Room ${coop.code} is open. Waiting for your friend to join again.`);
     coopUI();
@@ -6364,6 +6378,7 @@ function coopLeave(){
   autoTries = 99; // leaving by hand switches the auto lobby off until the next reload
   if (BOTF.link){ BOTF.link.open = false; botStop(); toast('Your practice friend headed home.'); }
   if (coop.visiting) coopHome(true);
+  keepFriend();
   try { coop.peer && coop.peer.destroy(); } catch (e) {}
   coop.role = null; coop.peer = null; coop.link = null; coop.friend = null; coop.met = false; coop.hosting = false; coop.ghosts = {}; coop.teamTold = false; renderTeam(); worldDrop();
   coopSay('Not connected.'); coopUI(); save();
@@ -6381,7 +6396,7 @@ function lmCell(wx, wy, sz, salt, p){
 }
 function lmClear(wx, wy){
   if (wx > -8 && wy > -8 && wx < 44 && wy < 44) return true;
-  const g = coop.wg; if (g && Number.isFinite(g.x) && wx > g.x - 8 && wy > g.y - 8 && wx < g.x + 44 && wy < g.y + 44) return true;
+  const g = wG() || coop.wg; if (g && Number.isFinite(g.x) && wx > g.x - 8 && wy > g.y - 8 && wx < g.x + 44 && wy < g.y + 44) return true;
   return !!(WORLD.postW && Math.abs(wx - WORLD.postW[0]) <= 4 && Math.abs(wy - WORLD.postW[1]) <= 4);
 }
 function landmark(wx, wy){
@@ -6407,9 +6422,9 @@ function wildGen(wx, wy){
   if (wood < .3 && r < .3) return 'f';
   return r < .04 ? 'b' : '.';
 }
-const allSeen = () => WORLD.devAll || (coopWorld() && (me().page | 0) >= 11 && worldFound());
+const allSeen = () => WORLD.devAll || (wOn() && (me().page | 0) >= 11 && worldFound());
 function wseen(lx, ly){ const a = adOrigin(), v = WORLD.seen.get(wkey(lx + a[0], ly + a[1])); return v || (allSeen() ? 1 : 0); }
-function otherView(){ return coopWorld() ? (coop.visiting ? coop.mview : coop.fview) || null : null; }
+function otherView(){ return coopWorld() ? (coop.visiting ? coop.mview : coop.fview) || null : keptOn() && typeof coop.kv === 'object' ? coop.kv : null; }
 function inOther(lx, ly, back){ const V = otherView(); if (!V) return false; const o = otherOff(), x = lx - o[0], y = ly - o[1], b = back ? V.bd + 1 : 0; return x >= -b && y >= -b && x < V.NX && y < V.NY; }
 function otherVis(lx, ly){ const V = otherView(); if (!V || !V.anyVis) return false; if (V.vis.all) return true; const o = otherOff(); return V.vis.has(wkey(lx - o[0], ly - o[1])); }
 function inMyBack(lx, ly){ const d = backDepth(lx, ly); return d > 0 && d <= backD() + 1 && lx < NX && ly < NY; }
@@ -6433,6 +6448,7 @@ const wildCut = (lx, ly) => { const t = !SWAP && (lx < 0 || ly < 0) && wildTile(
 function wideWalk(gx, gy){
   const V = otherView();
   if (V && inOther(gx, gy)){
+    if (keptOn()) return false; // their gate stays shut while they're away
     if (coop.hosting || coop.awaitHi || !otherVis(gx, gy)) return false;
     const o = otherOff(), x = gx - o[0], y = gy - o[1];
     return !!V.grid[y] && WALK_OK.includes(V.grid[y][x]) && !V.blocked.has(x + ',' + y);
@@ -6447,25 +6463,28 @@ function worldRect(){
   const a = adOrigin();
   if (WORLD.bb){ x0 = Math.min(x0, WORLD.bb[0] - a[0] - 2); y0 = Math.min(y0, WORLD.bb[1] - a[1] - 2); x1 = Math.max(x1, WORLD.bb[2] - a[0] + 3); y1 = Math.max(y1, WORLD.bb[3] - a[1] + 3); }
   if (WORLD.postW){ x0 = Math.min(x0, WORLD.postW[0] - a[0] - 3); y0 = Math.min(y0, WORLD.postW[1] - a[1] - 3); x1 = Math.max(x1, WORLD.postW[0] - a[0] + 4); y1 = Math.max(y1, WORLD.postW[1] - a[1] + 4); }
-  const L = 60; if (coopWorld()) return [-L, -L, NX + L, NY + L]; // 8.7 co-op: one big square around your own farm, so its shape never points at the other farm
+  const L = 60; if (wOn()) return [-L, -L, NX + L, NY + L]; // 8.7 co-op: one big square around your own farm, so its shape never points at the other farm
   return [Math.max(x0, -L), Math.max(y0, -L), Math.min(x1, NX + L), Math.min(y1, NY + L)];
 }
 const worldExt = () => !!(otherView() || WORLD.bb || WORLD.postW);
 // where the guest's farm sits, made once by the host and kept in the host's save
 function makeWg(){
   if (state.wg && Number.isFinite(state.wg.x)) return state.wg;
+  state.wg = newWg(); save(); return state.wg;
+}
+function newWg(){
   const d = Math.random() < .5 ? 'e' : 's', [rx, ry] = reachXY(), along = Math.round(rnd(-8, 14)), far = Math.max(56, (d === 'e' ? rx : ry) + 22);
-  state.wg = d === 'e' ? { x: far, y: along, d } : { x: along, y: far, d }; save(); return state.wg;
+  return d === 'e' ? { x: far, y: along, d } : { x: along, y: far, d };
 }
 function reachCap(){ // the host's farm stops growing well short of the guest's farm
-  if (!coopWorld() || adRole() !== 'host') return [MAXN, MAXN];
-  const g = coop.wg; return g.d === 'e' ? [Math.max(12, g.x - 6), MAXN] : [MAXN, Math.max(12, g.y - 6)];
+  if (!wOn() || adRole() !== 'host') return [MAXN, MAXN];
+  const g = wG(); return g.d === 'e' ? [Math.max(12, g.x - 6), MAXN] : [MAXN, Math.max(12, g.y - 6)];
 }
 // the trading post sits in the wild between the farms, with a cart road running off to each
 function worldLayout(){
   WORLD.roads = new Set(); WORLD.postW = null;
-  if (!coopWorld()) return;
-  const g = coop.wg, e = g.d === 'e', D = e ? g.x : g.y, al = e ? g.y : g.x, p = [D - 17, Math.round(al / 2 + 5 + (h2(D, al + 99) * 5 | 0) - 2)];
+  if (!wOn()) return;
+  const g = wG(), e = g.d === 'e', D = e ? g.x : g.y, al = e ? g.y : g.x, p = [D - 17, Math.round(al / 2 + 5 + (h2(D, al + 99) * 5 | 0) - 2)];
   const P = e ? p : [p[1], p[0]]; WORLD.postW = P;
   const road = (a, b, c) => { // along the main axis from a to b at row c (world coords, main axis first)
     for (let t = Math.min(a, b); t <= Math.max(a, b); t++) WORLD.roads.add(e ? wkey(t, c) : wkey(c, t)); };
@@ -6477,10 +6496,11 @@ function worldLayout(){
 }
 // maps stay private until one of you walks onto the other's farm (or a dev switch shares them)
 const WF_K = BOT ? 'mm-wfound-bot' : 'mm-wfound';
-function wgSig(){ const g = coop.wg; return g && Number.isFinite(g.x) ? g.x + ',' + g.y + ',' + g.d : ''; }
+function wgSig(){ const g = wG() || coop.wg; return g && Number.isFinite(g.x) ? g.x + ',' + g.y + ',' + g.d : ''; }
 function worldFound(){
   if (WORLD.devAll || WORLD.share) return true;
   const s = wgSig(); if (!s) return false;
+  { const r = keptOn() ? coop.kept : coop.fid && me().keep && me().keep[coop.fid]; if (r && r.f && r.wg && r.wg.x + ',' + r.wg.y + ',' + r.wg.d === s) return true; }
   if (coop.foundSig === undefined){ try { coop.foundSig = localStorage.getItem(WF_K) || ''; } catch (e){ coop.foundSig = ''; } }
   return coop.foundSig === s;
 }
@@ -6493,12 +6513,13 @@ function worldSeen(){
   WORLD.seen = new Map(); const add = (k, v) => { if (v > (WORLD.seen.get(k) || 0)) WORLD.seen.set(k, v); };
   const mo = myOrigin(), mw = me().wild || {};
   for (const k in mw){ const i = k.indexOf(','); add(wkey(+k.slice(0, i) + mo[0], +k.slice(i + 1) + mo[1]), mw[k]); }
-  if (coopWorld() && coop.wildW){
-    if (worldFound()) for (const [k, v] of coop.wildW) add(k, v);
+  const WW = coopWorld() ? coop.wildW : keptOn() ? coop.kw : null;
+  if (WW){
+    if (worldFound()) for (const [k, v] of WW) add(k, v);
     else {
       // before the farms find each other, the friend's explored land stays hidden, except a trail of theirs
       // that runs into land you have uncovered yourself (or right up to your farm): you can follow that one
-      const mine = WORLD.seen, W = coop.wildW, got = new Set(), q = [], sp = k => { const i = k.indexOf(','); return [+k.slice(0, i), +k.slice(i + 1)]; };
+      const mine = WORLD.seen, W = WW, got = new Set(), q = [], sp = k => { const i = k.indexOf(','); return [+k.slice(0, i), +k.slice(i + 1)]; };
       const fx = !coop.visiting ? [mo[0] - 1, mo[1] - 1, mo[0] + NX, mo[1] + NY] : null;
       const touch = (x, y) => { for (const [dx, dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){ const xx = x + dx, yy = y + dy; if (mine.has(wkey(xx, yy))) return true; if (fx && xx > fx[0] && yy > fx[1] && xx < fx[2] && yy < fx[3]) return true; } return false; };
       for (const k of W.keys()){ const [x, y] = sp(k); if (touch(x, y)){ got.add(k); q.push([x, y]); } }
@@ -6621,6 +6642,7 @@ function farmSnap(){
 }
 // what happens each frame out in the world
 function worldTick(dt){
+  keptTick(dt);
   // the other farm's chickens, sheep and neighbors keep moving
   const V = otherView();
   if (V && V.anyVis) withView(V, () => {
@@ -6764,6 +6786,7 @@ function postHint(){
   const [x, y] = ctr(lx, ly); b.globalAlpha = .85; postFlag(x, y - 6, 34); b.globalAlpha = 1;
 }
 function postTap(bx, by){
+  if (keptOn() && WORLD.postW){ const a = adOrigin(), lx = WORLD.postW[0] - a[0], ly = WORLD.postW[1] - a[1]; if (!wseen(lx, ly)) return false; const [x, y] = ctr(lx, ly); if (Math.hypot(bx - x, by - (y - 10)) > 16) return false; toast(`The trading post is quiet. The carts run again when ${coop.kept.nm || 'your friend'} is back.`); return true; }
   if (!coopWorld() || !WORLD.postW) return false;
   const a = adOrigin(), lx = WORLD.postW[0] - a[0], ly = WORLD.postW[1] - a[1]; if (!wseen(lx, ly)) return false;
   const [x, y] = ctr(lx, ly); if (Math.hypot(bx - x, by - (y - 10)) > 16) return false;
@@ -6827,10 +6850,65 @@ function worldLinked(){
   coop.fsAll = true; coop.fsSig = ''; coop.fview = null; coop.fsnap = null; coop.wildW = new Map(); coop.metOnce = false; coop.trailTold = false;
   wildAll(); worldRebuild(true);
   const way = coop.role === 'host' ? (coop.wg.d === 'e' ? 'east' : 'south') : (coop.wg.d === 'e' ? 'west' : 'north');
+  { const r = coop.fid && me().keep && me().keep[coop.fid];
+    if (r && r.r === coop.role && r.wg && r.wg.x === coop.wg.x && r.wg.y === coop.wg.y && r.wg.d === coop.wg.d){ const who = coop.fnm || r.nm || 'Your friend'; toast(coop.role === 'host' ? `${who} is back. Their farm is right where they left it.` : `You’re back in ${who === 'Your friend' ? 'your friend’s' : who + '’s'} world. Both farms are right where you left them.`); return; } }
   toast(hasCompass ? `Your friend’s farm is out past the fog, and your compass needle swings ${way}. Clear land that way or fell a grove with the axe.` : 'Your friend’s farm is out there somewhere past the fog. Clear land, fell a grove with the axe, and watch for chimney smoke. A compass would help.');
 }
+// 8.9 kept farms: each player has a lasting id; a friend's farm, the land they opened and where it sits stay in your save
+const KEEP_MAX = 4, KEEP_KEYS = ['upgrades', 'beats', 'finds', 'chopped', 'page', 'grow', 'place', 'torn', 'rebuilt', 'backCut', 'lampOff', 'graves', 'dead', 'deco', 'water'];
+const keepId = v => typeof v === 'string' && /^[a-z0-9]{6,16}$/.test(v) ? v : '';
+function myPid(){
+  if (BOT) return 'practice';
+  const m = me(); if (!keepId(m.pid)){ m.pid = Array.from({ length: 12 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join(''); if (!coop.visiting) save(); }
+  return m.pid;
+}
+function wgFor(id){
+  const K = me().keep || {}, r = id && K[id];
+  if (r && r.r === 'host' && r.wg && Number.isFinite(r.wg.x) && Number.isFinite(r.wg.y)) return { x: cInt(r.wg.x, -900, 900), y: cInt(r.wg.y, -900, 900), d: r.wg.d === 's' ? 's' : 'e' };
+  // the first friend gets the spot this farm always had; anyone new after that gets a fresh one
+  if (!id || id === 'practice' || !Object.values(K).some(k => k && k.r === 'host')) return makeWg();
+  return newWg();
+}
+function keepFriend(){
+  const id = coop.fid, sn = coop.fsnap;
+  if (BOT || !id || id === 'practice' || !coop.role || !coop.wg || !Number.isFinite(coop.wg.x) || !sn || !sn.st) return false;
+  const m = me(); if (!m.keep || typeof m.keep !== 'object') m.keep = {};
+  const vs = viewState(sn.st), st = {}; for (const k of KEEP_KEYS) st[k] = vs[k];
+  const old = m.keep[id], w = [];
+  if (coop.wildW) for (const [k, v] of coop.wildW){ if (w.length >= 3000) break; const i = k.indexOf(','); w.push([+k.slice(0, i), +k.slice(i + 1), v]); }
+  m.keep[id] = { r: coop.role, wg: { x: coop.wg.x, y: coop.wg.y, d: coop.wg.d }, s: { st, nx: cInt(sn.nx, 4, MAXN), ny: cInt(sn.ny, 4, MAXN), pl: String(sn.pl || '').slice(0, 4000), sig: String(sn.sig || '').slice(0, 24) }, w: w.length ? w : (old && Array.isArray(old.w) ? old.w : []), nm: coop.fnm || (old && old.nm) || '', f: keptFound(old), at: Date.now() };
+  m.keepLast = id;
+  const ids = Object.keys(m.keep).sort((a, b) => ((m.keep[b] && m.keep[b].at) || 0) - ((m.keep[a] && m.keep[a].at) || 0)); for (const x of ids.slice(KEEP_MAX)) delete m.keep[x];
+  if (!coop.visiting) save();
+  return true;
+}
+function keptFound(old){ // were the two farms already joined up, for this friend at this spot
+  const g = coop.wg, sg = g.x + ',' + g.y + ',' + g.d;
+  if (WORLD.devAll || WORLD.share || (old && old.f && old.wg && old.wg.x + ',' + old.wg.y + ',' + old.wg.d === sg)) return true;
+  let fs = coop.foundSig; if (fs === undefined){ try { fs = localStorage.getItem(WF_K) || ''; } catch (e){ fs = ''; } }
+  return fs === sg;
+}
+function keptTick(dt){
+  if (coopWorld()){ coop.kpT = (coop.kpT || 30) - dt; if (coop.kpT <= 0 && !coop.visiting){ coop.kpT = 60; keepFriend(); } return; }
+  if (coop.visiting || SWAP || intro) return;
+  const K = state.keep, rec = state.keepLast && K && typeof K === 'object' ? K[state.keepLast] : null;
+  const ok = rec && rec.s && rec.s.st && rec.wg && Number.isFinite(rec.wg.x) && Number.isFinite(rec.wg.y) && (rec.r === 'host' || rec.r === 'guest');
+  if (!ok){ if (coop.kept){ coop.kept = null; coop.kv = null; coop.kw = null; worldRebuild(true); coopUI(); } return; }
+  if (coop.kept === rec && coop.kv) return;
+  coop.kept = rec; coop.kw = new Map();
+  for (const e of (Array.isArray(rec.w) ? rec.w : []).slice(0, 3000)) if (Array.isArray(e)){ const k = wkey(cInt(e[0], -900, 900), cInt(e[1], -900, 900)), v = cInt(e[2], 1, 2); if (v > (coop.kw.get(k) || 0)) coop.kw.set(k, v); }
+  coop.kv = 1; // so the view is built where the farm sits
+  try { coop.kv = makeView(rec.s, rec.r === 'host' ? 'guest' : 'host'); } catch (e){ coop.kv = null; coop.kept = null; return; }
+  worldRebuild(true); coopUI();
+}
+function keptForget(){
+  const m = state, id = m.keepLast; if (!id) return;
+  ask('Forget this farm?', `${(m.keep && m.keep[id] && m.keep[id].nm) || 'Your friend'}’s farm leaves your world. If they join again, it comes back the next time they leave.`, [
+    { label: 'Forget it', fn: () => { if (m.keep) delete m.keep[id]; m.keepLast = ''; save(); coop.kept = null; coop.kv = null; coop.kw = null; worldRebuild(true); coopUI(); toast('Their farm is gone from your world.'); } },
+    { label: 'Keep it', quiet: true }]);
+}
 function worldDrop(){
-  coop.fv = 0; coop.fview = null; coop.mview = null; coop.wildW = null; coop.fsnap = null; if (coop.role !== 'host') coop.wg = null;
+  coop.fv = 0; coop.fview = null; coop.mview = null; coop.wildW = null; coop.fsnap = null; coop.wg = null; coop.fid = ''; coop.fnm = '';
   WORLD.fell = null; worldRebuild(true);
 }
 
@@ -6838,6 +6916,7 @@ coopEl.host.addEventListener('click', () => coopHost(0));
 try { const jc = localStorage.getItem(JOIN_K) || ''; if (/^[A-Z0-9]{5}$/.test(jc) && !coopEl.code.value) coopEl.code.value = jc; } catch (e) {}
 coopEl.join.addEventListener('click', coopJoin);
 coopEl.leave.addEventListener('click', coopLeave);
+{ const fb = document.getElementById('coopForget'); if (fb) fb.addEventListener('click', keptForget); }
 coopEl.visit.addEventListener('click', coopVisit);
 coopEl.gift.addEventListener('click', coopGift);
 coopEl.code.addEventListener('keydown', e => { if (e.key === 'Enter') coopJoin(); });
@@ -8235,9 +8314,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 8.8, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 8.9, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 8.8' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 8.9' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
