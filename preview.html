@@ -527,8 +527,8 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
     <button class="tmus" id="tMusic" type="button" aria-pressed="true">Music on</button>
-    <p class="tver">Version 9.4</p>
-    <div class="tnew" id="whatsNew"><b>New in Version 9.4</b><ul><li>Screen layouts: phone upright, phone sideways, Fold or tablet, and computer. The game picks one from your screen shape, or choose it in Settings, Graphics.</li><li>Adjust game interface in Settings: drag the Radio, Journal, buttons, hint box and beat prompt where you like and make them bigger or smaller. On phones, drag with a finger or pinch with two. Each screen layout keeps its own, and Reset all puts them back.</li><li>Hints and beat prompts stack neatly instead of piling on top of the buttons, and the Journal fits narrow screens.</li></ul><b>Version 9&#46;3</b><ul>
+    <p class="tver">Version 9.5</p>
+    <div class="tnew" id="whatsNew"><b>New in Version 9.5</b><ul><li>The Journal stays where you scrolled it. It used to jump back to the top whenever the farm updated, or when the iPhone address bar slid away. Thanks, Bailey.</li></ul><b>Version 9&#46;4</b><ul><li>Screen layouts: phone upright, phone sideways, Fold or tablet, and computer. The game picks one from your screen shape, or choose it in Settings, Graphics.</li><li>Adjust game interface in Settings: drag the Radio, Journal, buttons, hint box and beat prompt where you like and make them bigger or smaller. On phones, drag with a finger or pinch with two. Each screen layout keeps its own, and Reset all puts them back.</li><li>Hints and beat prompts stack neatly instead of piling on top of the buttons, and the Journal fits narrow screens.</li></ul><b>Version 9&#46;3</b><ul>
       <li>Step in is tucked away for now, everywhere, while the farm itself gets the attention.</li>
     </ul><b>Version 9&#46;1</b><ul>
       <li>A scruffy stray dog turns up on the farm from page 2. Tap it and offer some grain, twice, and it becomes your farm dog.</li>
@@ -4529,14 +4529,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 9.4 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 9.5 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 9.4, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 9.5, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -4821,7 +4821,7 @@ function openPanel(which){
     for (const e of [mixerEl, journalEl, settingsEl]) e.hidden = true;
     el.hidden = !show;
   }
-  if (which === 'journal' && show){ const d = btnJournal.querySelector('.dot'); if (d) d.remove(); viewPage = state.page; viewLeaf = 0; renderJournal(); }
+  if (which === 'journal' && show){ const d = btnJournal.querySelector('.dot'); if (d) d.remove(); viewPage = state.page; viewLeaf = 0; leafKey = ''; renderJournal(); }
   syncPressed(); resize();
   // stepped in: a panel opened from the dock counts as popped up, so clicking back on the view puts it away
   try { if (V3.on && !V3.xr){ V3.popped = el.hidden ? null : which; v3hud(); } } catch (e){}
@@ -5569,6 +5569,9 @@ function showLeaf(){
   journalEl.classList.toggle('spread', sp);
   if (sp) viewLeaf -= viewLeaf % 2;
   const a = leaves[viewLeaf], b2 = sp ? leaves[viewLeaf + 1] : null;
+  // 9.5: a redraw of the same pages keeps where you'd scrolled to. Only a new page or chapter starts at the top.
+  const key = viewPage + ':' + viewLeaf + ':' + (sp ? 2 : 1), same = key === leafKey, keepL = same ? L.scrollTop : 0, keepR = same ? R.scrollTop : 0; leafKey = key;
+  const outer = []; for (let n = L.parentNode; n && n !== document.body; n = n.parentNode) if (n.scrollTop) outer.push([n, n.scrollTop]); // the panel itself scrolls on phones too
   L.innerHTML = ''; R.innerHTML = ''; if (a) L.appendChild(pageOf(a)); if (b2) R.appendChild(pageOf(b2));
   const last = viewLeaf + (sp ? 2 : 1);
   // 8.7 once the chapter is done, every page carries the button to start the next one
@@ -5577,13 +5580,14 @@ function showLeaf(){
       (b2 ? R : L).appendChild(b); } }
   document.getElementById('lfNum').textContent = b2 ? `Pages ${viewLeaf + 1} and ${viewLeaf + 2} of ${leaves.length}` : `Page ${viewLeaf + 1} of ${leaves.length}`;
   document.getElementById('lfPrev').disabled = viewLeaf <= 0; document.getElementById('lfNext').disabled = last >= leaves.length;
-  L.scrollTop = 0; R.scrollTop = 0;
+  L.scrollTop = keepL; R.scrollTop = keepR; for (const [n, t] of outer) n.scrollTop = same ? t : 0; try { moreCue(); } catch (e){}
 }
+var leafKey = '';
 document.getElementById('pages').addEventListener('click', e => {
   const t = e.target.closest('[data-sid]'); if (!t) return;
   const src = document.getElementById('leaves').querySelector(`[data-sid="${t.dataset.sid}"]`); if (src && !src.disabled) src.click();
 });
-window.addEventListener('resize', () => { if (!journalEl.hidden) showLeaf(); });
+let leafW = window.innerWidth; window.addEventListener('resize', () => { if (journalEl.hidden || window.innerWidth === leafW) return; leafW = window.innerWidth; showLeaf(); });
 document.getElementById('lfPrev').addEventListener('click', () => { if (viewLeaf > 0){ viewLeaf = Math.max(0, viewLeaf - (spreadOn() ? 2 : 1)); showLeaf(); pageTurn(-1); if (A) chime([72], .03); } });
 document.getElementById('lfNext').addEventListener('click', () => { const st = spreadOn() ? 2 : 1; if (viewLeaf + st < leaves.length){ viewLeaf += st; showLeaf(); pageTurn(1); if (A) chime([76], .03); } });
 document.getElementById('pgNext').addEventListener('click', () => { viewPage = Math.min(state.page, viewPage + 1); renderJournal(); pageTurn(1); });
@@ -6115,7 +6119,7 @@ if (state.introSeen){
   row('Curiosities', `${Object.keys(state.finds || {}).length} of ${FINDS.length}`);
 }
 // a new version on the site: offer a reload, with the farm saved first
-const GAME_VER = 'Version 9.4'.replace('Version ', '');
+const GAME_VER = 'Version 9.5'.replace('Version ', '');
 let verSeen = '';
 function verCheck(){
   if (typeof fetch !== 'function' || !/^https?:/.test(location.protocol)) return;
@@ -8808,9 +8812,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 9.4, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 9.5, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 9.4' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 9.5' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
