@@ -438,6 +438,32 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
 .bldtip[data-show="true"]{opacity:1}
 .bldtip b{display:block;font-family:var(--display);font-size:14px;color:var(--amber);margin-bottom:2px;text-shadow:-1px 0 0 #000,1px 0 0 #000,0 -1px 0 #000,0 1px 0 #000}
 .bldtip i{display:block;font-style:normal;font-family:var(--label);font-size:9px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-top:3px}
+/* 9.0 the Comm wheel and the chat board */
+.zoom .commbtn{position:relative;color:var(--ink)}
+.commbtn em{position:absolute;top:-7px;right:-7px;min-width:16px;height:16px;border-radius:8px;background:#c0503c;color:#fff;font:700 10px/16px var(--label);font-style:normal;text-align:center;padding:0 3px}
+.commbtn em[hidden]{display:none}
+#commBack{position:fixed;inset:0;z-index:70;background:rgba(10,6,2,.18)}
+#commBack[hidden]{display:none}
+#commWheel{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;transform:scale(var(--cs,1));border-radius:50%;background:radial-gradient(circle,rgba(40,26,12,.94) 0 30%,rgba(40,26,12,.84) 31% 100%);border:2px solid #c9a45a;box-shadow:0 8px 28px rgba(0,0,0,.55)}
+#commWheel button{position:absolute;width:76px;height:50px;margin:-25px 0 0 -38px;border-radius:10px;border:2px solid #2e1a0c;background:#f3e7c6;color:#2b1a0a;font:700 11px/1.1 var(--label);cursor:pointer;box-shadow:0 2px 0 #140a03;padding:2px}
+#commWheel button .em{display:block;font-size:20px;line-height:1.1}
+#commWheel button .k{position:absolute;top:1px;left:4px;font-size:9px;color:#7a5a30}
+#commWheel button:hover,#commWheel button:focus-visible{background:#ffe7a8;outline:none}
+#commWheel .mid{width:80px;height:80px;margin:-40px 0 0 -40px;left:50%;top:50%;border-radius:50%;background:linear-gradient(180deg,#f6e2a2,#d6a443 60%,#94681e)}
+#commWheel .mid .em{font-size:18px}
+.cbub{position:fixed;z-index:56;left:0;top:0;transform:translate(-50%,-100%) scale(var(--cs,1));transform-origin:50% 100%;background:#fffaf0;color:#2b1a0a;border:2px solid #2b1a0a;border-radius:10px;padding:3px 8px;font:700 13px/1.25 var(--label);white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis;pointer-events:none;display:none;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.cbub.fr{background:#e8f0ff}
+#chatBoard{position:fixed;left:10px;bottom:10px;width:270px;z-index:65;transform:scale(var(--cs,1));transform-origin:0 100%;background:rgba(40,26,12,.94);border:2px solid #c9a45a;border-radius:8px;color:#f3e7c6;font:13px/1.3 var(--label);padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#chatBoard[hidden]{display:none}
+#chatBoard .chd{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#chatBoard .chd b{flex:1;font-family:var(--display);font-size:14px}
+#chatBoard .chd button{font:700 10px var(--label);text-transform:uppercase;background:#f3e7c6;color:#2b1a0a;border:1px solid #2e1a0c;border-radius:4px;padding:3px 6px;cursor:pointer}
+#chatBoard .chd button[aria-pressed="true"]{background:#c0503c;color:#fff}
+#chatLog{height:132px;overflow-y:auto;background:rgba(0,0,0,.25);border-radius:4px;padding:4px 6px;word-wrap:break-word}
+#chatLog div{margin:1px 0}#chatLog div b{color:#ffd36b}#chatLog div.me b{color:#9fd18a}#chatLog .sys{color:#bfae8a;font-style:italic}
+#chatBoard form{display:flex;gap:4px;margin-top:5px}
+#chatIn{flex:1;min-width:0;font:13px var(--label);padding:5px 6px;border-radius:4px;border:1px solid #2e1a0c;background:#fffaf0;color:#2b1a0a}
+#chatBoard form button{font:700 11px var(--label);text-transform:uppercase;background:#d6a443;color:#2b1a0a;border:1px solid #2e1a0c;border-radius:4px;padding:0 10px;cursor:pointer}
 </style>
 
 <div id="app">
@@ -456,6 +482,7 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
         <button id="zFit" type="button">Fit</button>
         <button id="zFollow" type="button" aria-pressed="false">Follow</button>
       </div>
+      <div class="zoom" role="group" aria-label="Talk"><button id="commBtn" class="commbtn" type="button" hidden title="Comm wheel (Q)">Comm wheel<em id="commN" hidden>0</em></button></div>
     </div>
   </header>
 
@@ -470,8 +497,11 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
     <button class="tmus" id="tMusic" type="button" aria-pressed="true">Music on</button>
-    <p class="tver">Version 8.9</p>
-    <div class="tnew" id="whatsNew"><b>New in Version 8.9</b><ul>
+    <p class="tver">Version 9.0</p>
+    <div class="tnew" id="whatsNew"><b>New in Version 9.0</b><ul>
+      <li>Comm wheel for co-op: press Q, tap the Comm wheel button, or tap your friend to pop an emote or a quick word over your traveler.</li>
+      <li>A small chat board for short messages, from the middle of the wheel. Mute hides typed messages from others.</li>
+    </ul><b>Version 8&#46;9</b><ul>
       <li>Co-op friends leave their farm behind: it stays in your world, quiet, and they land right back on it when they rejoin.</li>
       <li>The trading post, cart roads and the land they opened stay too. Settings, Co-op, Forget their farm to clear it.</li>
     </ul><b>Version 8&#46;8</b><ul>
@@ -627,6 +657,8 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
   <button class="skip" id="skipBtn" type="button" hidden>Skip intro</button>
 </div>
 
+<div id="commBack" hidden><div id="commWheel" role="dialog" aria-label="Comm wheel"></div></div>
+<div id="chatBoard" role="dialog" aria-label="Chat board" hidden><div class="chd"><b>Chat</b><button type="button" id="chatMute" aria-pressed="false">Mute</button><button type="button" id="chatX" aria-label="Close chat">Close</button></div><div id="chatLog" aria-live="polite"></div><form id="chatForm" autocomplete="off"><input id="chatIn" maxlength="60" placeholder="Say something short" aria-label="Chat message" spellcheck="true" enterkeyhint="send"><button type="submit">Send</button></form></div>
 <script>
 (() => {
 'use strict';
@@ -4312,14 +4344,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 8.9 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 9.0 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 8.9, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 9.0, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -5555,7 +5587,8 @@ function onTap(e, at){
   if (trav.inside){ leaveInside(); return; }
   if (train.on && train.cars.some(c => { const p = isoP(c.gx + .65, 15.5); return Math.hypot(bx - p[0], by - (p[1] - 6)) < 13; })){ trainTap(); return; }
   let near = null, best = 8;
-  for (const c of [...(trav.on && !trav.inside ? [trav] : []), ...critters, ...animals, ...folks]){ const d = Math.hypot(bx - c.x, by - (c.y - 5)); if (d < best){ best = d; near = c; } }
+  for (const c of [...(trav.on && !trav.inside ? [trav] : []), ...critters, ...animals, ...folks, ...(commOk() ? coopGhosts() : [])]){ const d = Math.hypot(bx - c.x, by - (c.y - 5)); if (d < best){ best = d; near = c; } }
+  if (near && near.kind === 'coop'){ commOpen(); return; }
   if (near){
     if (near === trav) luteAsk();
     else if (near.ritual && cult.on) serviceAsk();
@@ -5690,6 +5723,8 @@ window.addEventListener('blur', () => KEYS.clear());
 window.addEventListener('keydown', e => {
   if (intro || e.target.closest && e.target.closest('input,textarea,select,[role="slider"]')) return;
   if (PREFS.keys && KEYMAP[e.key] && !askOn && !(document.getElementById('start') && !document.getElementById('start').hidden)){ KEYS.add(KEYMAP[e.key]); if (e.key.startsWith('Arrow')) e.preventDefault(); }
+  if (commEl.back && !commEl.back.hidden){ if (e.key === 'Escape' || e.key === 'q' || e.key === 'Q') commClose(); else if (/^[1-8]$/.test(e.key)) commSend(+e.key - 1); e.preventDefault(); return; }
+  if ((e.key === 'q' || e.key === 'Q') && !e.repeat && !askOn && coop.role){ commToggle(); e.preventDefault(); return; }
   if (decoMode && !askOn && (e.key === 'Escape' || e.key === 'Enter')){ decoDone(); e.preventDefault(); return; }
   if (fplace && !askOn && (e.key === 'Escape' || e.key === 'Enter')){ fplaceDone(e.key === 'Enter'); e.preventDefault(); return; }
   if (placing && !askOn && (e.key === 'Escape' || e.key === 'Enter')){ placeDone(e.key === 'Enter'); e.preventDefault(); return; }
@@ -5713,7 +5748,7 @@ if (state.introSeen){
   row('Curiosities', `${Object.keys(state.finds || {}).length} of ${FINDS.length}`);
 }
 // a new version on the site: offer a reload, with the farm saved first
-const GAME_VER = 'Version 8.9'.replace('Version ', '');
+const GAME_VER = 'Version 9.0'.replace('Version ', '');
 let verSeen = '';
 function verCheck(){
   if (typeof fetch !== 'function' || !/^https?:/.test(location.protocol)) return;
@@ -6043,10 +6078,98 @@ function coopUI(){
   coopEl.visit.hidden = !(coop.met && linked && !coop.hosting); coopEl.visit.textContent = coop.visiting ? 'Head home' : 'Visit';
   coopEl.gift.hidden = !(coop.met && linked && !coop.visiting && !coop.hosting);
   coopEl.hud.hidden = !on;
+  commLinkUI(linked);
   { const fb = document.getElementById('coopForget'); if (fb) fb.hidden = !keptOn(); }
   if (!linked){ coopEl.n.textContent = '1'; coopEl.word.textContent = 'waiting'; }
   else if (coop.met){ coopEl.n.textContent = '2'; coopEl.word.textContent = coop.visiting ? 'visiting' : coop.hosting ? 'guests' : 'neighbors'; }
   else { coopEl.n.textContent = coopGap(); coopEl.word.textContent = coopWorld() ? 'tiles apart' : 'rows apart'; }
+}
+// 9.0 the Comm wheel: quick emotes and words that pop up over your traveler, plus a small chat board for short messages
+const COMM = [['👋', 'Hi!'], ['👍', 'Nice!'], ['❤️', 'Love it'], ['😂', 'Ha!'], ['❗', 'Over here!'], ['➡️', 'Follow me'], ['🆘', 'Help!'], ['🙏', 'Thanks!']];
+const CHAT_MAX = 60;
+const commEl = { btn: document.getElementById('commBtn'), n: document.getElementById('commN'), back: document.getElementById('commBack'), wheel: document.getElementById('commWheel'), board: document.getElementById('chatBoard'), log: document.getElementById('chatLog'), form: document.getElementById('chatForm'), inp: document.getElementById('chatIn'), mute: document.getElementById('chatMute'), x: document.getElementById('chatX') };
+const COMMB = { me: { el: null, until: 0 }, fr: { el: null, until: 0 } }; let commAt = 0, chatAt = 0, chatUnread = 0, commInAt = 0, chatToastAt = 0;
+const commOk = () => !!(coop.link && coop.link.open) && !BOT;
+const chatClean = v => String(v == null ? '' : v).slice(0, 200).replace(/[\u0000-\u001f\u007f​-‏‪-‮⁦-⁩]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, CHAT_MAX);
+function commScale(){
+  let s = 1; try { const coarse = matchMedia('(pointer: coarse)').matches, m = Math.min(innerWidth, innerHeight); s = clampN((coarse ? .62 : .34) * m / 300, 1, 3.2) * clampN(+PREFS.ui || 1, .8, 1.5); } catch (e){}
+  try { document.documentElement.style.setProperty('--cs', s.toFixed(3)); } catch (e){}
+}
+(function commBuild(){
+  if (!commEl.wheel) return;
+  const add = (cls, html, x, y, f) => { const b = document.createElement('button'); b.type = 'button'; if (cls) b.className = cls; b.innerHTML = html; b.style.left = x + 'px'; b.style.top = y + 'px'; b.addEventListener('click', e => { e.stopPropagation(); f(); }); commEl.wheel.appendChild(b); };
+  COMM.forEach(([em, w], i) => { const a = (i / COMM.length) * Math.PI * 2 - Math.PI / 2; add('', `<span class="k">${i + 1}</span><span class="em">${em}</span>${w}`, 150 + Math.cos(a) * 108, 150 + Math.sin(a) * 108, () => commSend(i)); });
+  add('mid', '<span class="em">💬</span>Chat', 150, 150, () => { commClose(); chatOpen(true); });
+  commEl.back.addEventListener('pointerdown', e => { if (e.target === commEl.back) commClose(); });
+  commEl.btn.addEventListener('click', () => commToggle());
+  commEl.x.addEventListener('click', () => chatOpen(false));
+  commEl.mute.addEventListener('click', () => { PREFS.chatMute = !PREFS.chatMute; prefsSave(); chatMuteUI(); chatLine('', PREFS.chatMute ? 'Chat muted. Typed messages from others are hidden; emotes still show.' : 'Chat on.'); });
+  commEl.form.addEventListener('submit', e => { e.preventDefault(); chatSend(); });
+  commEl.inp.addEventListener('keydown', e => { if (e.key === 'Escape'){ chatOpen(false); e.preventDefault(); } });
+  window.addEventListener('resize', commScale); commScale(); chatMuteUI();
+})();
+function chatMuteUI(){ if (commEl.mute){ commEl.mute.setAttribute('aria-pressed', String(!!PREFS.chatMute)); commEl.mute.textContent = PREFS.chatMute ? 'Muted' : 'Mute'; } }
+function commOpen(){ if (!commOk()){ toast(coop.role ? 'Your friend isn’t connected right now.' : 'The Comm wheel works once a friend joins your world.'); return; } commScale(); commEl.back.hidden = false; const b = commEl.wheel.querySelector('button'); try { b && b.focus({ preventScroll: true }); } catch (e){} }
+function commClose(){ if (commEl.back) commEl.back.hidden = true; }
+function commToggle(){ if (!commEl.back.hidden) commClose(); else commOpen(); }
+function chatOpen(on){
+  if (on && !commOk()){ toast('The chat board works once a friend joins your world.'); return; }
+  commScale(); commEl.board.hidden = !on;
+  if (on){ chatUnread = 0; commBadge(); commEl.log.scrollTop = 1e6; if (!matchMedia('(pointer: coarse)').matches) try { commEl.inp.focus({ preventScroll: true }); } catch (e){} }
+  else try { commEl.inp.blur(); } catch (e){}
+}
+function commBadge(){ if (!commEl.n) return; commEl.n.hidden = !chatUnread; commEl.n.textContent = chatUnread > 9 ? '9+' : String(chatUnread); }
+function chatLine(who, text, mine){
+  const d = document.createElement('div');
+  if (!who) d.className = 'sys'; else { if (mine) d.className = 'me'; const b = document.createElement('b'); b.textContent = who + ': '; d.appendChild(b); }
+  d.appendChild(document.createTextNode(text)); commEl.log.appendChild(d);
+  while (commEl.log.children.length > 40) commEl.log.removeChild(commEl.log.firstChild);
+  commEl.log.scrollTop = 1e6;
+}
+function commBubble(who, text){ const B = COMMB[who]; if (!B.el){ B.el = document.createElement('div'); B.el.className = 'cbub ' + who; document.body.appendChild(B.el); } B.el.textContent = text; B.until = performance.now() + 4500; }
+function commSend(i){
+  const c = COMM[i]; if (!c || !commOk()) return; commClose();
+  if (performance.now() < commAt) return; commAt = performance.now() + 700;
+  const t = c[0] + ' ' + c[1]; coopSend({ t:'cm', i }); commBubble('me', t); chatLine(myLabel(), t, true);
+}
+function chatSend(){
+  if (!commOk()){ toast('Your friend isn’t connected right now.'); return; }
+  const t = chatClean(commEl.inp.value); if (!t) return;
+  if (performance.now() < chatAt){ toast('One moment between messages.'); return; } chatAt = performance.now() + 1200;
+  commEl.inp.value = ''; coopSend({ t:'ch', x: t }); commBubble('me', t); chatLine(myLabel(), t, true);
+}
+function commIn(m){
+  if (m.t === 'ch' && PREFS.chatMute) return;
+  const now = performance.now(); if (now < commInAt) return; commInAt = now + 350;
+  let t = '';
+  if (m.t === 'cm'){ const c = COMM[cInt(m.i, 0, COMM.length - 1)]; t = c[0] + ' ' + c[1]; }
+  else { if (PREFS.chatMute) return; t = chatClean(m.x); if (!t) return; }
+  const who = frLabel(); commBubble('fr', t); chatLine(who, t);
+  if (commEl.board.hidden){ chatUnread++; commBadge(); }
+  const g = coopGhosts()[0], onScreen = g && commSpot(g);
+  if (!onScreen && commEl.board.hidden && now > chatToastAt){ chatToastAt = now + 2500; toast(`${who}: ${t}`); }
+  if (A && m.t === 'cm') chime([79], .04);
+}
+function commSpot(a){
+  const r = cv.getBoundingClientRect(); if (!a || !r.width || cv.hidden || (typeof V3 !== 'undefined' && V3.on)) return null;
+  const [x0, y0] = camView(), k = cam.z * S / DPR, x = r.left + (a.x - x0) * k, y = r.top + (a.y - 24 - y0) * k;
+  return x < r.left + 4 || x > r.right - 4 || y < r.top + 4 || y > r.bottom ? null : [x, y];
+}
+(function commLoop(){
+  try {
+    const now = performance.now();
+    for (const who of ['me', 'fr']){
+      const B = COMMB[who]; if (!B.el) continue;
+      const a = now < B.until ? (who === 'me' ? (trav.on && !trav.inside ? trav : null) : coopGhosts()[0]) : null, p = a && commSpot(a);
+      if (!p){ B.el.style.display = 'none'; continue; }
+      B.el.style.display = 'block'; B.el.style.left = p[0] + 'px'; B.el.style.top = p[1] + 'px'; B.el.style.opacity = String(Math.min(1, (B.until - now) / 600));
+    }
+  } catch (e){}
+  requestAnimationFrame(commLoop);
+})();
+function commLinkUI(linked){
+  if (!commEl.btn) return; commEl.btn.hidden = !linked || BOT;
+  if (!linked){ commClose(); if (!commEl.board.hidden) chatOpen(false); chatUnread = 0; commBadge(); }
 }
 function coopSend(m){ if (coop.link && coop.link.open) try { coop.link.send(m); CDEV.out++; if (m && m.t !== 'p') cdevLog('out', m); } catch (e) { cdevLog('err', { t: 'send failed' }); } }
 function coopStatus(){
@@ -6166,6 +6289,7 @@ function coopData(m){
   const t = m.t;
   CDEV.inn++; CDEV.lastIn = performance.now(); if (t !== 'p') cdevLog('in', m);
   if (t === 'pg'){ coopSend({ t:'po', n: m.n }); return; }
+  if (t === 'cm' || t === 'ch'){ commIn(m); return; }
   if (t === 'po'){ if (m.n === CDEV.pingN && CDEV.pingAt){ CDEV.rtt = Math.round(performance.now() - CDEV.pingAt); CDEV.pingAt = 0; } return; }
   if (t === 'dv'){ if (m.a === 'visit'){ if (coop.met && !coop.visiting && !coop.hosting){ toast('Your friend called you over. Walking down the road…'); coopVisit(); } else if (!coop.met) toast('Your friend called you over, but your towns haven’t met yet. Press Meet now in developer mode.'); } return; }
   if (t === 'st'){
@@ -8314,9 +8438,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 8.9, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 9.0, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 8.9' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 9.0' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
