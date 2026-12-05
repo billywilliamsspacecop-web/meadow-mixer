@@ -8207,8 +8207,8 @@ for (const ev of ['pointerdown', 'touchend', 'keydown']) document.addEventListen
 // 8.4 full screen: browsers that allow it go full screen; iPhone Safari doesn't, so it explains the home screen way
 (function(){
   const b = document.getElementById('pFull'), pP = document.getElementById('pFullP'); if (!b) return;
-  const de = document.documentElement, req = de.requestFullscreen || de.webkitRequestFullscreen, fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
-  const app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  const de = document.documentElement || {}, req = de.requestFullscreen || de.webkitRequestFullscreen, fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || (typeof navigator !== 'undefined' && navigator.standalone);
   const label = () => { b.textContent = app ? 'On' : fsEl() ? 'Exit' : req ? 'Full screen' : 'How to'; };
   if (app) pP.textContent = 'You are playing from the home screen, so the browser bars are already gone.';
   else if (!req) pP.textContent = 'On iPhone: tap Share, then Add to Home Screen, and open Meadow Mixer from there. That copy keeps its own save, so copy your save code below first and paste it in there.';
