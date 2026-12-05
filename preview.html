@@ -453,6 +453,22 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
 #commWheel .mid .em{font-size:18px}
 .cbub{position:fixed;z-index:56;left:0;top:0;transform:translate(-50%,-100%) scale(var(--cs,1));transform-origin:50% 100%;background:#fffaf0;color:#2b1a0a;border:2px solid #2b1a0a;border-radius:10px;padding:3px 8px;font:700 13px/1.25 var(--label);white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis;pointer-events:none;display:none;box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .cbub.fr{background:#e8f0ff}
+/* 9.4 the Journal on narrow panels: short chapter buttons, one-line chapter label, and the scroll cue gets its own strip */
+#journal{container-type:inline-size}
+#journal .cw{display:inline}#journal .cn{display:none}
+#journal .pages{position:relative}
+#journal .pages:has(.morecue){padding-bottom:20px}
+#journal .morecue{bottom:1px}
+#journal .page.more{-webkit-mask-image:none;mask-image:none}
+@container (max-width:470px){
+  #journal .cw{display:none}#journal .cn{display:inline}
+  #journal .pagehead{gap:6px}
+  #journal #pgNum{white-space:nowrap;font-size:9px;letter-spacing:.3px}
+  #journal #pgName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+  #journal .pgnav.chap{padding:0 7px;letter-spacing:.4px;font-size:10.5px}
+  #journal .pgnav.leafb{padding:0 8px;letter-spacing:.4px;font-size:10.5px}
+  #journal .leafnav span{white-space:nowrap;font-size:10px;letter-spacing:.2px}
+}
 /* 9.4 Adjust game interface: drag and resize the on-screen pieces */
 #layEdit{position:fixed;inset:0;z-index:90;background:rgba(10,6,2,.28);touch-action:none}
 #layEdit[hidden]{display:none}
@@ -5412,7 +5428,8 @@ function renderJournal(){
   document.getElementById('pgName').textContent = pg.name;
   document.getElementById('pgStory').textContent = pg.story;
   document.getElementById('pgPrev').disabled = p <= 0; document.getElementById('pgNext').disabled = p >= state.page;
-  document.getElementById('pgPrev').textContent = p <= 0 ? '‹ Chapter' : `‹ Chapter ${p}`; document.getElementById('pgNext').textContent = p + 1 >= PAGES.length ? 'Chapter ›' : p >= state.page ? `Chapter ${p + 2} locked` : `Chapter ${p + 2} ›`;
+  const CH = '<span class="cw">Chapter</span><span class="cn">Ch.</span>';
+  document.getElementById('pgPrev').innerHTML = p <= 0 ? `‹ ${CH}` : `‹ ${CH} ${p}`; document.getElementById('pgNext').innerHTML = p + 1 >= PAGES.length ? `${CH} ›` : p >= state.page ? `${CH} ${p + 2} locked` : `${CH} ${p + 2} ›`;
   bl.innerHTML = ''; ul.innerHTML = '';
   const away = !!(coop.visiting && coop.mine), m = away ? coop.mine : state, bp = away ? m.page : p;
   if (away){ const li = document.createElement('li'); li.className = 'jitem away'; li.innerHTML = `<p>You’re visiting. These beats and errands are from your own Journal, page ${bp + 1}. What you find here waits for you at home.</p>`; bl.appendChild(li); }
@@ -6786,6 +6803,7 @@ async function coopHost(tries){
 }
 // 8.7 for testing: the first player on hosts one shared lobby and everyone after joins it, quietly.
 // Set AUTO_LOBBY to false to go back to separate rooms with codes.
+const LAYTEST = (() => { try { return /[?&]laytest=1/.test(location.search); } catch (e){ return false; } })();
 const AUTO_LOBBY = true, LOBBY = 'LOBBY', NOLOBBY = (() => { try { return /[?&]nolobby=1/.test(location.search); } catch (e){ return false; } })(); let autoTries = 0, autoAt = 0, autoQuiet = false;
 function autoLobbyTick(){
   if (!AUTO_LOBBY || NOLOBBY || coop.role || coop.peer || intro || T < 3 || T < autoAt || autoTries > 8) return;
@@ -7488,7 +7506,8 @@ function coachTick(){
   if (T > layFT){ layFT = T + .4; try { layFloats(); } catch (e){} }
   if (T > coachAt){ coachAt = T + .5; const m = me();
     const w = [...BEATS.filter(x => x.taps && !m.beats[x.id] && x.page <= m.page).map(x => x.taps), ...ERRANDS.filter(e => e.taps && e.page <= m.page && m.errands && m.errands[e.id] !== true).map(e => e.taps)];
-    const st = document.getElementById('start'); coachGoal = w.length && !intro && (!st || st.hidden) ? Math.min(...w) : 0; }
+    const st = document.getElementById('start'); coachGoal = w.length && !intro && (!st || st.hidden) ? Math.min(...w) : 0;
+    if (LAYTEST && !intro && (!st || st.hidden)){ coachGoal = coachGoal || 3; if (T > (coachTick.lt || 0)){ coachTick.lt = T + 9; toast('Layout test: your friend’s farm is out there past the fog. Clear land, fell a grove with the axe, and watch for chimney smoke. A compass would help.'); } } }
   const show = coachGoal > 0 && !V3.on; if (coachEl.hidden === show) coachEl.hidden = !show; if (!show) return;
   let txt, hit = false;
   if (decoMode || placing || fplace) txt = 'Close the build tool first, then tap on the flash';
