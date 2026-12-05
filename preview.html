@@ -387,7 +387,7 @@ body>.vrlast .vrbtns{display:flex;gap:8px;flex-wrap:wrap}
 .raidpop b{display:block;font-family:var(--display);font-size:26px;letter-spacing:1px;text-shadow:0 2px 0 #1a0805}
 .raidpop span{display:block;font-family:var(--label);font-size:10px;letter-spacing:.6px;text-transform:uppercase;margin-top:4px;opacity:.9}
 .raidpop.big{animation:raidin .35s ease-out}
-.raidpop.mini{padding:5px 10px}.raidpop.mini b{font-size:14px;display:inline}.raidpop.mini span{display:inline;margin:0 0 0 8px}
+.raidpop.mini{padding:5px 10px;pointer-events:auto;cursor:pointer}.raidpop.mini::after{content:' · find';opacity:.7;font-size:10px}.raidpop.mini b{font-size:14px;display:inline}.raidpop.mini span{display:inline;margin:0 0 0 8px}
 @keyframes raidin{from{transform:translateX(-50%) scale(1.5);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 #btnJump[hidden]{display:none}@media (pointer:fine){#btnJump{display:none}}
 #notesBox summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px}
@@ -527,8 +527,8 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
     <button class="tmus" id="tMusic" type="button" aria-pressed="true">Music on</button>
-    <p class="tver">Version 9.5</p>
-    <div class="tnew" id="whatsNew"><b>New in Version 9.5</b><ul><li>The Journal stays where you scrolled it. It used to jump back to the top whenever the farm updated, or when the iPhone address bar slid away. Thanks, Bailey.</li></ul><b>Version 9&#46;4</b><ul><li>Screen layouts: phone upright, phone sideways, Fold or tablet, and computer. The game picks one from your screen shape, or choose it in Settings, Graphics.</li><li>Adjust game interface in Settings: drag the Radio, Journal, buttons, hint box and beat prompt where you like and make them bigger or smaller. On phones, drag with a finger or pinch with two. Each screen layout keeps its own, and Reset all puts them back.</li><li>Hints and beat prompts stack neatly instead of piling on top of the buttons, and the Journal fits narrow screens.</li></ul><b>Version 9&#46;3</b><ul>
+    <p class="tver">Version 9.6</p>
+    <div class="tnew" id="whatsNew"><b>New in Version 9.6</b><ul><li>Animal pens in Farm builds: cows from Chapter 2, goats from Chapter 3, pigs from Chapter 4. They wander their pen, you can pet them, and they bring in a little grain.</li><li>Raiders are easier to find: a red ring follows each one, red arrows at the screen edge point to the ones out of view, and tapping “Raiders” jumps the camera to the next one.</li><li>Walls: wood from Chapter 4, stone from Chapter 7. Raiders have to stop and bash through, which makes them easy shots.</li><li>Fix up the farmhouse, three steps from cottage to estate. Each one heals the traveler faster and brings in a little grain.</li><li>The wood piles out past the farm can be hauled off now, 2 grain each.</li></ul><b>Version 9&#46;5</b><ul><li>The Journal stays where you scrolled it. It used to jump back to the top whenever the farm updated, or when the iPhone address bar slid away. Thanks, Bailey.</li></ul><b>Version 9&#46;4</b><ul><li>Screen layouts: phone upright, phone sideways, Fold or tablet, and computer. The game picks one from your screen shape, or choose it in Settings, Graphics.</li><li>Adjust game interface in Settings: drag the Radio, Journal, buttons, hint box and beat prompt where you like and make them bigger or smaller. On phones, drag with a finger or pinch with two. Each screen layout keeps its own, and Reset all puts them back.</li><li>Hints and beat prompts stack neatly instead of piling on top of the buttons, and the Journal fits narrow screens.</li></ul><b>Version 9&#46;3</b><ul>
       <li>Step in is tucked away for now, everywhere, while the farm itself gets the attention.</li>
     </ul><b>Version 9&#46;1</b><ul>
       <li>A scruffy stray dog turns up on the farm from page 2. Tap it and offer some grain, twice, and it becomes your farm dog.</li>
@@ -727,7 +727,7 @@ const cleanName = v => String(v || '').replace(/[<>&"\u0000-\u001f]/g, '').repla
 let myName = ''; try { myName = BOT ? (cleanName(new URLSearchParams(location.search).get('nm')) || 'Practice pal') : cleanName(localStorage.getItem(NAME_K)); } catch (e) {}
 const myLabel = () => myName || 'You';
 const frLabel = () => (coop.friend && coop.friend.nm) || 'Friend';
-let state = { levels:{music:.55, nature:.35, water:.3, effects:.4, magic:.55}, tone:0, all:true, grain:0, beats:{}, upgrades:{}, introSeen:false, hints:{}, told:{}, page:0, chopped:[], queued:[], graves:[], dead:0, coal:0, finds:{}, grow:null, picks:0, trail:0, backCut:0, rebuilt:{}, lampOff:{}, place:{}, torn:{}, errands:{}, team:{}, flavor:'a', wild:{}, wildEnds:{}, wg:null, deco:{}, farm:{ nf:0, ne:0 } };
+let state = { levels:{music:.55, nature:.35, water:.3, effects:.4, magic:.55}, tone:0, all:true, grain:0, beats:{}, upgrades:{}, introSeen:false, hints:{}, told:{}, page:0, chopped:[], queued:[], graves:[], dead:0, coal:0, finds:{}, grow:null, picks:0, trail:0, backCut:0, rebuilt:{}, lampOff:{}, place:{}, torn:{}, errands:{}, team:{}, flavor:'a', wild:{}, wildEnds:{}, wg:null, deco:{}, house:0, logsTaken:{}, farm:{ nf:0, ne:0 } };
 try {
   const s = JSON.parse(localStorage.getItem(LS) || 'null');
   if (s) {
@@ -746,6 +746,8 @@ try {
     state.water = {}; if (s.water && typeof s.water === 'object') for (const k in s.water){ const v = s.water[k]; if (/^\d{1,3},\d{1,3}$/.test(k) && (v === 'w' || v === '.')) state.water[k] = v; }
     state.deco = {}; if (s.deco && typeof s.deco === 'object') for (const k in s.deco){ const v = s.deco[k]; if (/^-?\d{1,3},-?\d{1,3}$/.test(k) && typeof v === 'string' && v.length < 12) state.deco[k] = v; }
     state.farm = { nf: Math.max(0, Math.min(40, (s.farm && s.farm.nf) | 0)), ne: Math.max(0, Math.min(60, (s.farm && s.farm.ne) | 0)) };
+    state.house = Math.max(0, Math.min(3, s.house | 0));
+    state.logsTaken = {}; if (s.logsTaken && typeof s.logsTaken === 'object') for (const k in s.logsTaken) if (/^-?\d{1,3},-?\d{1,3}$/.test(k) && s.logsTaken[k] === 1) state.logsTaken[k] = 1;
     state.errands = {}; if (s.errands && typeof s.errands === 'object') for (const k in s.errands){ const v = s.errands[k]; if (v === true) state.errands[k] = true; else if (Number.isInteger(v) && v > 0 && v < 100) state.errands[k] = v; }
     state.team = {}; if (s.team && typeof s.team === 'object') for (const k in s.team){ const v = s.team[k]; if (v && typeof v === 'object') state.team[k] = { me: v.me === true, them: v.them === true, done: v.done === true }; }
     state.flavor = s.flavor === 'b' ? 'b' : 'a';
@@ -1123,6 +1125,15 @@ function logPile(cx, cy){
   for (const [dx, dy] of [[-5, -2], [-1, -2], [3, -2], [-3, -5], [1, -5]]){ rect(cx + dx, cy + dy, 4, 3, '#7a5232'); px(cx + dx, cy + dy + 1, '#d9b27a'); px(cx + dx + 1, cy + dy + 1, '#c49a62'); }
 }
 let fellSkip = new Set();
+// 9.6 the stacks of cut logs out past the farm: tap one and the traveler hauls it off and sells it
+function logsHit(bx, by){ for (const off of [0, 3, 6]){ const [gx, gy] = pick(bx, by + off), o = objects.find(q => q.type === 'logs' && q.gx === gx && q.gy === gy); if (o) return o; } return null; }
+function takeLogs(gx, gy){
+  const k = gx + ',' + gy; if (!objects.some(o => o.type === 'logs' && o.gx === gx && o.gy === gy)) return;
+  state.logsTaken = state.logsTaken || {}; state.logsTaken[k] = 1;
+  const [cx, cy] = ctr(gx, gy); burst(cx, cy - 4, 8, 'dust'); addGrain(2, cx, cy - 14); if (A) chime([67, 74], .06);
+  buildObjects(); save(); if (typeof V3 !== 'undefined') V3.sig = '';
+  if (!nudged.logs){ nudged.logs = true; toast('The traveler hauls the logs off and sells them for 2 grain. Every wood pile out past the farm works the same way.'); }
+}
 function fellTargets(){
   const U = state.upgrades, out = [];
   for (let gy = 0; gy < NY; gy++) for (let gx = 0; gx < NX; gx++) if (isWild(gx, gy)) out.push([gx, gy]);
@@ -1442,7 +1453,7 @@ function buildObjects(){
     const d = backDepth(gx, gy), k = gx + gy;
     if (wildCut(gx, gy) || (state.deco && state.deco[gx + ',' + gy])) continue;
     if (backTreeAt(gx, gy)) objects.push(d > state.backCut ? { k, type:'btree', gx, gy, d, seed: h2(gx, gy + 7) } : { k, type:'stump', gx, gy, seed: h2(gx, gy + 7) });
-    else if (d <= state.backCut && h2(gx * 5 + 13, gy * 11 + 7) < .07 && tileAt(gx, gy) === 'C') objects.push({ k, type:'logs', gx, gy });
+    else if (d <= state.backCut && h2(gx * 5 + 13, gy * 11 + 7) < .07 && tileAt(gx, gy) === 'C' && !(state.logsTaken && state.logsTaken[gx + ',' + gy])) objects.push({ k, type:'logs', gx, gy });
   }
   if (ROT > 0) for (let gy = 0; gy < Math.min(NY, 11); gy++) for (let gx = 0; gx < Math.min(NX, 11); gx++){
     if (grid[gy][gx] !== '.' || h2(gx * 7 + 3, gy * 5 + 1) > .52) continue;
@@ -1455,7 +1466,7 @@ function buildObjects(){
   if (state.upgrades.mill) objects.push({ k: 5.6, type:'mill', gx: MILL[0], gy: MILL[1] });
   for (const k in (state.deco || {})){ const v = state.deco[k], [gx, gy] = k.split(',').map(Number), inG = gx >= 0 && gy >= 0 && gx < NX && gy < NY;
     if (!inG && v === 's' && landDeco(gx, gy) === 's'){ objects.push({ k: gx + gy + gx * .01, type:'plot', gx, gy, plot: plots.get(k) }); continue; }
-    if ((inG ? FARM_DECO.has(v) && (FARM_BLOCK.has(v) ? grid[gy][gx] === 'X' : FARM_GROUND.includes(grid[gy][gx])) : FARM_DECO.has(v) && landOpen(gx, gy))) objects.push({ k: gx + gy + (FARM_BIG.has(v) ? 2.4 : .4), type:'fbuild', kind: v, gx, gy }); }
+    if ((inG ? FARM_DECO.has(v) && (FARM_BLOCK.has(v) ? grid[gy][gx] === 'X' : FARM_GROUND.includes(grid[gy][gx])) : FARM_DECO.has(v) && landOpen(gx, gy))) { if (PENS.has(v)){ objects.push({ k: gx + gy - .5, type:'fbuild', kind: v, gx, gy, part:'back' }); objects.push({ k: gx + gy + 2.5, type:'fbuild', kind: v, gx, gy, part:'front' }); } else objects.push({ k: gx + gy + (FARM_BIG.has(v) ? 2.4 : .4), type:'fbuild', kind: v, gx, gy }); } }
   worldObjects();
   objects.sort((a, c2) => a.k - c2.k);
 }
@@ -1502,16 +1513,17 @@ function rotTick(){
   rotSeen = r;
 }
 function cottage(night){
-  const top = isoP(2,1), right = isoP(4,1), bottom = isoP(4,3), left = isoP(2,3), hh = 15;
+  const HL = ROT ? 0 : (state.house | 0), top = isoP(2,1), right = isoP(4,1), bottom = isoP(4,3), left = isoP(2,3), hh = HL >= 2 ? 23 : 15, sb = HL >= 2 ? 5 : 3;
   const blue = farmRole() === 'guest', RC = ROT >= 2 ? (blue ? ['#5a6a8a', '#3e4a66', '#4a5876', '#7a8aaa'] : ['#7c5246', '#5c3a32', '#694238', '#93685a']) : (blue ? ['#3f5fa8', '#2c4680', '#34508e', '#6a8ad0'] : ['#93402f', '#6e2c24', '#7a3427', '#b8604a']);
   if (capHook) capHook([top, right, bottom, left], hh, { rh:13, roof: RC[0], roofD: RC[1] });
   const up = (p, d) => [p[0], p[1] - d];
   const T_ = up(top, hh), R_ = up(right, hh), B_ = up(bottom, hh), L_ = up(left, hh);
   poly([[left[0]-3,left[1]+1],[bottom[0],bottom[1]+3],[bottom[0]+8,bottom[1]],[left[0]+6,left[1]-2]], 'rgba(8,20,10,.25)');
+  if (HL >= 3) houseTower(top, hh, RC);
   poly([left, bottom, B_, L_], '#d8c39a');
   poly([bottom, right, R_, B_], '#b39a70');
-  poly([left, bottom, up(bottom, 3), up(left, 3)], '#8d8378');
-  poly([bottom, right, up(right, 3), up(bottom, 3)], '#71685f');
+  poly([left, bottom, up(bottom, sb), up(left, sb)], '#8d8378');
+  poly([bottom, right, up(right, sb), up(bottom, sb)], '#71685f');
   const beam = '#6b4a2e';
   line(L_, B_, beam); line(B_, R_, beam); line(left, L_, beam); line(bottom, B_, beam); line(right, R_, beam);
   line(lerp(left, bottom, .5), lerp(L_, B_, .5), beam);
@@ -1540,6 +1552,7 @@ function cottage(night){
   poly([[w1[0], w1[1]-5], [w1[0]+4, w1[1]-3], [w1[0]+4, w1[1]-8], [w1[0], w1[1]-10]], win);
   poly([[w2[0], w2[1]-5], [w2[0]+4, w2[1]-7], [w2[0]+4, w2[1]-12], [w2[0], w2[1]-10]], win);
   cotLights = ROT >= 3 ? [] : [[w1[0]+2, w1[1]-7], [w2[0]+2, w2[1]-9]];
+  if (HL) houseExtras(HL, { left, bottom, right, L_, B_, rA, rB, d, w1, w2, win, RC, night });
   if (ROT >= 3){ // boarded up
     const pl = '#8a6a46'; line([w1[0]-1, w1[1]-9], [w1[0]+5, w1[1]-4], pl); line([w1[0]-1, w1[1]-5], [w1[0]+5, w1[1]-8], pl);
     line([w2[0]-1, w2[1]-6], [w2[0]+5, w2[1]-10], pl); line([w2[0]-1, w2[1]-10], [w2[0]+5, w2[1]-8], '#7a5a3a');
@@ -1554,6 +1567,38 @@ function cottage(night){
     const c0 = lerp(lerp(left, bottom, .4), lerp(L_, B_, .4), .75); line(c0, [c0[0] + 2, c0[1] + 4], '#7a6648'); line([c0[0] + 2, c0[1] + 4], [c0[0] + 1, c0[1] + 7], '#7a6648');
     for (let f = 0; f <= 1; f += .08){ const q = lerp(left, bottom, f), r = lerp(bottom, right, f); if (h2(f * 100, 7) < .3 + ROT * .12) px(q[0], q[1] - 3, '#5a7a3a'); if (h2(f * 100, 9) < .2 + ROT * .1) px(r[0], r[1] - 3, '#4e6e34'); }
   }
+}
+// 9.6 what each step up the farmhouse adds
+function houseExtras(HL, q){
+  const { left, bottom, right, L_, B_, rA, rB, d, w1, w2, win, RC, night } = q;
+  if (HL >= 2){ // upstairs windows
+    const u1 = lerp(left, bottom, .22), u2 = lerp(left, bottom, .62), u3 = lerp(bottom, right, .42);
+    for (const w of [u1, u2]) poly([[w[0], w[1]-14], [w[0]+4, w[1]-12], [w[0]+4, w[1]-17], [w[0], w[1]-19]], win);
+    poly([[u3[0], u3[1]-15], [u3[0]+4, u3[1]-17], [u3[0]+4, u3[1]-22], [u3[0], u3[1]-20]], win);
+    cotLights.push([u1[0]+2, u1[1]-16], [u2[0]+2, u2[1]-16], [u3[0]+2, u3[1]-19]);
+    line(lerp(left, bottom, 0).map((v, i) => i ? v - 11 : v), lerp(left, bottom, 1).map((v, i) => i ? v - 11 : v), '#6b4a2e');
+  }
+  // window boxes with flowers
+  line([w1[0]-1, w1[1]-4], [w1[0]+5, w1[1]-1], '#6a4a2a'); px(w1[0], w1[1]-5, '#e05a4a'); px(w1[0]+2, w1[1]-4, '#f0d040'); px(w1[0]+4, w1[1]-3, '#e86aa0');
+  line([w2[0]-1, w2[1]-4], [w2[0]+5, w2[1]-7], '#6a4a2a'); px(w2[0], w2[1]-5, '#f0d040'); px(w2[0]+2, w2[1]-6, '#e05a4a'); px(w2[0]+4, w2[1]-7, '#e86aa0');
+  // porch lamp by the door
+  rect(d[0]+6, d[1]-9, 1, 2, '#3a2a1a'); rect(d[0]+5, d[1]-7, 3, 3, night > .3 ? '#ffd77a' : '#c8a050'); if (night > .3) cotLights.push([d[0]+6, d[1]-6]);
+  // a dormer on the front of the roof
+  const m = lerp(lerp(rA, L_, .42), lerp(rB, B_, .42), .38), mx = Math.round(m[0]), my = Math.round(m[1]);
+  poly([[mx-4, my+2], [mx+3, my+5], [mx+3, my-2], [mx-4, my-5]], '#d8c39a');
+  poly([[mx-3, my], [mx+1, my+2], [mx+1, my-2], [mx-3, my-4]], win);
+  poly([[mx-6, my-4], [mx+4, my+1], [mx+2, my-5], [mx-3, my-10]], RC[1]); line([mx-6, my-4], [mx-3, my-10], RC[3]);
+  if (night > .35) cotLights.push([mx-1, my-1]);
+}
+function houseTower(top, hh, RC){
+  const x = Math.round(top[0]), y = Math.round(top[1]) + 6, h = hh + 26;
+  isoBox(x, y, 7, 3.5, h, '#cdb890', '#a8946a');
+  for (let k = 1; k < 4; k++) line([x - 7, y - h * k / 4], [x, y + 3.5 - h * k / 4], '#b8a47a');
+  rect(x - 4, y - h + 8, 2, 4, night > .35 ? '#ffd36b' : '#3b5566'); rect(x + 2, y - h + 8, 2, 4, night > .35 ? '#ffd36b' : '#3b5566');
+  poly([[x - 9, y - h], [x, y - h + 5], [x, y - h - 15]], RC[0]); poly([[x, y - h + 5], [x + 9, y - h], [x, y - h - 15]], RC[1]);
+  rect(x, y - h - 25, 1, 10, '#3a2a1a');
+  const wv = Math.round(Math.sin(T * 3) * 1);
+  rect(x + 1, y - h - 25, 5, 2, '#c8402e'); rect(x + 1, y - h - 23 + wv, 6, 2, '#a8301e'); px(x, y - h - 26, '#ffd36b');
 }
 function plotSprite(o, mus, fx){
   const pl = o.plot; if (!pl) return; const [cx, cy] = ctr(o.gx, o.gy);
@@ -1774,8 +1819,15 @@ function fence(back){
   }
 }
 const CHICK = ['.r..', 'ww.o', 'www.', '.d..'], SHEEP = ['.wwww.', 'wwwwwkk', 'wwwwwkk', '.d..d..'];
+const PEN_ART = {
+  cow:  { rows: ['.......hh', 'wbbwwwwkk', 'wwwbbwwkp', 'wbwwwwww.', '.d.d..d.d'], pal: { w:'#f2ede2', b:'#2d2620', k:'#3a2e26', p:'#e8a0a0', h:'#d8c8a0', d:'#3a2e26' } },
+  goat: { rows: ['.....h.', '....ggk', 'ggggggb', 'ggggg..', '.d..d..'], pal: { g:'#e4dcc6', k:'#2d2620', h:'#8a7a5a', b:'#cfc6b0', d:'#5a4a3a' } },
+  pig:  { rows: ['.pppp..', 'ppppqkp', 'pppppqn', '.d..d..'], pal: { p:'#f0aaa8', q:'#e09592', k:'#2d2620', n:'#c86a7a', d:'#a86a6a' } }
+};
 function animal(a){
   const x = Math.round(a.x), y = Math.round(a.y), f = a.dir;
+  if (PEN_ART[a.kind]){ const A0 = PEN_ART[a.kind], rows = A0.rows, w = rows[1].length, h = rows.length, bob = a.wait > 0 && a.kind !== 'pig' && Math.floor(a.t * 1.5) % 4 === 0 ? 1 : 0; rect(x - (w >> 1), y, w, 1, 'rgba(8,20,10,.3)');
+    for (let r = 0; r < h; r++) for (let i = 0; i < w; i++){ const ch = rows[r][i]; if (!ch || ch === '.') continue; px(x - (w >> 1) + (f > 0 ? i : w - 1 - i), y - h + r + (i >= w - 3 && r < h - 1 ? bob : 0), A0.pal[ch]); } return; }
   if (a.kind === 'chicken'){ rect(x - 2, y, 4, 1, 'rgba(8,20,10,.3)'); const peck = a.wait > 0 && Math.floor(a.t * 3) % 3 === 0 ? 1 : 0;
     const rows = CHICK, w = 4; for (let r = 0; r < rows.length; r++) for (let i = 0; i < w; i++){ const ch = rows[r][i]; if (ch === '.') continue; px(x - 2 + (f > 0 ? i : w - 1 - i), y - 4 + r + (ch !== 'd' && i >= 2 ? peck : 0), { r:'#d33a2c', w:'#f4efe4', o:'#e8a03a', d:'#c98a3a' }[ch]); } }
   else { rect(x - 3, y, 7, 1, 'rgba(8,20,10,.3)'); const rows = SHEEP, w = 7; for (let r = 0; r < rows.length; r++) for (let i = 0; i < w; i++){ const ch = rows[r][i]; if (ch === '.') continue; px(x - 3 + (f > 0 ? i : w - 1 - i), y - 4 + r, { w: (i + r) % 3 ? '#efeadf' : '#dcd5c6', k:'#2d2620', d:'#2d2620' }[ch]); } }
@@ -1865,7 +1917,7 @@ const HP_MAX = 5;
 // 8.1 the traveler has a little health in fights; at zero they faint and wakes up back at the farmhouse
 function travHurt(n){
   if (trav.respawnAt) return;
-  trav.hp = Math.max(0, (trav.hp ?? HP_MAX) - n); trav.healAt = T + 9; trav.hurtT = T;
+  trav.hp = Math.max(0, (trav.hp ?? HP_MAX) - n); trav.healAt = T + 9 / (1 + .5 * (state.house | 0)); trav.hurtT = T;
   if (trav.hp <= 0){
     trav.down = T + 2.4; trav.respawnAt = T + 2.4; trav.route = []; trav.job = null; jobs.length = 0;
     const lost = Math.min(3, state.grain | 0); if (lost){ state.grain -= lost; setGrain(); save(); }
@@ -1892,7 +1944,7 @@ function partyTick(dt){
   if (party.kind === 'glow' && Math.random() < dt * 14 * k){ const [x, y] = spot(); spawn({ kind:'spark', x: x + rnd(-6, 6), y: y - rnd(0, 10), vx: 0, vy: rnd(-10, -4), life: rnd(.8, 1.6), max: 1.6 }); }
 }
 const WALK_OK = '.pfsRB';
-function walkable(gx, gy){ if (gx >= 0 && gy >= 0 && gx < NX && gy < NY) return WALK_OK.includes(grid[gy][gx]) && !blocked.has(gx + ',' + gy); return WALKER === trav && !SWAP && wideWalk(gx, gy); }
+function walkable(gx, gy){ if (gx >= 0 && gy >= 0 && gx < NX && gy < NY) return WALK_OK.includes(grid[gy][gx]) && !blocked.has(gx + ',' + gy) && !(WALKER && WALKER.kind === 'raider' && !WALKER.noWall && state.deco && WALLS.has(state.deco[gx + ',' + gy])); return WALKER === trav && !SWAP && wideWalk(gx, gy); }
 function bfs(sx, sy, goal, maxD){
   const key = (x, y) => (y + 512) * 2048 + x + 512, prev = new Map([[key(sx, sy), -1]]), q = [[sx, sy, 0]];
   for (let h = 0; h < q.length; h++){
@@ -1947,6 +1999,7 @@ function doJob(j){
     else if (!nudged.waitTrain){ nudged.waitTrain = true; toast('Waiting at the west halt. Tap anywhere else to give up on the train.'); }
     return;
   }
+  if (j.kind === 'logs'){ takeLogs(j.gx, j.gy); return; }
   if (j.kind === 'chop'){
     const tt = tileAt(j.gx, j.gy); if (tt !== 'T' && !(j.axe && tt === 'b')) return;
     trav.chop = { gx: j.gx, gy: j.gy, t0: T, until: T + (tt === 'b' ? 1.2 : 2.1), hits: 0, dir: ctr(j.gx, j.gy)[0] >= trav.x ? 1 : -1, axe: !!j.axe };
@@ -1957,6 +2010,7 @@ function doJob(j){
     const a = j.who, near = a && Math.hypot(a.gx - trav.gx, a.gy - trav.gy) < 2.4, p = near ? [a.x, a.y - 6] : [trav.x, trav.y - 14];
     for (let i = 0; i < 4; i++) spawn({ kind:'heart', x: p[0] + rnd(-4, 4), y: p[1] - i * 3, vx: rnd(-3, 3), vy: rnd(-14, -8), life: 1.3, max: 1.3 });
     if (near && a.kind){ a.wait = 2; } if (A) chime([84, 88], .07);
+    if (A && near && a.pen){ const t0 = A.ctx.currentTime + .15; if (a.kind === 'cow') moo(t0); else if (a.kind === 'goat') baa(t0); else oink(t0); }
     did('pet'); return;
   }
   if (postKind(j.gx, j.gy)){ toggleLamp(j.gx, j.gy); did('lamp'); return; }
@@ -2159,7 +2213,7 @@ function travTick(dt){
   if (trav.onTrain){ const c = trainCoach(); if (!c){ leaveTrain(false); return; } trav.gx = c.gx + .65; trav.gy = 15.5; trav.route = []; trav.t += dt; placeAgent(trav); trav.k = c.gx + 1.2 + 15.5 + .05; return; }
   if (trav.awaitTrain){ if (trav.job || jobs.length || state.queued.length || T > trav.awaitUntil) trav.awaitTrain = false; else { trav.route = []; placeAgent(trav); return; } }
   if (trav.respawnAt && T >= trav.respawnAt){ trav.respawnAt = 0; trav.down = 0; trav.gx = 3.5; trav.gy = 3.5; trav.hp = HP_MAX; trav.route = []; trav.wait = 1; placeAgent(trav); burst(trav.x, trav.y - 8, 10, 'spark'); if (A) chime([67, 72], .06); }
-  if (!raid && (trav.hp ?? HP_MAX) < HP_MAX && T > (trav.healAt || 0)){ trav.hp++; trav.healAt = T + 6; }
+  if (!raid && (trav.hp ?? HP_MAX) < HP_MAX && T > (trav.healAt || 0)){ trav.hp++; trav.healAt = T + 6 / (1 + .5 * (state.house | 0)); }
   if (trav.down > T){ trav.route = []; placeAgent(trav); return; }
   if (trav.cheer){ if (T < trav.cheer.until && !raid){ placeAgent(trav); trav.step = false; return; } trav.cheer = null; }
   if (trav.inside){ if (state.queued.length) leaveInside(); else { insideTick(); return; } }
@@ -2504,6 +2558,7 @@ function update(dt){
   for (const a of animals) animalTick(a, dt);
   trainTick(dt);
   if (!intro){ const ns = lvSum('silo'); if (ns){ if (!siloAt) siloAt = T + 45 / ns; if (T >= siloAt){ siloAt = T + 45 / ns; const k = Object.keys(state.deco).find(q => state.deco[q] === 'silo'), [sx, sy] = k ? k.split(',').map(Number) : [2, 2], [cx, cy] = ctr(sx, sy); addGrain(1, cx, cy - 26); } } }
+  if (!intro){ penTick(); houseTick(); }
   if (!intro){ const nm = lvSum('gmill'); if (nm){ const gap = 50 / nm * (eff('nature') >= .2 ? .7 : 1); if (!gmillAt) gmillAt = T + gap; if (T >= gmillAt){ gmillAt = T + gap; const k = Object.keys(state.deco).find(q => state.deco[q] === 'gmill'), [sx, sy] = k ? k.split(',').map(Number) : [2, 2], [cx, cy] = ctr(sx + .5, sy + .5); addGrain(2, cx, cy - 44); } } }
   if (!intro && U.coop){ if (!eggAt) eggAt = T + 40 / lvOf('coop'); if (T >= eggAt){ eggAt = T + 40 / lvOf('coop'); const [cx, cy] = ctr(SITES.coop[0][0], SITES.coop[0][1]); addGrain(1, cx, cy - 12); if (A) chime([79, 84], .06); } }
   if (!intro && U.market){ const mk = 30 / (U.textile ? 2 : 1) / (U.powerstation ? 1.5 : 1); if (!marketAt) marketAt = T + mk; if (T >= marketAt){ marketAt = T + mk; const [cx, cy] = ctr(SITES.market[0][0], SITES.market[0][1]); addGrain(1, cx, cy - 18); } }
@@ -2775,7 +2830,35 @@ function draw(){
     ctx.fillStyle = edgeCol; ctx.fillRect(0, 0, cv.width, cv.height);
     if (w > 0 && h > 0) ctx.drawImage(buf, sx, sy, w, h, (sx - vx0) * k, (sy - vy0) * k, w * k, h * k);
   }
+  if (raid) raidMarks(vx0, vy0, k);
 }
+// 9.6 a red ring that stays the same size on every raider you can see, and an arrow at the edge for the ones you can't
+function raidMarks(vx0, vy0, k){
+  if (coop.visiting) return;
+  const D = DPR, Wc = cv.width, Hc = cv.height, ins = sceneInset(), m = 18 * D, top = 50 * D, bot = Math.max(top + 60 * D, Hc - (ins.bottom + 16) * D);
+  let L0 = m, R0 = Wc - m; // keep the arrows clear of a Journal or Radio panel standing at the side
+  try { const cr = cv.getBoundingClientRect(); for (const el of [journalEl, mixerEl]){ if (!el || el.hidden) continue; const r = el.getBoundingClientRect(); if (r.width > cr.width * .6 || r.bottom < cr.top + 120) continue; const l = (r.left - cr.left) * D, rt = (r.right - cr.left) * D; if (l > Wc / 2) R0 = Math.min(R0, l - m); else if (rt < Wc / 2) L0 = Math.max(L0, rt + m); } } catch (e){}
+  ctx.save(); ctx.lineWidth = 2 * D; ctx.lineJoin = 'round';
+  for (const r of raid.raiders){
+    if (r.st !== 'come' && r.st !== 'flee') continue;
+    const sx = (r.x - vx0) * k, sy = (r.y - 7 - vy0) * k, col = r.st === 'flee' ? '#ffd27a' : '#ff5a44';
+    if (sx > L0 && sx < R0 && sy > top && sy < bot){
+      ctx.globalAlpha = .85; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(sx, sy, (11 + Math.sin(T * 6 + r.t) * 1.5) * D, 0, Math.PI * 2); ctx.stroke();
+      continue;
+    }
+    const cx = (L0 + R0) / 2, cy = (top + bot) / 2, dx = sx - cx, dy = sy - cy, t = Math.min(((R0 - L0) / 2) / Math.max(1e-3, Math.abs(dx)), ((bot - top) / 2) / Math.max(1e-3, Math.abs(dy))), ex = cx + dx * Math.min(1, t), ey = cy + dy * Math.min(1, t), s = 10 * D;
+    ctx.save(); ctx.translate(ex, ey); ctx.rotate(Math.atan2(dy, dx)); ctx.globalAlpha = .7 + .3 * Math.sin(T * 8);
+    ctx.fillStyle = col; ctx.strokeStyle = '#2a0805'; ctx.beginPath(); ctx.moveTo(s, 0); ctx.lineTo(-s * .7, -s * .75); ctx.lineTo(-s * .3, 0); ctx.lineTo(-s * .7, s * .75); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  ctx.restore();
+}
+// tap "Raiders: n" to jump the camera to the next one
+let raidFind = 0;
+document.getElementById('raidPop').addEventListener('click', () => {
+  if (!raid) return; const live = raid.raiders.filter(r => r.st === 'come' || r.st === 'flee'); if (!live.length) return;
+  live.sort((a, c) => Math.hypot(a.gx - trav.gx, a.gy - trav.gy) - Math.hypot(c.gx - trav.gx, c.gy - trav.gy));
+  cam.follow = live[raidFind++ % live.length]; cam.tz = Math.max(cam.z, 2); cam.rate = 2.4; showUntil = 0; setFollowBtn();
+});
 function glow(x, y, r, c){ const g = b.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = g; b.fillRect(x - r, y - r, r * 2, r * 2); }
 
 /* ---------------- intro cut-scene ---------------- */
@@ -3299,6 +3382,8 @@ function woodpecker(t){ const n = 7 + (Math.random() * 6 | 0); for (let k = 0; k
 function cuckoo(t){ for (const [m, d] of [[79, 0], [75, .32], [79, 1.1], [75, 1.42]]){ const g = A.ctx.createGain(); panTo(g, A.ch.nature.g, .4); g.gain.setValueAtTime(.0001, t + d); g.gain.linearRampToValueAtTime(.045, t + d + .03); g.gain.exponentialRampToValueAtTime(.0001, t + d + .26); osc('sine', mtof(m), t + d, .28, g); } }
 function frog(t){ const n = 2 + (Math.random() * 3 | 0), f0 = 85 + Math.random() * 40, p = Math.random() * 1.2 - .6; for (let k = 0; k < n; k++){ const st = t + k * .2, g = A.ctx.createGain(), fl = A.ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 650; fl.Q.value = 3; fl.connect(g); panTo(g, A.ch.nature.g, p); env(g, st, .09, .01, .12); const o = osc('sawtooth', f0, st, .14, fl); o.frequency.exponentialRampToValueAtTime(f0 * 1.25, st + .12); } }
 function owl(t){ [[0, .45], [.62, .16], [.82, .5]].forEach(([d, len]) => { const g = A.ctx.createGain(); panTo(g, A.ch.nature.g, -.4); g.gain.setValueAtTime(.0001, t + d); g.gain.linearRampToValueAtTime(.05, t + d + .06); g.gain.exponentialRampToValueAtTime(.0001, t + d + len); const o = osc('sine', 400, t + d, len + .02, g); o.frequency.linearRampToValueAtTime(360, t + d + len); }); }
+function moo(t){ const c = A.ctx, g = c.createGain(), fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 700; fl.connect(g); panTo(g, A.ch.nature.g, .3); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.07, t + .14); g.gain.exponentialRampToValueAtTime(.0001, t + 1.1); const o = osc('sawtooth', 142, t, 1.15, fl); o.frequency.linearRampToValueAtTime(116, t + 1.1); }
+function oink(t){ for (let k = 0; k < 2; k++){ const st = t + k * .17, g = A.ctx.createGain(), fl = A.ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 650; fl.Q.value = 3; fl.connect(g); panTo(g, A.ch.nature.g, .2); env(g, st, .09, .01, .13); const o = osc('square', 230, st, .16, fl); o.frequency.exponentialRampToValueAtTime(165, st + .15); } }
 function baa(t){ const c = A.ctx, g = c.createGain(), fl = c.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 1100; fl.Q.value = 2; fl.connect(g); panTo(g, A.ch.nature.g, -.5); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.05, t + .05); g.gain.exponentialRampToValueAtTime(.0001, t + .7); const o = osc('sawtooth', 430, t, .72, fl); const lf = c.createGain(); lf.gain.value = 18; lf.connect(o.frequency); osc('sine', 7, t, .72, lf); }
 function cluck(t){ for (let k = 0; k < 3; k++){ const st = t + k * .14, g = A.ctx.createGain(), fl = A.ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 900; fl.Q.value = 4; fl.connect(g); panTo(g, A.ch.nature.g, .5); env(g, st, .05, .004, .06); const o = osc('square', 520, st, .08, fl); o.frequency.exponentialRampToValueAtTime(380, st + .06); } }
 function crow(t){ for (let k = 0; k < 2; k++){ const st = t + k * .34, g = A.ctx.createGain(), fl = A.ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 1250; fl.Q.value = 2.5; fl.connect(g); panTo(g, A.ch.nature.g, .3); env(g, st, .045, .01, .2); const o = osc('sawtooth', 360, st, .24, fl); o.frequency.exponentialRampToValueAtTime(290, st + .2); } }
@@ -4009,6 +4094,7 @@ function startRaid(hard){
   for (let i = 0; i < n; i++){ const [gx, gy] = edges[Math.max(0, Math.min(edges.length - 1, e0 + (i - (n >> 1)) * 2))];
     const ride = i < nRide, wpn = hard && !ride ? (i % 4 === 1 ? 'bow' : i % 4 === 3 ? 'torch' : 'gun') : 'gun';
     raiders.push({ kind:'raider', gx: gx + .5, gy: gy + .5, route:[], st:'come', wait: i * .35, x:0, y:0, k:0, step:false, t: Math.random() * 3, pal: ride ? RIDER_PAL : RAIDER_PAL, gun: true, wpn, ride, hp: ride ? 2 : 1, shotAt: T + rnd(3, 6) * (hard ? .7 : 1), loot: false, chaser: ride || i % 2 === 0 }); }
+  for (const k in wallHit) delete wallHit[k];
   raid = { raiders, bullets: [], until: T + 60, scared: 0, killed: 0, popUntil: T + 4, hard: !!hard, riders: nRide, team: !!(coopWorld() && coop.link && coop.link.open) };
   if (trav.inside) leaveInside();
   if (A){ const t = A.ctx.currentTime + .02; for (let k = 0; k < 3; k++){ const g = A.ctx.createGain(); g.connect(A.ch.effects.g); env(g, t + k * SPB, .07, .01, .7); osc('triangle', k % 2 ? 523 : 659, t + k * SPB, .8, g); } }
@@ -4023,14 +4109,16 @@ function raiderTick(r, dt){
     if (!r.route.length){
       const pl = r.goal && plots.get(r.goal);
       if (pl && Math.floor(r.gx) === pl.gx && Math.floor(r.gy) === pl.gy && (pl.p > .3 || (r.prowl | 0) >= 4)){ if (pl.p > .3){ pl.p = 0; r.loot = true; burst(r.x, r.y - 6, 6, 'dust'); if (A) thud(); if (!nudged.stole){ nudged.stole = true; toast('A raider grabbed a crop! Shoot him before he gets away with it.'); } } raiderFlee(r); }
+      else if (r.bashK && raiderBash(r, dt)){}
       else {
-        const [sx, sy] = tileOf(r), path = bfs(sx, sy, (x, y) => { const p = plots.get(x + ',' + y); return p && p.p > .3; }, 140);
+        const [sx, sy] = tileOf(r); let path = null; WALKER = r; try { path = bfs(sx, sy, (x, y) => { const p = plots.get(x + ',' + y); return p && p.p > .3; }, 140); } finally { WALKER = null; }
         if (path){ const [tx, ty] = path[path.length - 1]; r.goal = tx + ',' + ty; r.route = path.map(([x, y]) => [x + .5, y + .5]); }
+        else if (wallsUp() && raiderBreach(r, sx, sy)){}
         else if ((r.prowl | 0) < 4 && T < raid.until - 5){
           // nothing ripe to grab: prowl toward the farmer and the houses, shooting as they go
           r.prowl = (r.prowl | 0) + 1; r.goal = null;
           const tg = Math.random() < .6 && trav.on && !trav.inside ? [trav.gx, trav.gy] : folks.length ? (q => [q.gx, q.gy])(folks[Math.random() * folks.length | 0]) : [NX / 2, NY / 2];
-          const rad = 2.5 + Math.random() * 2, p2 = bfs(sx, sy, (x, y) => Math.hypot(x + .5 - tg[0], y + .5 - tg[1]) < rad, 140);
+          const rad = 2.5 + Math.random() * 2, p2 = (() => { WALKER = r; try { return bfs(sx, sy, (x, y) => Math.hypot(x + .5 - tg[0], y + .5 - tg[1]) < rad, 140); } finally { WALKER = null; } })();
           if (p2 && p2.length > 1) r.route = p2.map(([x, y]) => [x + .5, y + .5]); else { r.wait = 1.2; r.prowl++; }
         }
         else raiderFlee(r);
@@ -4042,6 +4130,31 @@ function raiderTick(r, dt){
     if (r.route.length) stepAgent(r, dt, .9 * (r.ride ? 1.6 : 1)); else r.st = 'gone';
   }
   const ox = r.x, oy = r.y; placeAgent(r); if (dt > 0){ r.vx = (r.x - ox) / dt; r.vy = (r.y - oy) / dt; }
+}
+// 9.6 walls: a raider with no way in picks the wall in his path and bashes it down
+const wallHit = {};
+function wallsUp(){ for (const k in (state.deco || {})) if (WALLS.has(state.deco[k])) return true; return false; }
+function raiderBreach(r, sx, sy){
+  const ripe = (x, y) => { const p = plots.get(x + ',' + y); return p && p.p > .3; }, anyP = (x, y) => plots.has(x + ',' + y);
+  let p = null; r.noWall = true; WALKER = r; try { p = bfs(sx, sy, ripe, 140) || bfs(sx, sy, anyP, 140); } finally { r.noWall = false; WALKER = null; }
+  if (!p) return false;
+  const i = p.findIndex(([x, y]) => WALLS.has(state.deco[x + ',' + y])); if (i < 0) return false;
+  r.bashK = p[i][0] + ',' + p[i][1]; r.goal = null; r.route = i > 0 ? p.slice(0, i).map(([x, y]) => [x + .5, y + .5]) : [];
+  return true;
+}
+function raiderBash(r, dt){
+  const k = r.bashK, v = state.deco && state.deco[k]; if (!k || !WALLS.has(v)){ r.bashK = null; return false; }
+  const [x, y] = k.split(',').map(Number); if (Math.abs(x + .5 - r.gx) + Math.abs(y + .5 - r.gy) > 1.7){ r.bashK = null; return false; }
+  r.dir = ctr(x, y)[0] >= r.x ? 1 : -1;
+  wallHit[k] = (wallHit[k] || 0) + dt; const [cx, cy] = ctr(x, y);
+  if (Math.floor(r.t * 2) !== Math.floor((r.t - dt) * 2)){ burst(cx, cy - 6, 2, 'dust'); if (A) thud(); }
+  if (wallHit[k] >= (v === 'wall2' ? 14 : 6)){
+    delete wallHit[k]; delete state.deco[k]; r.bashK = null; buildMap(); renderStatic(); save(); burst(cx, cy - 6, 10, 'dust'); if (A) thud();
+    if (!nudged.wallDown){ nudged.wallDown = true; toast(v === 'wall2' ? 'Raiders broke through a stone wall. It took them a while.' : 'Raiders smashed through a wooden wall. Stone holds a lot longer.'); }
+    return false;
+  }
+  if (!nudged.wallBash){ nudged.wallBash = true; toast('A raider is bashing at your wall. Shoot him while he’s stuck there.'); }
+  return true;
 }
 function raiderChase(r, dt){
   let f = null, best = 7; for (const q of folks){ const d = Math.hypot(q.gx - r.gx, q.gy - r.gy); if (d < best){ best = d; f = q; } }
@@ -4529,14 +4642,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 9.5 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 9.6 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 9.5, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 9.6, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -5081,11 +5194,13 @@ function setGrain(){
 /* ---------------- Farm builds ----------------
    Things you can build over and over on your own farm, apart from the Journal's story builds:
    more fields, wider fields, grain silos and a seed shed. They live in state.deco as "x,y" -> kind. */
-const FARM_GROUND = '.f', FARM_BIG = new Set(['gbarn', 'gmill']), FARM_BLOCK = new Set(['silo', 'shed', 'gbarn', 'gbarn+', 'gmill', 'gmill+']);
-const FARM_DECO = new Set(['silo', 'shed', 'gbarn', 'gmill', 'lamp', 'fence', 'bench', 'scare', 'hedge']);
-const DECO = [['p', 'Dirt path'], ['p2', 'Stone path'], ['p3', 'Polished path'], ['p4', 'Marble path'], ['lamp', 'Lamp'], ['fence', 'Fence'], ['fb', 'Flower bed'], ['hedge', 'Hedge'], ['bench', 'Bench'], ['scare', 'Scarecrow'], ['wd', 'Dug water'], ['wf', 'Filled-in water']];
+const FARM_GROUND = '.f', FARM_BIG = new Set(['gbarn', 'gmill', 'cpen', 'gpen', 'ppen']), FARM_BLOCK = new Set(['silo', 'shed', 'gbarn', 'gbarn+', 'gmill', 'gmill+', 'cpen', 'cpen+', 'gpen', 'gpen+', 'ppen', 'ppen+']);
+const PENS = new Set(['cpen', 'gpen', 'ppen']), WALLS = new Set(['wall', 'wall2']);
+const FARM_DECO = new Set(['silo', 'shed', 'gbarn', 'gmill', 'cpen', 'gpen', 'ppen', 'lamp', 'fence', 'bench', 'scare', 'hedge', 'wall', 'wall2']);
+const DECO = [['p', 'Dirt path'], ['p2', 'Stone path'], ['p3', 'Polished path'], ['p4', 'Marble path'], ['lamp', 'Lamp'], ['fence', 'Fence'], ['fb', 'Flower bed'], ['hedge', 'Hedge'], ['bench', 'Bench'], ['scare', 'Scarecrow'], ['wd', 'Dug water'], ['wf', 'Filled-in water'], ['wall', 'Wooden wall'], ['wall2', 'Stone wall']];
 const PATHS = new Set(['p', 'p2', 'p3', 'p4']), WATER_T = new Set(['wd', 'wf']);
-const decoCost = k => ({ p:1, p2:2, p3:3, p4:4, wd:2, wf:2 })[k] || 1;
+const decoCost = k => ({ p:1, p2:2, p3:3, p4:4, wd:2, wf:2, wall:2, wall2:4 })[k] || 1;
+const WALL_PG = { wall: 3, wall2: 6 }, LAYD = k => PATHS.has(k) || WALLS.has(k);
 let bTab = 'j';
 const farmCount = v => { let n = 0; for (const k in (state.deco || {})) if (state.deco[k] === v) n++; return n; };
 const farmMult = () => 1 + .15 * state.page;
@@ -5095,8 +5210,12 @@ const FARM_ITEMS = [
   { id:'silo',   name:'Raise a grain silo', desc:'Trickles in a grain on its own every so often. Each silo makes it come quicker.', max: 3, cost: () => Math.ceil((8 + 7 * farmCount('silo')) * farmMult()), n: () => farmCount('silo') },
   { id:'shed',   name:'Build a seed shed', desc:'Better seed. Harvests sometimes give an extra grain.', max: 1, cost: () => Math.ceil(12 * farmMult()), n: () => farmCount('shed') },
   { id:'gbarn',  name:'Raise a great barn', desc:'A big barn that takes up four tiles. Harvests give an extra grain more often.', max: 2, cost: () => Math.ceil((20 + 14 * farmCount('gbarn')) * farmMult()), n: () => farmCount('gbarn') },
-  { id:'gmill',  name:'Build a big windmill', desc:'A tall stone mill on four tiles. It grinds two grain on its own, quicker when Nature is up.', max: 2, cost: () => Math.ceil((24 + 16 * farmCount('gmill')) * farmMult()), n: () => farmCount('gmill') }
+  { id:'gmill',  name:'Build a big windmill', desc:'A tall stone mill on four tiles. It grinds two grain on its own, quicker when Nature is up.', max: 2, cost: () => Math.ceil((24 + 16 * farmCount('gmill')) * farmMult()), n: () => farmCount('gmill') },
+  { id:'cpen', name:'Fence a cow pen', desc:'Two cows on four tiles. Now and then there’s milk to sell, worth a grain.', max: 2, pg: 1, cost: () => Math.ceil((16 + 12 * farmCount('cpen')) * farmMult()), n: () => farmCount('cpen') },
+  { id:'gpen', name:'Fence a goat pen', desc:'Three goats on four tiles. Their cheese sells for a grain every so often.', max: 2, pg: 2, cost: () => Math.ceil((14 + 10 * farmCount('gpen')) * farmMult()), n: () => farmCount('gpen') },
+  { id:'ppen', name:'Fence a pig pen', desc:'Three pigs on four tiles. Once in a while they root up two grain.', max: 2, pg: 3, cost: () => Math.ceil((18 + 12 * farmCount('ppen')) * farmMult()), n: () => farmCount('ppen') }
 ];
+const PEN_MSG = { cpen:'The cow pen is up. Two cows wander over to say hello.', gpen:'The goat pen is up. The goats are already climbing on things.', ppen:'The pig pen is up. They found the mud right away.' };
 // open grass that no building, plot or path is using
 function farmFree(gx, gy){
   if (!(gx >= 0 && gy >= 0 && gx < NX && gy < NY)) return landOpen(gx, gy) && !(state.deco && state.deco[gx + ',' + gy]);
@@ -5222,7 +5341,7 @@ function fplaceDone(go){
   buildObjects(); renderStatic(); setGrain(); save(); renderJournal(); placeUI();
   for (const [x, y] of tiles){ const [cx, cy] = ctr(x, y); burst(cx, cy - 4, 6, 'dust'); }
   if (A) chime([67, 72], .06);
-  toast(f.move ? 'Moved.' : f.id === 'field' ? 'Fresh field plowed. Seeds are in.' : f.id === 'expand' ? 'The field is a little wider now.' : f.id === 'silo' ? 'A grain silo goes up. It fills a little on its own.' : f.id === 'gbarn' ? 'The great barn is up. Harvests pay a little better.' : f.id === 'gmill' ? 'The big windmill is up. It grinds grain on its own.' : 'Built.');
+  toast(f.move ? 'Moved.' : f.id === 'field' ? 'Fresh field plowed. Seeds are in.' : f.id === 'expand' ? 'The field is a little wider now.' : f.id === 'silo' ? 'A grain silo goes up. It fills a little on its own.' : PEN_MSG[f.id] ? PEN_MSG[f.id] : f.id === 'gbarn' ? 'The great barn is up. Harvests pay a little better.' : f.id === 'gmill' ? 'The big windmill is up. It grinds grain on its own.' : 'Built.');
 }
 // pick up a farm build to move it: a big build as its four tiles, a field as every field tile joined to it
 function fPickUp(gx, gy){
@@ -5245,7 +5364,7 @@ function fGhost(){
 }
 function fDragHit(bx, by){ if (!fplace) return false; return fTiles().some(([x, y]) => { const [cx, cy] = ctr(x, y); return Math.hypot(bx - cx, by - cy) < 16; }); }
 function farmBuy(id){
-  const it = FARM_ITEMS.find(f => f.id === id); if (!it || coop.visiting || it.n() >= it.max) return;
+  const it = FARM_ITEMS.find(f => f.id === id); if (!it || coop.visiting || it.n() >= it.max || (it.pg && state.page < it.pg)) return;
   const c = it.cost(); if (state.grain < c) return;
   if (!(typeof V3 !== 'undefined' && V3.on)){ fplaceStart(id); return; }
   state.deco = state.deco || {}; state.farm = state.farm || { nf: 0, ne: 0 };
@@ -5261,13 +5380,18 @@ function farmBuy(id){
   buildMap(); renderStatic(); setGrain(); save(); renderJournal();
   for (const [x, y] of tiles){ const p = plots.get(x + ',' + y); if (p) p.p = .2; const [cx, cy] = ctr(x, y); burst(cx, cy - 4, 6, 'dust'); }
   const [cx, cy] = ctr(tiles[0][0], tiles[0][1]); cam.follow = null; cam.tx = cx - OX; cam.ty = cy - OY - 40; cam.rate = 2;
-  toast(id === 'field' ? 'Fresh field plowed. Seeds are in.' : id === 'expand' ? 'The field is a little wider now.' : id === 'silo' ? 'A grain silo goes up. It fills a little on its own.' : id === 'gbarn' ? 'The great barn is up. Harvests pay a little better.' : id === 'gmill' ? 'The big windmill is turning. Turn up Nature to speed it along.' : 'A seed shed. Better seed, better harvests.');
+  toast(id === 'field' ? 'Fresh field plowed. Seeds are in.' : id === 'expand' ? 'The field is a little wider now.' : id === 'silo' ? 'A grain silo goes up. It fills a little on its own.' : PEN_MSG[id] ? PEN_MSG[id] : id === 'gbarn' ? 'The great barn is up. Harvests pay a little better.' : id === 'gmill' ? 'The big windmill is turning. Turn up Nature to speed it along.' : 'A seed shed. Better seed, better harvests.');
   if (A) chime([67, 72], .06);
 }
 function renderFarmBuilds(ul, away){
   if (away){ const li = document.createElement('li'); li.className = 'jitem away'; li.innerHTML = '<p>Farm builds wait until you’re home.</p>'; ul.appendChild(li); return; }
+  { const hl = state.house | 0, nx = HOUSE[hl + 1], li = document.createElement('li'); li.className = 'jitem';
+    const btn = !nx ? '<span class="chip found">All done</span>' : state.page < nx.pg ? `<span class="chip">Chapter ${nx.pg + 1}</span>` : `<button class="buy" type="button" data-house="1" ${state.grain < houseCost(hl + 1) ? 'disabled' : ''}>${nx.name} · ${houseCost(hl + 1)} grain</button>`;
+    li.innerHTML = `<div class="row"><b>Fix up the farmhouse</b>${btn}</div><p>It’s ${anA(HOUSE[hl].name)} ${HOUSE[hl].name.toLowerCase()} now. Each step up heals the traveler faster and brings in a grain now and then.${nx ? ' Next: ' + nx.says : ''} Double-tap the house to see it too.</p>`;
+    ul.appendChild(li); }
   for (const it of FARM_ITEMS){
-    const n = it.n(), full = n >= it.max, c = it.cost(), li = document.createElement('li'); li.className = 'jitem';
+    const n = it.n(), full = n >= it.max, c = it.cost(), li = document.createElement('li'), lock = it.pg && state.page < it.pg; li.className = 'jitem';
+    if (lock){ li.innerHTML = `<div class="row"><b>${it.name}</b><span class="chip">Chapter ${it.pg + 1}</span></div><p>${it.desc} Opens in Chapter ${it.pg + 1}.</p>`; ul.appendChild(li); continue; }
     const btn = full ? '<span class="chip found">All built</span>' : `<button class="buy" data-farm="${it.id}" ${state.grain < c ? 'disabled' : ''}>Place · ${c} grain</button>`;
     li.innerHTML = `<div class="row"><b>${it.name}</b>${btn}</div><p>${it.desc}${it.max > 1 ? ` You have ${n} of ${it.max}.` : ''}${!full && state.grain < c ? ` Needs ${c} grain.` : ''}</p>`;
     ul.appendChild(li);
@@ -5280,20 +5404,24 @@ function renderFarmBuilds(ul, away){
   ul.appendChild(dl);
   const dl2 = document.createElement('li'); dl2.className = 'jitem';
   dl2.innerHTML = `<div class="row"><b>Lights and decor</b><span class="chip">1 grain each</span></div><p>Pick one, then tap open grass. Tap one again to take it back.</p><div class="hintrow">` +
-    DECO.filter(([k]) => !PATHS.has(k) && !WATER_T.has(k)).map(dbtn).join('') + `</div>`;
+    DECO.filter(([k]) => !PATHS.has(k) && !WATER_T.has(k) && !WALLS.has(k)).map(dbtn).join('') + `</div>`;
   ul.appendChild(dl2);
   const wl = document.createElement('li'); wl.className = 'jitem';
   wl.innerHTML = `<div class="row"><b>Reshape the water</b><span class="chip">2 grain a tile</span></div><p>Dig new brook into open grass, or fill brook and pond back in to tidy the farm. Tap or drag. Bridges and the wharf stay put.</p><div class="hintrow">` +
     `<button class="hintbtn" type="button" data-deco="wd" ${state.grain < 2 ? 'disabled' : ''}>Dig water</button><button class="hintbtn" type="button" data-deco="wf" ${state.grain < 2 ? 'disabled' : ''}>Fill in water</button></div>`;
   ul.appendChild(wl);
+  const wa = document.createElement('li'); wa.className = 'jitem';
+  const wb = k => state.page < WALL_PG[k] ? `<button class="hintbtn" type="button" disabled>${decoName(k)} · Ch. ${WALL_PG[k] + 1}</button>` : `<button class="hintbtn" type="button" data-deco="${k}" ${state.grain < decoCost(k) ? 'disabled' : ''}>${decoName(k)} · ${decoCost(k)}</button>`;
+  wa.innerHTML = `<div class="row"><b>Walls</b><span class="chip">grain per tile</span></div><p>Raiders can’t walk through walls, so they stop and bash one down first. Wood holds them a few seconds, stone a lot longer. The traveler and your neighbors still get through. Tap or drag to build.</p><div class="hintrow">${wb('wall')}${wb('wall2')}</div>`;
+  ul.appendChild(wa);
   const al = document.createElement('li'); al.className = 'jitem';
   al.innerHTML = `<div class="row"><b>Clear trees</b><button class="buy" type="button" data-deco="axe">Choose</button></div><p>Mark trees and brush on the farm or out in the wild, and the traveler cuts a way through, nearest first. Use it to go around rivers and lakes. 1 grain a tree.</p>`;
   ul.appendChild(al);
   const ml = document.createElement('li'); ml.className = 'jitem';
-  ml.innerHTML = `<div class="row"><b>Move something</b><button class="buy" type="button" data-deco="mv">Choose</button></div><p>Tap a field, silo, barn, mill or Journal building, then pick its new spot. Moving is free.</p>`;
+  ml.innerHTML = `<div class="row"><b>Move something</b><button class="buy" type="button" data-deco="mv">Choose</button></div><p>Tap a field, silo, barn, mill, pen or Journal building, then pick its new spot.</p>`;
   ul.appendChild(ml);
   const rl = document.createElement('li'); rl.className = 'jitem';
-  rl.innerHTML = `<div class="row"><b>Take something down</b><button class="buy" type="button" data-deco="rm">Choose</button></div><p>Tap a field, silo, barn, mill or bit of decor to clear it away. Build it again from here whenever you like.</p>`;
+  rl.innerHTML = `<div class="row"><b>Take something down</b><button class="buy" type="button" data-deco="rm">Choose</button></div><p>Tap a field, silo, barn, mill, pen, wall or bit of decor to clear it away. Build it again from here whenever you like.</p>`;
   ul.appendChild(rl);
 }
 let decoMode = null;
@@ -5301,6 +5429,7 @@ const decoBar = document.getElementById('decoBar'), decoTxt = document.getElemen
 function decoName(k){ const d = DECO.find(x => x[0] === k); return d ? d[1] : k; }
 function decoStart(kind){
   if (coop.visiting || placing) return;
+  if (WALL_PG[kind] && state.page < WALL_PG[kind]) return;
   fplace = null; placeUI(); decoMode = { kind }; settingsEl.hidden = true; syncPressed(); resize(); decoUI();
 }
 function decoUI(){
@@ -5310,6 +5439,7 @@ function decoUI(){
   decoTxt.textContent = k === 'rm' ? 'Tap something you built on the farm to take it down.' : k === 'mv' ? `Tap a field, silo, barn, mill or building to move it. A move costs ${MOVE_F} grain, ${MOVE_J} for a village building.`
     : k === 'axe' ? `Tap or drag over trees and brush to mark them. The traveler clears the nearest first, 1 grain a tree. ${AXEQ.length} marked, ${state.grain} grain left. Tap a mark to take it off.`
     : k === 'wd' ? `Tap or drag over open grass to dig water. 2 grain a tile, ${state.grain} left.` : k === 'wf' ? `Tap or drag over brook or pond to fill it in. 2 grain a tile, ${state.grain} left.`
+    : WALLS.has(k) ? `Tap or drag to build ${decoName(k).toLowerCase()}. ${c} grain a tile, ${state.grain} left. Tap one again to take it back.`
     : PATHS.has(k) ? `Tap or drag to lay ${decoName(k).toLowerCase()}. ${c} grain a tile, ${state.grain} left. Shift-drag or two fingers to look around.`
     : `Tap open grass to place a ${decoName(k).toLowerCase()}. 1 grain each, ${state.grain} left.`;
 }
@@ -5330,8 +5460,8 @@ function decoPaint(gx, gy){
   if (!decoMode) return; const kind = decoMode.kind, k = gx + ',' + gy, cur = state.deco[k], cost = decoCost(kind);
   if (WATER_T.has(kind)){ waterEdit(gx, gy, kind, false); return; }
   if (kind === 'axe'){ axeMark(gx, gy, false); return; }
-  if (!PATHS.has(kind) || cur === kind || state.grain < cost) return;
-  if (cur && !PATHS.has(cur)) return;
+  if (!LAYD(kind) || cur === kind || state.grain < cost) return;
+  if (cur && !(PATHS.has(cur) && PATHS.has(kind)) && !(WALLS.has(cur) && WALLS.has(kind))) return;
   if (!cur && !decoFree(gx, gy)) return;
   state.deco[k] = kind; state.grain -= cost; buildMap(); setGrain(); decoUI(); paintDirty = T + .12;
   const [cx, cy] = ctr(gx, gy); burst(cx, cy - 2, 2, 'dust');
@@ -5374,12 +5504,12 @@ function decoTap(gx, gy){
   if (decoMode.kind === 'axe'){ axeMark(gx, gy, true); return; }
   if (cur === decoMode.kind){ delete state.deco[k]; buildMap(); renderStatic(); save(); burst(cx, cy - 4, 4, 'dust'); decoUI(); return; }
   const cost = decoCost(decoMode.kind);
-  if (cur && PATHS.has(cur) && PATHS.has(decoMode.kind)){ if (state.grain < cost){ toast('Out of grain for now.'); return; } state.deco[k] = decoMode.kind; state.grain -= cost; buildMap(); renderStatic(); setGrain(); save(); decoUI(); burst(cx, cy - 4, 4, 'spark'); return; }
+  if (cur && ((PATHS.has(cur) && PATHS.has(decoMode.kind)) || (WALLS.has(cur) && WALLS.has(decoMode.kind)))){ if (state.grain < cost){ toast('Out of grain for now.'); return; } state.deco[k] = decoMode.kind; state.grain -= cost; buildMap(); renderStatic(); setGrain(); save(); decoUI(); burst(cx, cy - 4, 4, 'spark'); return; }
   if (cur){ toast('Something of yours is already there.'); return; }
   if (state.grain < cost){ toast('Out of grain for now.'); return; }
   if (!decoFree(gx, gy)){ toast('That spot isn’t open grass.'); return; }
   state.deco[k] = decoMode.kind; buildMap();
-  if (!PATHS.has(decoMode.kind) && decoMode.kind !== 'fb' && !farmOK()){ delete state.deco[k]; buildMap(); toast('That would block the way to a field.'); return; }
+  if (!PATHS.has(decoMode.kind) && !WALLS.has(decoMode.kind) && decoMode.kind !== 'fb' && !farmOK()){ delete state.deco[k]; buildMap(); toast('That would block the way to a field.'); return; }
   state.grain -= cost; renderStatic(); setGrain(); save(); decoUI();
   burst(cx, cy - 4, 5, 'spark'); if (A) chime([72], .05);
 }
@@ -5389,7 +5519,56 @@ function isoBox(cx, cy, hw, hh, h, cl, cr, ctop){
   poly([L, F, [F[0], F[1] - h], [L[0], L[1] - h]], cl); poly([F, R, [R[0], R[1] - h], [F[0], F[1] - h]], cr);
   if (ctop) poly([[L[0], L[1] - h], [F[0], F[1] - h], [R[0], R[1] - h], [B[0], B[1] - h]], ctop);
 }
+// 9.6 pens: animals live in the pen's four tiles, and each kind sells a little now and then
+const penAt = {}; let penSig = '', houseAt = 0;
+function syncPens(){
+  let sig = ''; for (const k in (state.deco || {})) if (PENS.has(state.deco[k])) sig += k + state.deco[k] + ';';
+  if (sig === penSig) return; penSig = sig;
+  for (let i = animals.length - 1; i >= 0; i--) if (animals[i].pen) animals.splice(i, 1);
+  for (const k in (state.deco || {})){ const v = state.deco[k]; if (!PENS.has(v)) continue;
+    const [ax, ay] = k.split(',').map(Number), box = [ax + .4, ax + 1.6, ay + .4, ay + 1.6], kind = v === 'cpen' ? 'cow' : v === 'gpen' ? 'goat' : 'pig';
+    for (let i = 0; i < (kind === 'cow' ? 2 : 3); i++){ const a = { kind, pen: k, gx: rnd(box[0], box[1]), gy: rnd(box[2], box[3]), tx: 0, ty: 0, wait: rnd(0, 3), sp: kind === 'goat' ? .5 : .25, box, t: Math.random() * 5, dir: 1, x: 0, y: 0, k: 0 }; a.tx = a.gx; a.ty = a.gy; animals.push(a); } }
+}
+function penTick(){
+  syncPens();
+  for (const [v, gap0, n0] of [['cpen', 55, 1], ['gpen', 65, 1], ['ppen', 80, 2]]){
+    const n = lvSum(v); if (!n){ penAt[v] = 0; continue; } const gap = gap0 / n;
+    if (!penAt[v]) penAt[v] = T + gap;
+    if (T >= penAt[v]){ penAt[v] = T + gap; const k = Object.keys(state.deco).find(q => state.deco[q] === v), [sx, sy] = k.split(',').map(Number), [cx, cy] = ctr(sx + .5, sy + .5); addGrain(n0, cx, cy - 18); }
+  }
+}
+function houseTick(){ const hl = state.house | 0; if (!hl){ houseAt = 0; return; } const gap = 90 / hl; if (!houseAt) houseAt = T + gap; if (T >= houseAt){ houseAt = T + gap; const [cx, cy] = ctr(2.5, 1.5); addGrain(1, cx, cy - 34); } }
+function penSprite(o){
+  const ax = o.gx, ay = o.gy, Tp = isoP(ax, ay), Rp = isoP(ax + 2, ay), Bp = isoP(ax + 2, ay + 2), Lp = isoP(ax, ay + 2), wood = '#8a6a42', dk = '#5a4228';
+  const R0 = q => [Math.round(q[0]), Math.round(q[1])];
+  const seg = (a, c, f0, f1) => { const p0 = R0(lerp(a, c, f0)), p1 = R0(lerp(a, c, f1)); for (const h of [3, 6]) line([p0[0], p0[1] - h], [p1[0], p1[1] - h], wood); };
+  const posts = (a, c, gate) => { for (let i = 0; i <= 8; i++){ if (gate && i === 4) continue; const q = R0(lerp(a, c, i / 8)); rect(q[0], q[1] - 8, 1, 8, dk); } };
+  if (o.part === 'back'){
+    poly([Tp, Rp, Bp, Lp], o.kind === 'ppen' ? 'rgba(96,70,44,.6)' : 'rgba(196,166,90,.4)');
+    if (o.kind === 'ppen'){ const c = R0(lerp(Lp, Rp, .5)); poly([[c[0] - 9, c[1] + 2], [c[0] - 1, c[1] + 6], [c[0] + 7, c[1] + 2], [c[0] - 1, c[1] - 2]], 'rgba(70,48,30,.75)'); px(c[0] - 3, c[1] + 1, '#8a6a4a'); }
+    for (let i = 0; i < 16; i++){ const q = R0(lerp(lerp(Tp, Lp, h2(i, ax * 7 + ay)), lerp(Rp, Bp, h2(i, ax * 7 + ay)), h2(ay * 5 + i, ax))); px(q[0], q[1], o.kind === 'ppen' ? '#5a4028' : i % 2 ? '#e0c470' : '#b89a4a'); }
+    const tr = R0(lerp(Tp, Bp, .3)); rect(tr[0] - 5, tr[1] - 3, 10, 3, '#6a4a2a'); rect(tr[0] - 4, tr[1] - 3, 8, 1, o.kind === 'cpen' ? '#c8b060' : o.kind === 'gpen' ? '#8aa858' : '#9a7a5a'); rect(tr[0] - 5, tr[1], 1, 1, dk); rect(tr[0] + 4, tr[1], 1, 1, dk);
+    posts(Lp, Tp); posts(Tp, Rp); seg(Lp, Tp, 0, 1); seg(Tp, Rp, 0, 1);
+    return;
+  }
+  posts(Lp, Bp, true); posts(Bp, Rp); seg(Lp, Bp, 0, .44); seg(Lp, Bp, .56, 1); seg(Bp, Rp, 0, 1);
+}
+// 9.6 walls: wooden stakes or stone, joined up to the walls next to them
+function wallSprite(o){
+  const [cx0, cy0] = ctr(o.gx, o.gy), st = o.kind === 'wall2', hit = wallHit[o.gx + ',' + o.gy] || 0, sh = hit ? Math.round(Math.sin(T * 40)) : 0, cx = Math.round(cx0) + sh, cy = Math.round(cy0) + 2;
+  const N = [[-1, 0, -6, -3], [0, -1, 6, -3], [1, 0, 6, 3], [0, 1, -6, 3]], has = ([dx, dy]) => WALLS.has(state.deco[(o.gx + dx) + ',' + (o.gy + dy)]);
+  const dirs = N.filter(has), runs = dirs.length ? dirs : [[-1, 0, -3, -1.5], [1, 0, 3, 1.5]];
+  const stake = (x, y, i) => { if (st){ rect(x - 1, y - 8, 3, 8, i % 2 ? '#9a948a' : '#8a847a'); rect(x - 1, y - 9, 3, 1, '#c0bab0'); px(x, y - 4, '#76706a'); } else { rect(x, y - 10, 2, 10, i % 2 ? '#8a6a42' : '#7a5a36'); px(x, y - 11, '#5a4228'); px(x + 1, y - 11, '#6a4a2e'); } };
+  const run = ([, , ex, ey]) => { for (let i = 1; i <= 3; i++){ const t = i / 3; stake(Math.round(cx + ex * t), Math.round(cy + ey * t), i); } };
+  for (const d of runs) if (d[3] < 0) run(d);
+  rect(cx - 2, cy, 5, 1, 'rgba(8,20,10,.25)');
+  if (st){ rect(cx - 2, cy - 10, 5, 10, '#7a746a'); rect(cx - 2, cy - 11, 5, 1, '#c8c2b6'); } else { rect(cx - 1, cy - 12, 3, 12, '#6a4a2a'); px(cx, cy - 13, '#4a3220'); }
+  for (const d of runs) if (d[3] >= 0) run(d);
+  if (hit){ px(cx + 1, cy - 6, '#2a1a10'); px(cx, cy - 4, '#2a1a10'); }
+}
 function farmSprite(o){
+  if (PENS.has(o.kind)){ penSprite(o); return; }
+  if (WALLS.has(o.kind)){ wallSprite(o); return; }
   const [cx, cy] = ctr(o.gx, o.gy), x = Math.round(cx), y = Math.round(cy);
   if (o.kind === 'gbarn'){
     const [bx, by] = ctr(o.gx + .5, o.gy + .5), X0 = Math.round(bx), Y0 = Math.round(by) + 2;
@@ -5494,6 +5673,7 @@ function renderJournal(){
   }));
   ul.querySelectorAll('button[data-up]').forEach(btn => btn.addEventListener('click', () => buy(btn.dataset.up)));
   fl.querySelectorAll('button[data-farm]').forEach(btn => btn.addEventListener('click', () => farmBuy(btn.dataset.farm)));
+  fl.querySelectorAll('button[data-house]').forEach(btn => btn.addEventListener('click', houseUp));
   fl.querySelectorAll('button[data-deco]').forEach(btn => btn.addEventListener('click', () => decoStart(btn.dataset.deco)));
   ul.querySelectorAll('button[data-tear]').forEach(btn => btn.addEventListener('click', () => { const id = btn.dataset.tear, up = UPGRADES.find(u => u.id === id); if (up) ask(`Tear down “${up.name}”?`, 'It comes down and stops working until it is rebuilt. You can rebuild it from this page for half price, wherever you like.', [{ label:'Tear it down', fn: () => tearDown(id) }, { label:'Keep it', quiet: true }]); }));
   renderFinds(); renderSummary(p, away); paginate();
@@ -5860,7 +6040,7 @@ function toBuf(e){
 
 // ---- building levels, and the menu a double tap opens ----
 const LV_J = { barn:'Bonus grain on harvests comes more often.', coop:'The hens lay faster.', hives:'Crops grow a little faster.', mill:'The mill sometimes grinds an extra grain.' };
-const LV_F = { silo:'It fills faster.', gbarn:'Harvest bonuses come more often.', gmill:'It grinds faster.', shed:'Harvest bonuses come more often.' };
+const LV_F = { silo:'It fills faster.', gbarn:'Harvest bonuses come more often.', gmill:'It grinds faster.', shed:'Harvest bonuses come more often.', cpen:'More milk, more often.', gpen:'More cheese, more often.', ppen:'They root up grain more often.' };
 const lvKey = (gx, gy) => 'f:' + gx + ',' + gy;
 const lvOf = k => Math.max(1, Math.min(3, (state.lv && state.lv[k]) | 0 || 1));
 const lvSum = v => { let n = 0; for (const k in (state.deco || {})) if (state.deco[k] === v) n += lvOf('f:' + k); return n; };
@@ -5877,15 +6057,42 @@ function bldAt(bx, by){
   for (const off of [0, 5, 10, 15, 20, 25, 30]){
     const [gx, gy] = pick(bx, by + off);
     const id = siteAt(gx, gy); if (id && MOVABLE.has(id)) return { j: id, key: id };
+    if (gx >= 0 && gy >= 0 && gx < NX && gy < NY && grid[gy][gx] === 'H' && !coop.visiting) return { house: true, key: 'house' };
     const v = state.deco[gx + ',' + gy];
     if (v && FARM_BLOCK.has(v)){ const base = v.replace('+', ''), a = FARM_BIG.has(base) ? bigAnchor(gx, gy) : [gx, gy]; if (a) return { f: base, ax: a[0], ay: a[1], key: lvKey(a[0], a[1]) }; }
   }
   return null;
 }
 const MOVE_J = 3, MOVE_F = 2;
+// 9.6 the farmhouse grows: cottage, farmhouse, manor, estate
+const HOUSE = [
+  { name:'Cottage' },
+  { name:'Farmhouse', pg: 2, cost: 25, says:'Window boxes, a porch lamp and a dormer up top.' },
+  { name:'Manor', pg: 4, cost: 55, says:'A second floor and a taller stone base.' },
+  { name:'Estate', pg: 7, cost: 110, says:'A tower with a flag on it.' }
+];
+const houseCost = l => Math.ceil(HOUSE[l].cost * farmMult()), anA = w => /^[aeiou]/i.test(w) ? 'an' : 'a';
+function houseUp(){
+  const lv = state.house | 0, nx = HOUSE[lv + 1]; if (!nx || coop.visiting) return;
+  if (state.page < nx.pg){ toast(`That opens in Chapter ${nx.pg + 1}.`); return; }
+  const c = houseCost(lv + 1); if (state.grain < c){ toast('Not enough grain for that yet.'); return; }
+  state.grain -= c; state.house = lv + 1; setGrain(); save(); renderJournal(); if (typeof V3 !== 'undefined') V3.sig = '';
+  const [cx, cy] = ctr(2.5, 1.5); burst(cx, cy - 20, 14, 'spark'); if (A) chime([67, 72, 76, 79], .08);
+  toast(`The ${HOUSE[lv].name.toLowerCase()} is ${anA(nx.name)} ${nx.name.toLowerCase()} now. ${nx.says} The traveler heals faster at home, and the spare room brings in a little grain.`);
+}
+function houseMenu(){
+  const lv = state.house | 0, nx = HOUSE[lv + 1], opts = [];
+  let txt = lv ? `Level ${lv + 1} of 4. The traveler heals faster here, and the spare room brings in a grain now and then.` : 'Level 1 of 4. Fix it up and the traveler heals faster, with a little grain from the spare room.';
+  if (!nx) txt += ' As grand as it gets.';
+  else if (state.page < nx.pg) txt += ` Next is ${anA(nx.name)} ${nx.name.toLowerCase()}, from Chapter ${nx.pg + 1}.`;
+  else { txt += ` Next: ${nx.says}`; opts.push({ label: `Make it ${anA(nx.name)} ${nx.name.toLowerCase()} · ${houseCost(lv + 1)} grain`, fn: houseUp }); }
+  opts.push({ label: 'Close', quiet: true });
+  ask(`Your ${HOUSE[lv].name.toLowerCase()}`, txt, opts);
+}
 function bldMenu(h){
+  if (h.house){ houseMenu(); return; }
   const lv = lvOf(h.key), up = h.j && UPGRADES.find(u => u.id === h.j), fi = h.f && FARM_ITEMS.find(q => q.id === h.f);
-  const name = up ? up.name.replace(/^(Build|Raise|Plant|Open|Dig|Put up|Hang|Set up|Fence in|Keep)\s+(a |an |the )?/i, '') : fi ? fi.name.replace(/^(Build|Raise|Put up)\s+(a |an |the )?/i, '') : 'building';
+  const name = up ? up.name.replace(/^(Build|Raise|Plant|Open|Dig|Put up|Hang|Set up|Fence in|Keep)\s+(a |an |the )?/i, '') : fi ? fi.name.replace(/^(Build|Raise|Put up|Fence)\s+(a |an |the )?/i, '') : 'building';
   const Name = name.charAt(0).toUpperCase() + name.slice(1);
   const canLv = h.j ? LV_J[h.j] : LV_F[h.f], busy = h.j && (coopGuest || state.queued.includes(h.j));
   const opts = [];
@@ -5968,6 +6175,7 @@ function onTap(e, at){
     if (animals.includes(near) || critters.includes(near)) queueJob({ kind:'pet', who: near, gx: Math.floor(near.gx), gy: Math.floor(near.gy) });
     return;
   }
+  { const lg = logsHit(bx, by); if (lg){ queueJob({ kind:'logs', gx: lg.gx, gy: lg.gy }); return; } }
   let tgt = postAt(bx, by);
   if (!tgt) for (const off of [2, 7, -1]){ const [gx, gy] = pick(bx, by + off); if (plots.has(gx + ',' + gy)){ tgt = [gx, gy]; break; } }
   if (!tgt) tgt = tallAt(bx, by);
@@ -6022,7 +6230,7 @@ cv.addEventListener('pointerdown', e => {
   }
   try { cv.setPointerCapture(e.pointerId); } catch (err) {}
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (ptrs.size === 1){ drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, at: A ? A.ctx.currentTime : 0 }; pinch = null; if (placing){ const q = toBuf(e); drag.site = siteDragHit(q.bx, q.by); } if (fplace){ const q = toBuf(e); drag.fsite = fDragHit(q.bx, q.by); } if (decoMode && (PATHS.has(decoMode.kind) || WATER_T.has(decoMode.kind) || decoMode.kind === 'axe') && !e.shiftKey){ drag.paint = true; drag.last = ''; } }
+  if (ptrs.size === 1){ drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, at: A ? A.ctx.currentTime : 0 }; pinch = null; if (placing){ const q = toBuf(e); drag.site = siteDragHit(q.bx, q.by); } if (fplace){ const q = toBuf(e); drag.fsite = fDragHit(q.bx, q.by); } if (decoMode && (LAYD(decoMode.kind) || WATER_T.has(decoMode.kind) || decoMode.kind === 'axe') && !e.shiftKey){ drag.paint = true; drag.last = ''; } }
   else if (ptrs.size === 2){ drag = null; cv.classList.remove('drag'); const [p1, p2] = [...ptrs.values()]; pinch = { d: Math.max(20, Math.hypot(p1.x - p2.x, p1.y - p2.y)), z: cam.z, mx: (p1.x + p2.x) / 2, my: (p1.y + p2.y) / 2 }; }
 });
 // 7.4 hover a building for a moment to see its name and what it does
@@ -6034,7 +6242,7 @@ function hoverInfo(bx, by){
     const id = siteAt(gx, gy);
     if (id){ const up = UPGRADES.find(u => u.id === id); if (up){ const nm = BLD_NAME[id] || up.name.replace(/^(Build|Raise|Plant|Open|Dig|Put up|Hang|Set up|Fence in|Keep)\s+(a |an |the )?/i, ''); return { key: 'j' + id, opt: MOVABLE.has(id), name: nm.charAt(0).toUpperCase() + nm.slice(1), desc: up.desc.replace(/\s*Adds [^.]*\.\s*$/, ''), lv: LV_J[id] ? lvOf(id) : 0 }; } }
     const v = state.deco && state.deco[gx + ',' + gy];
-    if (v && FARM_BLOCK.has(v)){ const base = v.replace('+', ''), fi = FARM_ITEMS.find(q => q.id === base), a = FARM_BIG.has(base) ? bigAnchor(gx, gy) : [gx, gy]; if (fi && a){ const nm = fi.name.replace(/^(Build|Raise|Put up)\s+(a |an |the )?/i, ''); return { key: 'f' + a, opt: true, name: nm.charAt(0).toUpperCase() + nm.slice(1), desc: fi.desc, lv: lvOf(lvKey(a[0], a[1])) }; } }
+    if (v && FARM_BLOCK.has(v)){ const base = v.replace('+', ''), fi = FARM_ITEMS.find(q => q.id === base), a = FARM_BIG.has(base) ? bigAnchor(gx, gy) : [gx, gy]; if (fi && a){ const nm = fi.name.replace(/^(Build|Raise|Put up|Fence)\s+(a |an |the )?/i, ''); return { key: 'f' + a, opt: true, name: nm.charAt(0).toUpperCase() + nm.slice(1), desc: fi.desc, lv: lvOf(lvKey(a[0], a[1])) }; } }
   }
   return null;
 }
@@ -6119,7 +6327,7 @@ if (state.introSeen){
   row('Curiosities', `${Object.keys(state.finds || {}).length} of ${FINDS.length}`);
 }
 // a new version on the site: offer a reload, with the farm saved first
-const GAME_VER = 'Version 9.5'.replace('Version ', '');
+const GAME_VER = 'Version 9.6'.replace('Version ', '');
 let verSeen = '';
 function verCheck(){
   if (typeof fetch !== 'function' || !/^https?:/.test(location.protocol)) return;
@@ -8812,9 +9020,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 9.5, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 9.6, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 9.5' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 9.6' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
