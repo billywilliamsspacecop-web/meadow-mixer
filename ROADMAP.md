@@ -2,6 +2,8 @@
 
 Planned, not built yet. Pick one up, branch, and open a pull request.
 
+Bugs, ideas and story ideas from play testing are in [PLANNED-CHANGES.md](PLANNED-CHANGES.md).
+
 ## Magical creature encounters (queued)
 
 Rare, friendly-or-odd visitors that show up as the farm grows. None of these exist in the game yet.
