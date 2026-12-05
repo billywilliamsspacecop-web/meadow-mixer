@@ -470,8 +470,11 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
     <button class="tmus" id="tMusic" type="button" aria-pressed="true">Music on</button>
-    <p class="tver">Version 8.7</p>
-    <div class="tnew" id="whatsNew"><b>New in Version 8.7</b><ul>
+    <p class="tver">Version 8.8</p>
+    <div class="tnew" id="whatsNew"><b>New in Version 8.8</b><ul>
+      <li>Backups: the game keeps a copy of your farm every few minutes and before Start over or Load. Settings, Backups, to bring one back.</li>
+      <li>Save to file and Load from file in Settings keep your farm as a small file on your device.</li>
+      </ul><b>Version 8&#46;7</b><ul>
       <li>On upright phones the Journal shows one big page at a time, sized like the Radio, so it’s easy to read. Both follow Menu size.</li>
       <li>The Start the next chapter button now shows on every page of the Journal once the chapter is done, not just the first.</li>
       <li>Copying your save code is safer on iPhone: it copies straight away, or opens the share sheet, without freezing Safari.</li>
@@ -578,6 +581,8 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
       <li class="ingame"><div><b>Intro</b><p>Watch the opening scene again. It only plays by itself the first time.</p></div><button class="buy" id="replayBtn" type="button">Replay</button></li>
       <li class="sethead"><b>Your farm</b></li>
       <li class="savecode"><div><b>Save code</b><p>Your farm saves on this computer by itself. To move it to another computer, copy this code there and press Load.</p><textarea id="saveCode" rows="3" spellcheck="false" aria-label="Save code"></textarea></div><div class="savebtns"><button class="buy" id="saveCopy" type="button">Show code</button><button class="buy" id="saveLoad" type="button">Load</button></div></li>
+      <li class="savecode"><div><b>Save file</b><p>Keep your farm as a small file on this device, and load it back any time, here or on another device.</p></div><div class="savebtns"><button class="buy" id="saveFile" type="button">Save to file</button><button class="buy" id="loadFile" type="button">Load from file</button><input type="file" id="loadFileIn" accept=".json,.txt,application/json,text/plain" hidden></div></li>
+      <li class="savecode"><div><b>Backups</b><p id="bkNote">The game keeps a backup of your farm every few minutes, and before Start over or Load.</p><select class="setsel" id="bkList" aria-label="Backups" style="width:100%;margin-top:6px"><option value="">No backups yet</option></select></div><div class="savebtns"><button class="buy" id="bkRestore" type="button">Restore</button></div></li>
       <li class="savecode coop ingame"><div><b>Co-op</b><p>Two towns that start apart. One of you presses Host and shares the room code, the other types it and presses Join. Every build lets you open land east or south; east picks bring your towns closer. Once they meet, you can visit each other and send gifts. Your room code stays the same every time you host, and both farms keep their progress.</p><input id="coopCode" class="coopcode" maxlength="5" placeholder="Room code" aria-label="Room code" autocomplete="off" spellcheck="false"><input id="coopName" class="coopname" maxlength="14" placeholder="Your name for name tags" aria-label="Your name" autocomplete="off" spellcheck="false"><p class="coopst" id="coopStatus">Not connected.</p></div><div class="savebtns"><button class="buy" id="coopHost" type="button">Host</button><button class="buy" id="coopJoin" type="button">Join</button><button class="buy" id="coopVisit" type="button" hidden>Visit</button><button class="buy" id="coopGift" type="button" hidden>Send 5 grain</button><button class="buy" id="coopLeave" type="button" hidden>Leave</button></div></li>
       <li class="savecode dev" id="devLock"><div><b>Developer mode</b><p>Enter the pass code to open the testing tools.</p></div><div class="savebtns"><input id="devCode" class="coopcode" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Pass code" aria-label="Developer pass code"><button class="buy" id="devUnlock" type="button">Unlock</button></div></li>
       <li class="savecode dev" id="devRow" hidden><div><b>Developer mode</b><p>Testing tools. Changes here save to your farm.</p></div>
@@ -4299,14 +4304,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 8.7 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 8.8 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 8.7, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 8.8, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -4577,9 +4582,8 @@ let wipeArmed = false, wipeT = 0;
 const wipeBtn = document.getElementById('setWipe');
 wipeBtn.addEventListener('click', () => {
   if (!wipeArmed){ wipeArmed = true; wipeBtn.textContent = 'Tap again to erase'; wipeT = setTimeout(() => { wipeArmed = false; wipeBtn.textContent = 'Start over'; }, 4000); return; }
-  clearTimeout(wipeT); wiping = true; clearTimeout(saveT);
-  try { localStorage.removeItem(LS); } catch (e) {}
-  location.reload();
+  clearTimeout(wipeT); clearTimeout(saveT);
+  bkSave('Before Start over').finally(() => { wiping = true; try { localStorage.removeItem(LS); } catch (e) {} location.reload(); });
 });
 
 function openPanel(which){
@@ -5701,7 +5705,7 @@ if (state.introSeen){
   row('Curiosities', `${Object.keys(state.finds || {}).length} of ${FINDS.length}`);
 }
 // a new version on the site: offer a reload, with the farm saved first
-const GAME_VER = 'Version 8.7'.replace('Version ', '');
+const GAME_VER = 'Version 8.8'.replace('Version ', '');
 let verSeen = '';
 function verCheck(){
   if (typeof fetch !== 'function' || !/^https?:/.test(location.protocol)) return;
@@ -5794,8 +5798,69 @@ tmStart();
   sl.addEventListener('click', () => {
     let o = null; try { const v = ta.value.trim(); if (v.startsWith('MM1:')) o = dec(v.slice(4)); } catch (e) {}
     if (!o || typeof o !== 'object' || !o.levels){ toast('That save code did not work. Paste the whole code, starting with MM1.'); return; }
-    wiping = true; clearTimeout(saveT); try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) {} location.reload();
+    clearTimeout(saveT); bkSave('Before Load').finally(() => { wiping = true; try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) {} location.reload(); });
   });
+})();
+/* ---------------- 8.8 backups and save files ----------------
+   A backup every few minutes in the browser's database (kept apart from the main save), the last 8 kept.
+   The game asks the browser to keep its storage, so Safari is less likely to clear it. */
+const BK = { db: null, at: 0, list: [] };
+function bkOpen(){
+  return new Promise(res => {
+    if (BK.db) return res(BK.db);
+    try { if (typeof indexedDB === 'undefined' || BOT) return res(null); const r = indexedDB.open('meadow-mixer-backups', 1);
+      r.onupgradeneeded = () => { try { r.result.createObjectStore('b', { keyPath: 't' }); } catch (e) {} };
+      r.onsuccess = () => { BK.db = r.result; res(BK.db); }; r.onerror = () => res(null);
+    } catch (e){ res(null); }
+  });
+}
+function bkAll(){
+  return bkOpen().then(db => new Promise(res => { if (!db) return res([]); try { const q = db.transaction('b').objectStore('b').getAll(); q.onsuccess = () => res((q.result || []).sort((a, b) => b.t - a.t)); q.onerror = () => res([]); } catch (e){ res([]); } }));
+}
+function bkSave(why){
+  if (coopGuest || SWAP || BOT || wiping) return Promise.resolve();
+  const rec = { t: Date.now(), why: why || 'Autosave', page: state.page | 0, grain: state.grain | 0, s: JSON.stringify(state) };
+  return bkOpen().then(db => new Promise(res => { if (!db) return res(); try {
+    const tx = db.transaction('b', 'readwrite'), st = tx.objectStore('b'); st.put(rec);
+    const q = st.getAllKeys(); q.onsuccess = () => { const ks = (q.result || []).sort((a, b) => b - a); for (const k of ks.slice(8)) st.delete(k); };
+    tx.oncomplete = () => { bkShow(); res(); }; tx.onerror = () => res(); } catch (e){ res(); } }));
+}
+function bkWhen(t){ const d = new Date(t); return d.toLocaleDateString(undefined, { month:'short', day:'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' }); }
+function bkShow(){
+  const sel = document.getElementById('bkList'); if (!sel) return;
+  bkAll().then(l => { BK.list = l; sel.innerHTML = l.length ? l.map((b, i) => `<option value="${i}">${bkWhen(b.t)} · Chapter ${b.page + 1} · ${b.grain} grain${b.why !== 'Autosave' ? ' · ' + b.why : ''}</option>`).join('') : '<option value="">No backups yet</option>'; });
+}
+function bkTick(){ if (T > BK.at && !intro){ BK.at = T + 180; if (BK.at > 200) bkSave('Autosave'); } }
+document.addEventListener('visibilitychange', () => { if (document.hidden && !intro && T > 20) bkSave('Autosave'); });
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+(function(){
+  const rb = document.getElementById('bkRestore'), sel = document.getElementById('bkList'); if (!rb) return;
+  let armed = 0;
+  rb.addEventListener('click', () => {
+    const b = BK.list[+sel.value]; if (!b){ toast('No backup picked yet.'); return; }
+    if (Date.now() > armed){ armed = Date.now() + 4000; rb.textContent = 'Tap again'; setTimeout(() => { rb.textContent = 'Restore'; }, 4000); return; }
+    let o = null; try { o = JSON.parse(b.s); } catch (e) {} if (!o || !o.levels){ toast('That backup could not be read.'); return; }
+    clearTimeout(saveT); bkSave('Before Restore').finally(() => { wiping = true; try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) {} location.reload(); });
+  });
+  const sf = document.getElementById('saveFile'), lf = document.getElementById('loadFile'), fin = document.getElementById('loadFileIn');
+  sf.addEventListener('click', () => {
+    const txt = JSON.stringify({ game: 'Meadow Mixer', saved: new Date().toISOString(), state }), name = 'meadow-mixer-save.json';
+    let file = null; try { file = new File([txt], name, { type: 'application/json' }); } catch (e) {}
+    let touch = false; try { touch = matchMedia('(pointer: coarse)').matches; } catch (e) {}
+    try { if (touch && file && navigator.canShare && navigator.canShare({ files: [file] })){ navigator.share({ files: [file], title: 'Meadow Mixer save' }).then(() => toast('Save file shared. On iPhone, pick Save to Files to keep it.'), () => {}); return; } } catch (e) {}
+    try { const url = URL.createObjectURL(new Blob([txt], { type: 'application/json' })), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); toast('Saved meadow-mixer-save.json to your downloads.'); } catch (e){ toast('This browser would not save a file. Use Show code instead.'); }
+  });
+  lf.addEventListener('click', () => fin.click());
+  fin.addEventListener('change', () => {
+    const f = fin.files && fin.files[0]; if (!f) return; const r = new FileReader();
+    r.onload = () => { let o = null; try { const j = JSON.parse(String(r.result)); o = j && j.state ? j.state : j; } catch (e) {}
+      if (!o || typeof o !== 'object' || !o.levels){ toast('That file is not a Meadow Mixer save.'); return; }
+      clearTimeout(saveT); bkSave('Before Load').finally(() => { wiping = true; try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) {} location.reload(); }); };
+    r.readAsText(f); fin.value = '';
+  });
+  bkShow();
+  // a fresh farm with a bigger backup waiting: say where it is
+  setTimeout(() => bkAll().then(l => { const best = l.find(b => b.page > (state.page | 0)); if (best && (state.page | 0) === 0) toast(`There’s a backup from ${bkWhen(best.t)} at Chapter ${best.page + 1}. Settings, Backups, to bring it back.`); }), 2500);
 })();
 /* ---------------- choosing where the land opens ----------------
    Each finished build earns a pick. Arrows at the east and south edges of the fog open one more row that way.
@@ -6881,7 +6946,7 @@ function phoneTip(){
   try { const sw = Math.min(screen.width, screen.height); if (sw < 600 && matchMedia('(orientation: portrait)').matches && matchMedia('(pointer: coarse)').matches) toast('Tip: turn your phone sideways for the best view. Upright works too.'); } catch (e){}
 }
 function coachTick(){
-  phoneTip(); autoLobbyTick();
+  phoneTip(); autoLobbyTick(); bkTick();
   if (!coachEl) return;
   if (T > coachAt){ coachAt = T + .5; const m = me();
     const w = [...BEATS.filter(x => x.taps && !m.beats[x.id] && x.page <= m.page).map(x => x.taps), ...ERRANDS.filter(e => e.taps && e.page <= m.page && m.errands && m.errands[e.id] !== true).map(e => e.taps)];
@@ -8170,9 +8235,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 8.7, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 8.8, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 8.7' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 8.8' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
