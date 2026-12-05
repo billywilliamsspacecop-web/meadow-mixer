@@ -497,8 +497,12 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
     <button class="tmus" id="tMusic" type="button" aria-pressed="true">Music on</button>
-    <p class="tver">Version 9.0</p>
-    <div class="tnew" id="whatsNew"><b>New in Version 9.0</b><ul>
+    <p class="tver">Version 9.1</p>
+    <div class="tnew" id="whatsNew"><b>New in Version 9.1</b><ul>
+      <li>A scruffy stray dog turns up on the farm from page 2. Tap it and offer some grain, twice, and it becomes your farm dog.</li>
+      <li>Your dog follows the traveler, chases the chickens, sheep and rabbits, digs the odd hole (sometimes there is grain in it) and barks at raiders to slow them down.</li>
+      <li>Tap your dog to pet it, play fetch, tell it to stay or follow, or rename it. Two more strays wander in on later pages, up to three dogs.</li>
+    </ul><b>Version 9&#46;0</b><ul>
       <li>Comm wheel for co-op: press Q, tap the Comm wheel button, or tap your friend to pop an emote or a quick word over your traveler.</li>
       <li>A small chat board for short messages, from the middle of the wheel. Mute hides typed messages from others.</li>
     </ul><b>Version 8&#46;9</b><ul>
@@ -710,6 +714,8 @@ try {
     state.errands = {}; if (s.errands && typeof s.errands === 'object') for (const k in s.errands){ const v = s.errands[k]; if (v === true) state.errands[k] = true; else if (Number.isInteger(v) && v > 0 && v < 100) state.errands[k] = v; }
     state.team = {}; if (s.team && typeof s.team === 'object') for (const k in s.team){ const v = s.team[k]; if (v && typeof v === 'object') state.team[k] = { me: v.me === true, them: v.them === true, done: v.done === true }; }
     state.flavor = s.flavor === 'b' ? 'b' : 'a';
+    state.dogs = []; if (Array.isArray(s.dogs)) for (const d of s.dogs.slice(0, 3)) if (d && typeof d === 'object'){ const n = cleanName(d.n); if (n) state.dogs.push({ n, c: Math.max(0, Math.min(2, d.c | 0)), stay: d.stay === true }); }
+    state.strayFed = Math.max(0, Math.min(1, s.strayFed | 0));
     if (s.wild && typeof s.wild === 'object') for (const k in s.wild){ const v = s.wild[k]; if (/^-?\d{1,3},-?\d{1,3}$/.test(k) && (v === 1 || v === 2)) state.wild[k] = v; }
     if (s.wildEnds && typeof s.wildEnds === 'object') for (const d of ['e', 's', 'w', 'n']){ const v = s.wildEnds[d]; if (Array.isArray(v) && v.length === 2 && v.every(n => Number.isInteger(n) && Math.abs(n) < 999)) state.wildEnds[d] = v; }
     if (s.wg && Number.isInteger(s.wg.x) && Number.isInteger(s.wg.y) && (s.wg.d === 'e' || s.wg.d === 's')) state.wg = { x: s.wg.x, y: s.wg.y, d: s.wg.d };
@@ -1810,12 +1816,13 @@ function actorList(){
   for (const g of state.graves) if (g.gx < NX && g.gy < NY) L.push({ k: g.gx + g.gy + .4, a: g, grave: true });
   for (const c of critters) L.push({ k: c.k, a: c });
   for (const a of animals) L.push({ k: a.k, a, animal: true });
+  if (!coop.visiting && !SWAP){ for (const g of DOGS) L.push({ k: g.k, a: g, dog: true }); if (STRAY.on) L.push({ k: STRAY.k, a: STRAY, dog: true }); }
   if (train.on) for (const c of train.cars) L.push({ k: c.gx + 1.2 + 15.5, a: c, train: true });
   if (trainHalts()) for (const h of [HALT_W, haltE()]) L.push({ k: h + 14 + .95, a: { h }, sign: true });
   for (const v of [barge, tram]) if (v.on) L.push({ k: v.k, a: v, veh: true });
   return L.sort((p, q) => p.k - q.k);
 }
-function drawActor(e){ if (e.sign) haltSign(e.a.h); else if (e.grave) graveSprite(e.a); else if (e.walker) walker(e.a); else if (e.animal) animal(e.a); else if (e.train) trainCar(e.a); else if (e.veh) vehicle(e.a); else critter(e.a); }
+function drawActor(e){ if (e.dog) dogSprite(e.a); else if (e.sign) haltSign(e.a.h); else if (e.grave) graveSprite(e.a); else if (e.walker) walker(e.a); else if (e.animal) animal(e.a); else if (e.train) trainCar(e.a); else if (e.veh) vehicle(e.a); else critter(e.a); }
 
 /* ---------------- traveler, critters, camera ---------------- */
 const trav = { on:false, gx:3.5, gy:3.5, route:[], wait:2, x:0, y:0, k:0, step:false, t:0, job:null, hp:5 };
@@ -2196,8 +2203,8 @@ function folkTick(f, dt){
 function animalTick(a, dt){
   a.t += dt;
   if (a.wait > 0) a.wait -= dt;
-  else { const dx = a.tx - a.gx, dy = a.ty - a.gy, d = Math.hypot(dx, dy), s = a.sp * dt;
-    if (d <= s){ a.gx = a.tx; a.gy = a.ty; a.wait = rnd(1, 4); a.tx = rnd(a.box[0], a.box[1]); a.ty = rnd(a.box[2], a.box[3]); }
+  else { const dx = a.tx - a.gx, dy = a.ty - a.gy, d = Math.hypot(dx, dy), s = a.sp * dt * (a.fleeT > T ? 3.2 : 1);
+    if (d <= s){ a.gx = a.tx; a.gy = a.ty; a.wait = a.fleeT > T ? .3 : rnd(1, 4); a.tx = rnd(a.box[0], a.box[1]); a.ty = rnd(a.box[2], a.box[3]); }
     else { a.gx += dx / d * s; a.gy += dy / d * s; a.dir = dx - dy >= 0 ? 1 : -1; } }
   const [x, y] = ctr(a.gx - .5, a.gy - .5); a.x = x; a.y = y; a.k = a.gx + a.gy - 1;
 }
@@ -2255,10 +2262,152 @@ function critterTick(dt, nat){
     const c = critters[i]; c.t += dt; let sp;
     if (c.kind === 'rabbit'){ const moving = (c.t % 4) < 3; c.hop = moving ? Math.sin(((c.t * 1.8) % 1) * Math.PI) : 0; sp = moving ? 1.5 : 0; }
     else { sp = 1.1; c.hop = 0; }
+    if (c.fleeT > T){ sp = Math.max(sp, 3.6); c.hop = Math.sin(((c.t * 3) % 1) * Math.PI); }
     c.gy += c.dir * sp * dt;
     if (c.gy < -3 || c.gy > NY + 3){ critters.splice(i, 1); if (cam.follow === c){ cam.follow = null; setFollowBtn(); } continue; }
     const [x, y] = ctr(c.gx - .5, c.gy - .5); c.x = x; c.y = y; c.k = c.gx + c.gy - 1;
   }
+}
+/* ---------------- 9.1 farm dogs: a stray turns up on page 2 to find and tame, and more later on ---------------- */
+const DOG_AT = [1, 4, 7], DOG_NAMES = ['Biscuit', 'Pepper', 'Scout', 'Waffles', 'Juniper', 'Pickles', 'Moose', 'Clover'];
+const DOG_COATS = [{ b:'#a8743f', d:'#6e4626', w:'#f1e7d8' }, { b:'#2e2824', d:'#171210', w:'#ece4d6' }, { b:'#d9a95a', d:'#9a7234', w:'#f6ecd2' }];
+const DOG_A = ['......dd..', '......bbbn', 't.....bb..', '.tbbbbbb..', '..wwbbbb..', '..d.d..d.d'];
+const DOG_B = ['......dd..', '......bbbn', '.t....bb..', '.tbbbbbb..', '..wwbbbb..', '...d.d..d.'];
+const DOG_SIT = ['....dd..', '....bbbn', '....bb..', '..bbbw..', 'tbbbbw..', '.dd.dd..'];
+const DOGS = []; const STRAY = { on:false, at:0, gx:0, gy:0, x:0, y:0, k:0, t:0, dir:1, isStray:true }; let dogSpawnAt = null;
+const dogWalk = (x, y) => { const w = WALKER; WALKER = trav; try { return walkable(x, y); } finally { WALKER = w; } };
+function dogSprite(g){
+  const C = DOG_COATS[(g.c | 0) % DOG_COATS.length], f = g.dir > 0 ? 1 : -1, x = Math.round(g.x), y = Math.round(g.y);
+  const rows = g.sit ? DOG_SIT : g.moving && Math.floor(g.t * 9) % 2 ? DOG_B : DOG_A, w = rows[0].length, hop = g.moving ? 0 : 0;
+  if (g.isStray) b.globalAlpha = .92;
+  rect(x - 4, y, 9, 1, 'rgba(8,20,10,.3)');
+  const wag = !g.moving && Math.floor(g.t * 6) % 2;
+  for (let r = 0; r < rows.length; r++) for (let i = 0; i < w; i++){
+    let ch = rows[r][i]; if (ch === '.') continue;
+    const col = ch === 'n' ? '#120c08' : ch === 'w' ? C.w : ch === 'd' ? C.d : C.b;
+    let yy = y - rows.length + r - hop; if (ch === 't' && wag) yy -= 1;
+    px(x - (w >> 1) + (f > 0 ? i : w - 1 - i), yy, col);
+  }
+  if (g.dig && T < g.dig) px(x + f * 3, y - 1, '#6b4a30');
+  b.globalAlpha = 1;
+}
+function bark(){
+  if (!A) return;
+  try { const t = A.ctx.currentTime + .02, g = A.ctx.createGain(); g.connect(A.ch.effects.g); env(g, t, .05 * mVol() + .0002, .006, .1); const o = osc('square', 420, t, .1, g); o.frequency.exponentialRampToValueAtTime(230, t + .09); osc('triangle', 210, t, .1, g); } catch (e){}
+}
+function dogName(){ const used = new Set((state.dogs || []).map(d => d.n)); return DOG_NAMES.find(n => !used.has(n)) || 'Dog ' + ((state.dogs || []).length + 1); }
+function strayTick(dt){
+  const D = state.dogs || [], next = D.length;
+  if (next >= DOG_AT.length || (state.page | 0) < DOG_AT[next] || raid || trav.inside){ if (STRAY.on && (raid || next >= DOG_AT.length)) STRAY.on = false; if (!STRAY.on) return; }
+  if (!STRAY.on){
+    if (!STRAY.at) STRAY.at = T + rnd(15, 40); if (T < STRAY.at) return;
+    const sp = straySpot(5); if (!sp){ STRAY.at = T + 20; return; }
+    Object.assign(STRAY, { on:true, gx: sp[0] + .5, gy: sp[1] + .5, tx: sp[0] + .5, ty: sp[1] + .5, seen:false, c: next % DOG_COATS.length, moveAt: T + rnd(25, 45), t: 0 });
+  }
+  STRAY.t += dt;
+  if (T > STRAY.moveAt){ STRAY.moveAt = T + rnd(30, 60); const sp = straySpot(4); if (sp){ STRAY.tx = sp[0] + .5; STRAY.ty = sp[1] + .5; } }
+  dogMove(STRAY, STRAY.tx, STRAY.ty, 1.4, dt);
+  STRAY.sit = !STRAY.moving && (STRAY.t % 9) > 4;
+  if (!STRAY.seen && trav.on && Math.hypot(trav.gx - STRAY.gx, trav.gy - STRAY.gy) < 6){ STRAY.seen = true; toast(next ? 'Another stray dog is nosing around the farm. Tap it, gently.' : 'A scruffy stray dog watches you from the tall grass. Tap it, gently.'); }
+}
+function straySpot(minD){
+  for (let i = 0; i < 40; i++){
+    const x = 1 + Math.floor(Math.random() * Math.max(1, NX - 2)), y = 1 + Math.floor(Math.random() * Math.max(1, NY - 2));
+    if (dogWalk(x, y) && (!trav.on || Math.hypot(trav.gx - x - .5, trav.gy - y - .5) >= minD)) return [x, y];
+  }
+  return null;
+}
+function strayTap(){
+  const fed = state.strayFed | 0;
+  ask('A stray dog', fed ? 'It remembers you. The tail gives a small, hopeful wag.' : 'Thin and wary, with one ear up. It might come closer for a bite to eat.', [
+    { label: 'Offer 1 grain', fn: strayFeed },
+    { label: 'Leave it be', quiet: true }]);
+}
+function strayFeed(){
+  if (!STRAY.on) return;
+  if (state.grain < 1){ toast('Nothing in the barn to offer. Harvest a little grain first.'); return; }
+  state.grain -= 1; setGrain(); state.strayFed = (state.strayFed | 0) + 1;
+  if (trav.on){ STRAY.tx = trav.gx + .8; STRAY.ty = trav.gy + .4; STRAY.moveAt = T + 20; }
+  if (state.strayFed < 2){ save(); toast('The stray gobbles it up and creeps a little closer. Not quite sure about you yet.'); if (A) chime([76], .04); return; }
+  const n = dogName(); if (!state.dogs) state.dogs = []; state.dogs.push({ n, c: STRAY.c | 0 }); state.strayFed = 0; save();
+  dogSpawnAt = [STRAY.gx, STRAY.gy]; STRAY.on = false; STRAY.at = 0;
+  burst(STRAY.x, STRAY.y - 6, 12, 'spark'); bark(); if (A) chime([72, 76, 79, 84], .07);
+  toast(state.dogs.length === 1 ? `${n} is your farm dog now! ${n} trots after the traveler, chases the animals and gets into the odd bit of trouble. Tap ${n} to pet, play fetch or rename.` : `${n} joins the pack! ${state.dogs.length} dogs on the farm now.`);
+}
+function dogMove(g, tx, ty, sp, dt){
+  const dx = tx - g.gx, dy = ty - g.gy, d = Math.hypot(dx, dy);
+  g.moving = false;
+  if (d > 12 && !g.isStray){ const x = Math.floor(tx), y = Math.floor(ty); if (dogWalk(x, y)){ g.gx = tx; g.gy = ty; } }
+  else if (d > .12){
+    const s = Math.min(d, sp * dt), nx = g.gx + dx / d * s, ny = g.gy + dy / d * s;
+    const ok = (x, y) => dogWalk(Math.floor(x), Math.floor(y));
+    if (ok(nx, ny)){ g.gx = nx; g.gy = ny; g.moving = true; g.stuck = 0; }
+    else if (ok(nx, g.gy)){ g.gx = nx; g.moving = true; }
+    else if (ok(g.gx, ny)){ g.gy = ny; g.moving = true; }
+    else { g.stuck = (g.stuck || 0) + dt; if (g.stuck > 1.5 && !g.isStray && ok(tx, ty)){ g.gx = tx; g.gy = ty; g.stuck = 0; } }
+    if (Math.abs(dx - dy) > .05) g.dir = dx - dy >= 0 ? 1 : -1;
+  }
+  const [x, y] = ctr(g.gx - .5, g.gy - .5); g.x = x; g.y = y; g.k = g.gx + g.gy - .9;
+}
+function dogsTick(dt){
+  if (intro || coop.visiting || SWAP){ return; }
+  const D = state.dogs || [];
+  while (DOGS.length < D.length){ const at = dogSpawnAt || (trav.on ? [trav.gx - .8, trav.gy + .6] : [3.5, 4.5]); dogSpawnAt = null; DOGS.push({ isDog:true, i: DOGS.length, gx: at[0], gy: at[1], x:0, y:0, k:0, t: Math.random() * 3, dir:1, act:null, barkAt:0, digAt: T + rnd(40, 90), idleT:0 }); }
+  if (DOGS.length > D.length) DOGS.length = D.length;
+  strayTick(dt);
+  DOGS.forEach((g, i) => dogTick(g, i, D[i], dt));
+}
+function dogTick(g, i, rec, dt){
+  g.t += dt; g.n = rec.n; g.c = rec.c; g.sit = false;
+  const tr = trav.on && !trav.inside && !trav.onTrain ? trav : null;
+  const ang = 2.4 + i * 1.1, fx = tr ? tr.gx + Math.cos(ang) * (1 + i * .35) : g.gx, fy = tr ? tr.gy + Math.sin(ang) * (1 + i * .35) : g.gy;
+  let tx = fx, ty = fy, sp = 2.4;
+  const rr = raid && raidNear(g, 7);
+  if (rec.stay && !rr){ tx = g.gx; ty = g.gy; g.sit = true; g.act = null; }
+  else if (rr){
+    tx = rr.gx; ty = rr.gy; sp = 3.6; g.act = null;
+    if (Math.hypot(rr.gx - g.gx, rr.gy - g.gy) < 1.3 && T > g.barkAt){ g.barkAt = T + .7; bark(); rr.wait = Math.max(rr.wait || 0, 1.1); if (!raid.dogTold){ raid.dogTold = true; toast(`${rec.n} is barking the raiders back!`); } }
+  }
+  else if (g.act && T < g.act.until){
+    const a = g.act;
+    if (a.k === 'chase'){ const o = a.o; if (!o || (o.kind && !animals.includes(o) && !critters.includes(o))){ g.act = null; } else { tx = o.gx; ty = o.gy; sp = 3.4;
+      if (Math.hypot(o.gx - g.gx, o.gy - g.gy) < 1.6 && !a.hit){ a.hit = true; a.until = T + .8; bark(); o.fleeT = T + 2.5; o.wait = 0;
+        if (o.box){ const bx = (o.box[0] + o.box[1]) / 2, by = (o.box[2] + o.box[3]) / 2; o.tx = clampN(o.gx + Math.sign(o.gx - g.gx || 1) * 2, o.box[0], o.box[1]); o.ty = clampN(o.gy + Math.sign(o.gy - g.gy || 1) * 2, o.box[2], o.box[3]); if (Math.hypot(o.tx - o.gx, o.ty - o.gy) < .5){ o.tx = bx; o.ty = by; } } } } }
+    else if (a.k === 'fetch'){ sp = 3.8; if (!a.back){ tx = a.p[0]; ty = a.p[1]; if (Math.hypot(tx - g.gx, ty - g.gy) < .3){ a.back = true; a.until = T + 8; } } else if (tr && Math.hypot(fx - g.gx, fy - g.gy) < .4){ g.act = null; burst(g.x, g.y - 4, 4, 'spark'); } }
+    else if (a.k === 'roam'){ tx = a.p[0]; ty = a.p[1]; sp = 1.6; }
+    else if (a.k === 'dig'){ tx = g.gx; ty = g.gy; g.dig = a.until; if (Math.random() < dt * 8) spawn({ kind:'dust', x: g.x + g.dir * 3, y: g.y - 1, vx: rnd(-8, 8), vy: rnd(-14, -4), life: .5, max: .5 }); }
+  }
+  else {
+    if (g.act && g.act.k === 'dig') dogDug(g, rec);
+    g.act = null;
+    const near = Math.hypot(fx - g.gx, fy - g.gy) < .7;
+    if (near){ g.idleT += dt; if (g.idleT > 1.5) g.sit = true; } else g.idleT = 0;
+    sp = Math.hypot(fx - g.gx, fy - g.gy) > 3 ? 3.4 : 2.4;
+    if (near && g.idleT > 3 && Math.random() < dt * .07) dogIdea(g, rec);
+  }
+  dogMove(g, tx, ty, sp, dt);
+  if (g.act && g.act.k === 'dig' || (rec.stay && !rr)) g.sit = !g.act || g.act.k !== 'dig' ? true : false;
+}
+function dogIdea(g, rec){
+  g.idleT = 0; const r = Math.random();
+  const prey = [...animals, ...critters.filter(c => c.kind === 'rabbit')].filter(o => Math.hypot(o.gx - g.gx, o.gy - g.gy) < 8);
+  if (prey.length && r < .45){ g.act = { k:'chase', o: prey[Math.random() * prey.length | 0], until: T + 5 }; return; }
+  const tile = (grid[Math.floor(g.gy)] || [])[Math.floor(g.gx)];
+  if (r < .7 && T > g.digAt && (tile === '.' || tile === 'f')){ g.digAt = T + rnd(80, 160); g.act = { k:'dig', until: T + 2.6 }; return; }
+  const p = [g.gx + rnd(-3, 3), g.gy + rnd(-3, 3)]; if (dogWalk(Math.floor(p[0]), Math.floor(p[1]))) g.act = { k:'roam', p, until: T + 3.5 };
+}
+function dogDug(g, rec){
+  g.dig = 0;
+  if (Math.random() < .4){ addGrain(1, g.x, g.y - 10); if (!(state.told || {}).dogDig){ state.told = state.told || {}; state.told.dogDig = true; save(); toast(`${rec.n} dug up a grain someone buried ages ago. Good dog.`); } }
+}
+const PETS = ['wags so hard the whole dog wiggles.', 'rolls over for a belly rub.', 'leans on the traveler’s leg and sighs happily.', 'gives the traveler’s hand a big lick.'];
+function dogTap(g){
+  const rec = (state.dogs || [])[g.i]; if (!rec) return;
+  ask(rec.n, rec.stay ? `${rec.n} is sitting right where you left them, very patiently.` : `${rec.n} looks up, tail going.`, [
+    { label: 'Pet', fn: () => { burst(g.x, g.y - 8, 7, 'spark'); if (A) chime([84, 88], .05); toast(`${rec.n} ${PETS[Math.random() * PETS.length | 0]}`); } },
+    { label: 'Fetch!', fn: () => { const base = trav.on ? [trav.gx, trav.gy] : [g.gx, g.gy]; for (let k = 0; k < 20; k++){ const a = Math.random() * Math.PI * 2, d = rnd(3, 6), p = [base[0] + Math.cos(a) * d, base[1] + Math.sin(a) * d]; if (dogWalk(Math.floor(p[0]), Math.floor(p[1]))){ rec.stay = false; save(); g.act = { k:'fetch', p, until: T + 10 }; bark(); return; } } toast('No room to throw a stick here.'); } },
+    { label: rec.stay ? 'Follow me' : 'Stay here', fn: () => { rec.stay = !rec.stay; save(); g.act = null; toast(rec.stay ? `${rec.n} sits and stays.` : `${rec.n} bounds over to follow the traveler.`); } },
+    { label: 'Rename', fn: () => { let v = null; try { v = prompt('A new name for ' + rec.n + '?', rec.n); } catch (e){} const n = cleanName(v); if (n){ rec.n = n; save(); toast(`${n} it is. ${n} seems to approve.`); } } }]);
 }
 let ZMAX = 3.5; // grows on sharp phone screens so a pinch can still get close
 const cam = { rx:0, ry:0, z:1, tx:0, ty:0, tz:1, follow:null, rate:3 };
@@ -2314,7 +2463,7 @@ function update(dt){
   const U = state.upgrades, grow = (U.gasworks && night > .5 ? 1.25 : 1) * (U.river ? 1.3 : 1) * (U.hives ? 1 + .2 * lvOf('hives') : 1) * (U.greenhouse ? 1.3 : 1) * (U.well ? 1.1 : 1) * (U.watertower ? 1.2 : 1) * (perk('grow') ? 2 : 1);
   for (const pl of plots.values()) if (pl.p < 1) pl.p = Math.min(1, pl.p + dt * grow * (1 + 3 * mus) / 30);
   millA += dt * (.15 + nat * 2.6 + (millBoost > T ? 7 : 0));
-  travTick(dt); critterTick(dt, nat);
+  travTick(dt); critterTick(dt, nat); dogsTick(dt);
   if (!intro){ cultTick(dt); raidTick(dt); raidHud(); } padTick(dt);
   for (const f of folks) folkTick(f, dt);
   for (const a of animals) animalTick(a, dt);
@@ -4344,14 +4493,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 9.0 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 9.1 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 9.0, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 9.1, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -5587,8 +5736,10 @@ function onTap(e, at){
   if (trav.inside){ leaveInside(); return; }
   if (train.on && train.cars.some(c => { const p = isoP(c.gx + .65, 15.5); return Math.hypot(bx - p[0], by - (p[1] - 6)) < 13; })){ trainTap(); return; }
   let near = null, best = 8;
-  for (const c of [...(trav.on && !trav.inside ? [trav] : []), ...critters, ...animals, ...folks, ...(commOk() ? coopGhosts() : [])]){ const d = Math.hypot(bx - c.x, by - (c.y - 5)); if (d < best){ best = d; near = c; } }
+  for (const c of [...(trav.on && !trav.inside ? [trav] : []), ...critters, ...animals, ...folks, ...(commOk() ? coopGhosts() : []), ...(coop.visiting ? [] : DOGS), ...(STRAY.on && !coop.visiting ? [STRAY] : [])]){ const d = Math.hypot(bx - c.x, by - (c.y - 5)); if (d < best){ best = d; near = c; } }
   if (near && near.kind === 'coop'){ commOpen(); return; }
+  if (near && near.isDog){ dogTap(near); return; }
+  if (near && near.isStray){ strayTap(); return; }
   if (near){
     if (near === trav) luteAsk();
     else if (near.ritual && cult.on) serviceAsk();
@@ -5748,7 +5899,7 @@ if (state.introSeen){
   row('Curiosities', `${Object.keys(state.finds || {}).length} of ${FINDS.length}`);
 }
 // a new version on the site: offer a reload, with the farm saved first
-const GAME_VER = 'Version 9.0'.replace('Version ', '');
+const GAME_VER = 'Version 9.1'.replace('Version ', '');
 let verSeen = '';
 function verCheck(){
   if (typeof fetch !== 'function' || !/^https?:/.test(location.protocol)) return;
@@ -8438,9 +8589,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 9.0, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 9.1, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 9.0' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 9.1' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
