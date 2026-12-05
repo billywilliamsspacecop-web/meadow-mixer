@@ -1,3 +1,10 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meadow Mixer">
+<meta name="theme-color" content="#0f1a13">
 <title>Meadow Mixer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -196,6 +203,11 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #app.notilt .tilt{display:none}
 .start p{margin:0 0 12px;font-size:13px;line-height:1.45;color:var(--muted)}
 .start button{font-family:var(--display);font-size:17px;background:var(--amber);color:#2a1e08;border:0;border-radius:4px;padding:9px 18px;box-shadow:0 3px 0 #9a6f22;cursor:pointer}
+.beatcoach{position:absolute;top:calc(54px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:6;display:flex;align-items:center;gap:8px;background:var(--panel-hi);border:2px solid #000;border-radius:6px;padding:5px 9px 5px 6px;font-family:var(--label);font-size:11px;color:var(--ink);pointer-events:none;box-shadow:0 3px 0 var(--shadow)}
+.beatcoach[hidden]{display:none}
+.beatcoach i{width:22px;height:22px;border-radius:50%;background:#5a4a3a;border:2px solid #2a1d14;flex:none}
+.beatcoach.hit i{background:#ffd36b;box-shadow:0 0 10px #ffd36b}
+.beatcoach b{color:var(--amber)}
 .toast{position:absolute;left:50%;top:var(--tt,58px);transform:translateX(-50%);width:max-content;max-width:var(--tw,calc(100% - 32px));text-wrap:balance;background:var(--panel-hi);border:2px solid var(--amber);border-radius:4px;box-shadow:0 3px 0 var(--shadow);padding:8px 12px;font-size:13px;line-height:1.4;text-align:center;pointer-events:none;transition:opacity .25s}
 .toast[data-show="false"]{opacity:0}
 .placebar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:7;width:min(340px,calc(100% - 24px));background:#efe2c0;color:#3a2814;border:2px solid #a8885a;border-radius:5px;box-shadow:0 4px 0 var(--shadow);padding:8px 10px;font-family:Georgia,'Times New Roman',serif;text-align:center;font-size:14px}
@@ -457,8 +469,13 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
     <button class="tmus" id="tMusic" type="button" aria-pressed="true">Music on</button>
-    <p class="tver">Version 8.2</p>
-    <div class="tnew" id="whatsNew"><b>New in Version 8.2</b><ul>
+    <p class="tver">Version 8.4</p>
+    <div class="tnew" id="whatsNew"><b>New in Version 8.4</b><ul>
+      <li>Beat taps are easier: a circle in the top corner flashes on every beat you can tap, and counts your taps. On phones a small wobble of your finger still counts as a tap.</li>
+      <li>Music comes back after you switch away and return. If your phone holds it, tap anywhere once.</li>
+      <li>Paths and decor can’t cover the places you’ve found any more, and a hidden one shows again.</li>
+      <li>Full screen in Settings, Graphics. On iPhone, add the game to your home screen to play without browser bars.</li>
+      <li>The wild has landmarks now: a big river, mountains with the odd volcano, ravines, quarries, bandit camps with campfires, and the cult’s old cathedral, which glows and sometimes chants at night.</li>
       <li>Clear trees anywhere. In Farm builds, pick Clear trees and mark trees or brush on the farm or out in the wild. The traveler cuts a way through, so you can go around rivers and lakes.</li>
       <li>The traveler has health in fights now. Five hits and the traveler faints, drops a little grain and wakes up at the farmhouse, then heals between raids.</li>
       <li>Once you have beehives, the bees now and then chase a neighbor or the traveler around.</li>
@@ -535,6 +552,7 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
       <li><div><b>Resolution</b><p>Lower it if the farm feels slow on this computer.</p></div><select class="setsel" id="pRes" aria-label="pRes"><option value="high">Sharp</option><option value="med">Balanced</option><option value="low">Fast</option></select></li>
       <li><div><b>Frame rate</b><p>Lower saves battery. Uncapped runs as fast as your screen refreshes.</p></div><select class="setsel" id="pFps" aria-label="pFps"><option value="24">24</option><option value="30">30</option><option value="60">60</option><option value="100">100</option><option value="0">Uncapped</option></select></li>
       <li><div><b>Menu size</b><p>Bigger or smaller Radio, Journal, Settings and buttons.</p></div><select class="setsel" id="pUi" aria-label="pUi"><option value="0.9">Small</option><option value="1">Normal</option><option value="1.15">Large</option><option value="1.3">Extra large</option></select></li>
+      <li><div><b>Full screen</b><p id="pFullP">Hide the browser bars. On iPhone, add it to your home screen instead.</p></div><button class="buy" id="pFull" type="button">Full screen</button></li>
       <li class="sethead"><b>Controls</b></li>
       <li><div><b>Zoom speed</b><p>How far the mouse wheel zooms each step.</p></div><select class="setsel" id="pZoom" aria-label="pZoom"><option value="0.6">Slow</option><option value="1">Normal</option><option value="1.6">Fast</option></select></li>
       <li><div><b>Invert drag</b><p>Dragging moves the camera instead of the ground.</p></div><button class="buy" id="pInv" type="button" aria-pressed="false">Off</button></li>
@@ -577,6 +595,7 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
   </nav>
 
   <div class="toast" id="toast" role="status" data-show="false"></div>
+  <div class="beatcoach" id="beatCoach" hidden><i></i><span id="beatCoachT">Tap the farm when this flashes</span></div>
   <div class="bldtip" id="bldTip" aria-hidden="true" data-show="false"></div>
   <div class="placebar" id="decoBar" hidden><span id="decoTxt"></span><div class="pbb"><button class="buy" type="button" id="decoOk">Done</button></div></div>
   <div class="placebar" id="placeBar" hidden><span id="placeTxt"></span><div class="pbb"><button class="buy" type="button" id="placeGo">Build here</button><button class="quiet" type="button" id="placeNo">Cancel</button></div></div>
@@ -681,12 +700,12 @@ const PAGES = [
 ];
 const BEATS = [
   { id:'duet',  obvious:'Set Music and Water to the same level, both above 40%, and hold for 2 seconds.', page:0, name:'Brook Duet', hold:2, test: L => L.music >= .4 && L.water >= .4 && Math.abs(L.music - L.water) <= .1, hints:['The brook gets lonely. It would love a song to sing along with.', 'Two of the dials want to be twins. Turn them both up past the middle, side by side, and wait a moment.'], done:'Music and Water in step.' },
-  { id:'dance', obvious:'Keep All sound on and Music above 15%, then tap the farm 3 times in a row on the beat. The Pulse light blinks on it, and the beats in between count too.', page:0, name:'Barn Dance', taps:3, hints:['The farm has a heartbeat. Can you keep time with it?', 'Watch the little Pulse light on the mixer. Tap the field each time it blinks.'], done:'Three taps right on the beat.' },
+  { id:'dance', obvious:'Keep All sound on and Music above 15%, then tap anywhere on the farm 3 times in a row, each time the beat circle in the top corner flashes.', page:0, name:'Barn Dance', taps:3, hints:['The farm has a heartbeat. Can you keep time with it?', 'Watch the beat circle in the top corner. Tap the farm each time it flashes.'], done:'Three taps right on the beat.' },
   { id:'rain',  obvious:'Push Water to 75% or more and Nature to 60% or more, and hold for 3 seconds.', page:1, name:'Spring Shower', hold:3, test: L => L.water >= .75 && L.nature >= .6, hints:['The fields are thirsty, and the trees want a drink too.', 'Pour on the Water, past three quarters, with Nature over half. Let it rain a while.'], done:'Rain on the new fields.' },
   { id:'hush',  obvious:'Drop Music to 10% or less, keep Nature at 50% or more, and hold for 3 seconds.', page:1, name:'Lullaby', hold:3, test: L => L.music <= .1 && L.nature >= .5, hints:['Sometimes the best song is the one you do not play.', 'Bring Music right down to nothing and let Nature sing past half.'], done:'The meadow sang on its own.' },
   { id:'bees',  obvious:'Push Effects to 70% or more and Music to 50% or more, and hold for 3 seconds.', page:2, name:'Bee Waltz', hold:3, test: L => L.effects >= .7 && L.music >= .5, hints:['Bees love a bright, sparkly tune.', 'Push Effects past 70% and keep Music over half.'], done:'The bees came buzzing.' },
   { id:'moon',  obvious:'Press Night and wait for dark. Then set Music to 50% or more and Water to 30% or less, and hold for 3 seconds.', page:2, name:'Moon Song', hold:3, test: L => night > .6 && L.music >= .5 && L.water <= .3, hints:['Some songs only come out after dark. The Night button helps.', 'At night, play Music over half with Water turned low.'], done:'A song for the moon.' },
-  { id:'bell',  obvious:'Keep Music above 15%, then tap the farm 4 times in a row, once each time the Pulse light blinks and the little bell rings. It is slow on purpose.', page:3, name:'Village Bell', taps:4, hints:['A village needs a bell that rings in time.', 'Tap the farm four times in a row, right on the Pulse.'], done:'Four taps on the beat.' },
+  { id:'bell',  obvious:'Keep Music above 15%, then tap anywhere on the farm 4 times in a row, each time the beat circle in the top corner flashes. The little bell rings along. It is slow on purpose.', page:3, name:'Village Bell', taps:4, hints:['A village needs a bell that rings in time.', 'Tap the farm four times in a row, right on the Pulse.'], done:'Four taps on the beat.' },
   { id:'chorus',obvious:'Raise all four dials to 60% or more and hold for 3 seconds.', page:3, name:'Town Chorus', hold:3, test: L => L.music >= .6 && L.nature >= .6 && L.water >= .6 && L.effects >= .6, hints:['Everyone joins in for this one.', 'Turn all four dials past 60% together.'], done:'All four voices at once.' },
   { id:'whistle',obvious:'Push Effects to 90% or more and Water to 50% or more, and hold for 2 seconds.', page:4, name:'Steam Whistle', hold:2, test: L => L.effects >= .9 && L.water >= .5, hints:['Steam is just hot water with a loud voice.', 'Effects almost all the way up, and Water over half.'], done:'The whistle blew.' },
   { id:'groove',obvious:'Work the bellows: swing Effects from under 20% to over 80% and back down, three times within 12 seconds. A quick flick of the slider does it.', page:4, name:'Iron Groove', pump:3, hints:['The forge needs air. Breathe in, breathe out.', 'Swing Effects all the way down and all the way up, three times, quickly.'], done:'The bellows roared and the forge caught.' },
@@ -695,7 +714,7 @@ const BEATS = [
   { id:'shaft', obvious:'Drop Music and Nature to 20% or less, push Effects to 70% or more, and hold for 3 seconds.', page:6, name:'Deep Shaft', hold:3, test: L => L.music <= .2 && L.nature <= .2 && L.effects >= .7, hints:['Down in the dark, only the picks keep time.', 'Hush the birds and the band, and let Effects ring out past 70%.'], done:'The picks rang deep in the hill.' },
   { id:'barge', obvious:'Set Water and Music between 45% and 65%, keep Effects at 30% or less, and hold for 3 seconds.', page:6, name:'Bargee Song', hold:3, test: L => L.water >= .45 && L.water <= .65 && L.music >= .45 && L.music <= .65 && L.effects <= .3, hints:['The barge folk like a lazy, even tune.', 'Water and Music both near the middle, with Effects turned low.'], done:'A slow song for the slow boats.' },
   { id:'loom', obvious:'Swing Effects from under 20% to over 80% and back, four times within 12 seconds. A quick flick of the slider does it.', page:7, name:'Loom Rhythm', pump:4, say:'Clack', hints:['The looms go clack, clack, clack, clack.', 'Swing Effects from the bottom to the top, four times in a row.'], done:'The looms caught the rhythm.' },
-  { id:'morse', obvious:'Keep Music above 15%, then tap the farm 5 times in a row, once each time the Pulse light blinks and the little bell rings.', page:7, name:'Morse Code', taps:5, hints:['Dot, dot, dot. The wire wants a message.', 'Tap the farm five times in a row, right on the Pulse.'], done:'Five taps down the wire.' },
+  { id:'morse', obvious:'Keep Music above 15%, then tap anywhere on the farm 5 times in a row, each time the beat circle in the top corner flashes. The little bell rings along.', page:7, name:'Morse Code', taps:5, hints:['Dot, dot, dot. The wire wants a message.', 'Tap the farm five times in a row, right on the Pulse.'], done:'Five taps down the wire.' },
   { id:'gaslight', obvious:'Press Night and wait for dark. Then set Effects to 60% or more and Music between 40% and 70%, and hold for 3 seconds.', page:8, name:'Gaslight Glow', hold:3, test: L => night > .6 && L.effects >= .6 && L.music >= .4 && L.music <= .7, hints:['The lamplighter only works after dark.', 'At night, Effects past 60% and Music somewhere in the middle.'], done:'The streets glowed warm.' },
   { id:'band', obvious:'Set all four dials between 45% and 60% and hold for 3 seconds.', page:8, name:'Brass Balance', hold:3, test: L => ['music','nature','water','effects'].every(k => L[k] >= .45 && L[k] <= .6), hints:['A good band plays at one volume: together.', 'All four dials close to the middle, nobody louder than the rest.'], done:'Everyone in tune, for once.' },
   { id:'bessemer', obvious:'Swing Effects from under 20% to over 80% and back, three times within 12 seconds.', page:9, name:'Bessemer Blast', pump:3, say:'The converter roars', hints:['Steel wants a blast of air, three big breaths.', 'Swing Effects all the way down and all the way up, three times, quickly.'], done:'Steel poured bright as the sun.' },
@@ -703,7 +722,7 @@ const BEATS = [
   { id:'arc', obvious:'Push Effects to 95% or more, drop Water to 10% or less, and hold for 2 seconds.', page:10, name:'Arc Light', hold:2, test: L => L.effects >= .95 && L.water <= .1, hints:['Electricity and water do not mix. Remember that.', 'Effects all the way up, Water all the way down.'], done:'A crackle of pure white light.' },
   { id:'dynamo', obvious:'Set Music and Effects between 50% and 62%, drop Nature and Water to 10% or less, and hold for 3 seconds.', page:10, name:'Dynamo Hum', hold:3, test: L => L.music >= .5 && L.music <= .62 && L.effects >= .5 && L.effects <= .62 && L.nature <= .1 && L.water <= .1, hints:['The dynamo hums one steady note, just past the middle.', 'Music and Effects a little over half and matched, the others off.'], done:'The whole town hummed along.' },
   { id:'fanfare', obvious:'Push all four dials to 90% or more and hold for 3 seconds.', page:11, name:'Grand Fanfare', hold:3, test: L => L.music >= .9 && L.nature >= .9 && L.water >= .9 && L.effects >= .9, hints:['The world is watching. Do not hold back.', 'Every dial nearly all the way up.'], done:'The loudest the meadow has ever been.' },
-  { id:'waltz', obvious:'Keep Music above 15%, then tap the farm 6 times in a row, once each time the Pulse light blinks.', page:11, name:'Exhibition Waltz', taps:6, hints:['One, two, three, one, two, three. Visitors love a waltz.', 'Tap the farm six times in a row, right on the Pulse.'], done:'Six taps and a twirl.' },
+  { id:'waltz', obvious:'Keep Music above 15%, then tap anywhere on the farm 6 times in a row, each time the beat circle in the top corner flashes.', page:11, name:'Exhibition Waltz', taps:6, hints:['One, two, three, one, two, three. Visitors love a waltz.', 'Tap the farm six times in a row, right on the Pulse.'], done:'Six taps and a twirl.' },
 ];
 // A second set of hidden beats with the same pages and the same rewards. In co-op the friend who joins
 // gets the other set, so the two Journals never have the same tunes to find.
@@ -711,28 +730,28 @@ const ALL4 = ['music','nature','water','effects'];
 const BEAT_B = {
   duet:  { name:'Birdsong Duet', hold:2, test: L => L.nature >= .4 && L.effects >= .4 && Math.abs(L.nature - L.effects) <= .1, obvious:'Set Nature and Effects to the same level, both above 40%, and hold for 2 seconds.', hints:['The birds want someone to sing back to them.', 'The wild dial and the sparkly dial want to be twins. Both past the middle, side by side.'], done:'The birds sang back.' },
   dance: { name:'Porch Stomp', hold:3, test: L => L.music >= .7 && L.water <= .2, obvious:'Push Music to 70% or more, drop Water to 20% or less, and hold for 3 seconds.', hints:['Stomp on the porch boards, loud and dry.', 'Music way up past 70%, and the brook nearly silent.'], done:'The porch boards bounced.' },
-  rain:  { name:'Puddle Hop', taps:3, obvious:'Keep Music above 15%, then tap the farm 3 times in a row, once each time the Pulse light blinks.', hints:['Jump in the puddles: one, two, three, in time.', 'Tap the farm three times in a row, right on the Pulse.'], done:'Three splashes on the beat, and the rain followed.' },
+  rain:  { name:'Puddle Hop', taps:3, obvious:'Keep Music above 15%, then tap anywhere on the farm 3 times in a row, each time the beat circle in the top corner flashes.', hints:['Jump in the puddles: one, two, three, in time.', 'Tap the farm three times in a row, right on the Pulse.'], done:'Three splashes on the beat, and the rain followed.' },
   hush:  { name:'Owl Hour', hold:3, test: L => L.nature <= .15 && L.music <= .3 && L.water >= .5, obvious:'Drop Nature to 15% or less and Music to 30% or less, push Water to 50% or more, and hold for 3 seconds.', hints:['Even the birds go quiet sometimes. Let the water do the talking.', 'Nature right down, Music low, Water past half.'], done:'Just the brook, and one owl.' },
   bees:  { name:'Clover Hum', hold:3, test: L => L.nature >= .7 && L.effects >= .3 && L.effects <= .5, obvious:'Push Nature to 70% or more, set Effects between 30% and 50%, and hold for 3 seconds.', hints:['Bees hum low over the clover. Not too sparkly.', 'Nature past 70%, Effects a little under half.'], done:'A low hum in the clover.' },
   moon:  { name:'Firefly Night', hold:3, test: L => night > .6 && L.effects >= .6 && L.nature >= .5, obvious:'Press Night and wait for dark. Then set Effects to 60% or more and Nature to 50% or more, and hold for 3 seconds.', hints:['Little lights come out after dark. The Night button helps.', 'At night, Effects past 60% and Nature over half.'], done:'Fireflies all over the field.' },
   bell:  { name:'Village Choir', hold:3, test: L => L.music >= .5 && L.nature >= .5 && L.water <= .3 && L.effects <= .3, obvious:'Set Music and Nature to 50% or more, drop Water and Effects to 30% or less, and hold for 3 seconds.', hints:['A choir sings best without the brook or the bangs.', 'Music and Nature past half, Water and Effects low.'], done:'The whole village sang.' },
-  chorus:{ name:'Square Dance', taps:4, obvious:'Keep Music above 15%, then tap the farm 4 times in a row, once each time the Pulse light blinks.', hints:['Four claps on the beat and everyone swaps partners.', 'Tap the farm four times in a row, right on the Pulse.'], done:'Four claps and a do-si-do.' },
+  chorus:{ name:'Square Dance', taps:4, obvious:'Keep Music above 15%, then tap anywhere on the farm 4 times in a row, each time the beat circle in the top corner flashes.', hints:['Four claps on the beat and everyone swaps partners.', 'Tap the farm four times in a row, right on the Pulse.'], done:'Four claps and a do-si-do.' },
   whistle:{ name:'Smokestack', hold:2, test: L => L.effects >= .8 && L.nature <= .2, obvious:'Push Effects to 80% or more, drop Nature to 20% or less, and hold for 2 seconds.', hints:['Smoke chases the birds away. Loud and gritty.', 'Effects past 80%, Nature nearly off.'], done:'The first smokestack puffed.' },
-  groove:{ name:'Rail Rhythm', taps:4, obvious:'Keep Music above 15%, then tap the farm 4 times in a row, once each time the Pulse light blinks.', hints:['Clickety clack. The rails keep time.', 'Tap the farm four times in a row, right on the Pulse.'], done:'Four clacks down the line, and the forge caught.' },
+  groove:{ name:'Rail Rhythm', taps:4, obvious:'Keep Music above 15%, then tap anywhere on the farm 4 times in a row, each time the beat circle in the top corner flashes.', hints:['Clickety clack. The rails keep time.', 'Tap the farm four times in a row, right on the Pulse.'], done:'Four clacks down the line, and the forge caught.' },
   storm: { name:'Heat Wave', hold:3, test: L => L.water <= .1 && L.music >= .8 && L.effects >= .6, obvious:'Drop Water to 10% or less, push Music to 80% or more and Effects to 60% or more, and hold for 3 seconds.', hints:['Too hot to rain. Play it loud and dry.', 'Water off, Music past 80%, Effects past 60%.'], done:'The town baked in the sun.' },
   quiet: { name:'Night Shift', hold:4, test: L => night > .6 && L.effects >= .5 && L.music <= .2 && L.nature <= .2, obvious:'Press Night and wait for dark. Then push Effects to 50% or more, drop Music and Nature to 20% or less, and hold for 4 seconds.', hints:['Somebody is still working after dark.', 'At night, Effects over half, Music and Nature right down.'], done:'The night shift clanked on.' },
   shaft: { name:'Canary Song', hold:3, test: L => L.nature >= .6 && L.music <= .2 && L.effects <= .3, obvious:'Push Nature to 60% or more, drop Music to 20% or less and Effects to 30% or less, and hold for 3 seconds.', hints:['Down the mine, a little bird sings so everyone knows the air is good.', 'Nature past 60%, Music and Effects low.'], done:'The canary sang. All clear.' },
   barge: { name:'Lock Gates', pump:3, say:'The lock is filling', obvious:'Swing Effects from under 20% to over 80% and back down, three times within 12 seconds.', hints:['Open, shut. Open, shut. The lock keeper has a rhythm.', 'Swing Effects from the bottom to the top, three times, quickly.'], done:'The lock filled and the barge floated through.' },
   loom:  { name:'Wire Chatter', hold:3, test: L => L.music >= .7 && L.effects >= .4 && L.effects <= .6, obvious:'Push Music to 70% or more, set Effects between 40% and 60%, and hold for 3 seconds.', hints:['Gossip on the wire, chattering over the tune.', 'Music past 70%, Effects in the middle.'], done:'The wires chattered and the looms joined in.' },
   morse: { name:'Shuttle Run', pump:4, say:'Clack', obvious:'Swing Effects from under 20% to over 80% and back, four times within 12 seconds.', hints:['The shuttle flies back and forth, four times.', 'Swing Effects from the bottom to the top, four times in a row.'], done:'The shuttle flew and the wire tapped along.' },
-  gaslight:{ name:'Lamplighter', taps:5, obvious:'Keep Music above 15%, then tap the farm 5 times in a row, once each time the Pulse light blinks.', hints:['The lamplighter lights one lamp per beat, five in a row.', 'Tap the farm five times in a row, right on the Pulse.'], done:'Five lamps, five beats.' },
+  gaslight:{ name:'Lamplighter', taps:5, obvious:'Keep Music above 15%, then tap anywhere on the farm 5 times in a row, each time the beat circle in the top corner flashes.', hints:['The lamplighter lights one lamp per beat, five in a row.', 'Tap the farm five times in a row, right on the Pulse.'], done:'Five lamps, five beats.' },
   band:  { name:'Oompah', hold:3, test: L => L.music >= .8 && L.effects <= .25 && L.water >= .3 && L.water <= .6, obvious:'Push Music to 80% or more, drop Effects to 25% or less, set Water between 30% and 60%, and hold for 3 seconds.', hints:['The tuba wants the spotlight.', 'Music past 80%, Effects low, Water about the middle.'], done:'Oom. Pah. Oom. Pah.' },
-  bessemer:{ name:'Rivet Gun', taps:5, obvious:'Keep Music above 15%, then tap the farm 5 times in a row, once each time the Pulse light blinks.', hints:['Rat a tat: five rivets, right on the beat.', 'Tap the farm five times in a row, right on the Pulse.'], done:'Five rivets and the steel poured.' },
+  bessemer:{ name:'Rivet Gun', taps:5, obvious:'Keep Music above 15%, then tap anywhere on the farm 5 times in a row, each time the beat circle in the top corner flashes.', hints:['Rat a tat: five rivets, right on the beat.', 'Tap the farm five times in a row, right on the Pulse.'], done:'Five rivets and the steel poured.' },
   span:  { name:'Wild River', hold:3, test: L => L.nature >= .7 && L.water >= .7 && L.effects <= .2, obvious:'Push Nature and Water to 70% or more, drop Effects to 20% or less, and hold for 3 seconds.', hints:['The river is wild under the bridge. Let nature roar.', 'Nature and Water both past 70%, Effects down low.'], done:'The river roared and the bridge held.' },
   arc:   { name:'Static', pump:3, say:'Crackle', obvious:'Swing Effects from under 20% to over 80% and back, three times within 12 seconds.', hints:['The wires crackle when you flick them. Three flicks.', 'Swing Effects all the way down and all the way up, three times, quickly.'], done:'Crackle, crackle, light.' },
   dynamo:{ name:'Turbine Hum', hold:3, test: L => L.water >= .5 && L.water <= .62 && L.nature >= .5 && L.nature <= .62 && L.music <= .1 && L.effects <= .1, obvious:'Set Water and Nature between 50% and 62%, drop Music and Effects to 10% or less, and hold for 3 seconds.', hints:['The turbines turn on the river: one steady note, just past the middle.', 'Water and Nature a little over half and matched, Music and Effects off.'], done:'The turbines hummed in tune.' },
   fanfare:{ name:'Grand Hush', hold:4, test: L => ALL4.every(k => L[k] <= .1), obvious:'Keep Power on and bring all four dials to 10% or less, and hold for 4 seconds.', hints:['The whole world leans in to listen. Make it very, very quiet.', 'Every dial nearly off, with the Power still on.'], done:'You could hear a pin drop in the Exhibition Hall.' },
-  waltz: { name:'Grand Polka', taps:6, obvious:'Keep Music above 15%, then tap the farm 6 times in a row, once each time the Pulse light blinks.', hints:['A polka for the visitors: six hops on the beat.', 'Tap the farm six times in a row, right on the Pulse.'], done:'Six hops and a bow.' },
+  waltz: { name:'Grand Polka', taps:6, obvious:'Keep Music above 15%, then tap anywhere on the farm 6 times in a row, each time the beat circle in the top corner flashes.', hints:['A polka for the visitors: six hops on the beat.', 'Tap the farm six times in a row, right on the Pulse.'], done:'Six hops and a bow.' },
 };
 const BEAT_KEYS = ['name','obvious','hints','done','hold','test','taps','pump','say'], BEAT_A = {};
 for (const b of BEATS){ BEAT_A[b.id] = {}; for (const k of BEAT_KEYS) BEAT_A[b.id][k] = b[k]; }
@@ -744,13 +763,13 @@ const ERRANDS = [
   { id:'e0b', page:0, name:'Say hello to the brook', desc:'Tap the brook 3 times to send the traveler splashing in it.', done:'The brook says hello back, mostly in bubbles.', ev:'splash', n:3 },
   { id:'e1a', page:1, name:'Rain dance practice', desc:'Swing Water from under 20% to over 80% and back, twice within 12 seconds.', done:'A small cloud showed up, looked around, and left.', pump:2, dial:'water' },
   { id:'e1b', page:1, name:'Make a friend', desc:'Pet any animal 3 times. Tap one to send the traveler over.', done:'Hearts all round.', ev:'pet', n:3 },
-  { id:'e2a', page:2, name:'Bee bop', desc:'Keep Music above 15% and tap the farm 3 times in a row on the beat.', done:'The bees approve. They bob a little.', taps:3 },
+  { id:'e2a', page:2, name:'Bee bop', desc:'Keep Music above 15% and tap anywhere on the farm 3 times in a row, each time the beat circle in the top corner flashes.', done:'The bees approve. They bob a little.', taps:3 },
   { id:'e2b', page:2, name:'Stay up past bedtime', desc:'Press Night, wait for the dark, then press Day to bring the sun back up.', done:'The rooster was not consulted.', ev:'sunrise', n:1 },
   { id:'e3a', page:3, name:'Find the station', desc:'Set Music between 48% and 52% and hold it there for 3 seconds.', done:'Dead centre. The radio purrs.', hold:3, test: L => L.music >= .48 && L.music <= .52 },
   { id:'e3b', page:3, name:'Thirsty work', desc:'Water 4 crops that are still growing. Tap one to send the traveler.', done:'Everything had a drink.', ev:'water', n:4 },
   { id:'e4a', page:4, name:'Crank the gramophone', desc:'Swing Music from under 20% to over 80% and back, twice within 12 seconds.', done:'Wobbly, but it plays.', pump:2, dial:'music' },
   { id:'e4b', page:4, name:'Lamplighter’s day off', desc:'Tap 3 lamps or lanterns to switch them on or off.', done:'The lamplighter says thanks. He was napping.', ev:'lamp', n:3 },
-  { id:'e5a', page:5, name:'Keep the town clock', desc:'Keep Music above 15% and tap the farm 4 times in a row on the beat.', done:'Tick, tock, tick, tock.', taps:4 },
+  { id:'e5a', page:5, name:'Keep the town clock', desc:'Keep Music above 15% and tap anywhere on the farm 4 times in a row, each time the beat circle in the top corner flashes.', done:'Tick, tock, tick, tock.', taps:4 },
   { id:'e5b', page:5, name:'Turn it off and on again', desc:'Switch Power off, then back on.', done:'Classic. Works every time.', ev:'reboot', n:1 },
   { id:'e6a', page:6, name:'Echo test', desc:'Push Water and Effects past 60%, keep Nature over 40% and Music under 30%, and hold for 2 seconds.', done:'Echo… echo… echo.', hold:2, test: L => L.water >= .6 && L.effects >= .6 && L.nature >= .4 && L.music <= .3 },
   { id:'e6b', page:6, name:'Feed the miners', desc:'Harvest 5 ripe crops yourself.', done:'The miners say it beats coal for lunch.', ev:'harvest', n:5 },
@@ -758,7 +777,7 @@ const ERRANDS = [
   { id:'e7b', page:7, name:'Pop in for a cuppa', desc:'Send the traveler inside any building. Tap one with a door.', done:'He wiped his boots. Mostly.', ev:'inside', n:1 },
   { id:'e8a', page:8, name:'Shoo the pigeons', desc:'Swing Nature from under 20% to over 80% and back, 3 times within 12 seconds.', done:'The pigeons left. They will be back.', pump:3, dial:'nature' },
   { id:'e8b', page:8, name:'Fiddle with the knobs', desc:'Press the tone knob on the radio twice.', done:'The radio has opinions about that.', ev:'tone', n:2 },
-  { id:'e9a', page:9, name:'Rivet practice', desc:'Keep Music above 15% and tap the farm 3 times in a row on the beat.', done:'Three rivets, all straight.', taps:3 },
+  { id:'e9a', page:9, name:'Rivet practice', desc:'Keep Music above 15% and tap anywhere on the farm 3 times in a row, each time the beat circle in the top corner flashes.', done:'Three rivets, all straight.', taps:3 },
   { id:'e9b', page:9, name:'Fruit break', desc:'Shake a full fruit tree in the orchard.', done:'An apple bonked the traveler. Worth it.', ev:'shake', n:1 },
   { id:'e10a', page:10, name:'Cool the turbines', desc:'Swing Water from under 20% to over 80% and back, twice within 12 seconds.', done:'Hiss. Much better.', pump:2, dial:'water' },
   { id:'e10b', page:10, name:'Keep an eye on him', desc:'Press Follow to follow the traveler around.', done:'He noticed. He is being very normal about it.', ev:'follow', n:1 },
@@ -773,7 +792,7 @@ const TEAM = [
   { id:'t_gift', name:'Housewarming gifts', desc:'Send each other a gift from Settings.', ev:'gift' },
   { id:'t_match', name:'Same song', desc:'Set all four of your dials within 15% of your friend’s and hold for 3 seconds. Talk it over first.', hold:3, test: L => { const f = coop.friend && coop.friend.lv; return !!f && ALL4.every((k, i) => Math.abs(L[k] - f[i]) <= .15); } },
   { id:'t_visit', name:'Pop round for tea', desc:'Each of you walk over and visit the other town once.', ev:'visit' },
-  { id:'t_beat', name:'Two drummers', desc:'Each of you tap the farm 4 times in a row on the beat.', taps:4 },
+  { id:'t_beat', name:'Two drummers', desc:'Each of you tap anywhere on the farm 4 times in a row, each time the beat circle in the top corner flashes.', taps:4 },
   { id:'t_build', name:'Twin projects', desc:'Each of you build something new in your own town.', ev:'build' },
   { id:'t_night', name:'Night owls', desc:'Each of you press Night, then bring all four dials under 25% and hold for 3 seconds.', hold:3, test: L => night > .6 && ALL4.every(k => L[k] <= .25) },
 ];
@@ -1207,7 +1226,16 @@ function paintTile0(gx, gy, sx, sy, t){
     line([sx - 11, sy + 4], [sx + 7, sy + 13], '#c9c3b8'); line([sx - 7, sy + 2], [sx + 11, sy + 11], '#c9c3b8');
     return;
   }
+  if (t === 'v'){
+    diamond(sx, sy, '#3a2e24'); X.fillStyle = '#120c08'; for (let r = 3; r < 10; r++){ const hw = ((r < 6 ? r : 11 - r) * 2 + 2) * .55; X.fillRect(sx - hw, sy + r, hw * 2, 1); }
+    for (let k = 0; k < 4; k++){ const p = dpoint(sx, sy, h2(gx * 5 + k, gy * 7), h2(gx + 9, gy * 3 + k)); px(p[0], p[1], '#5a4a3a'); }
+    return;
+  }
   if (t === 'p') { base = PAL.path[0]; specks = [PAL.path[1], PAL.path[2]]; }
+  else if (t === 'M' || t === 'V') { base = t === 'V' ? '#4e4440' : '#6f685e'; specks = ['#857d70', '#575148']; }
+  else if (t === 'q') { base = '#8a857c'; specks = ['#a7a196', '#6a655c']; }
+  else if (t === 'c') { base = '#9a7f58'; specks = ['#b39a6e', '#7a6242']; }
+  else if (t === 'K') { base = '#6a6470'; specks = ['#857f8a', '#4e4954']; }
   else if (t === 'F') { base = PAL.forest[0]; specks = [PAL.forest[1], PAL.forest[2]]; }
   else if (t === 'b') { base = PAL.brush; specks = [PAL.grass[1], '#2f5a28']; }
   else if (t === 'C') { base = PAL.grass[0]; specks = [PAL.grass[2], '#8a7a48']; }
@@ -1309,7 +1337,7 @@ function buildObjects(){
   if (U.ironbridge) objects.push({ k: IBRIDGE[0] + IBRIDGE[1] + .6, type:'ibridge', gx: IBRIDGE[0], gy: IBRIDGE[1] });
   for (const f of FINDS) if (!state.finds[f.id] && inMap(f.gx, f.gy) && grid[f.gy][f.gx] === '.') objects.push({ k: f.gx + f.gy + .3, type:'find', f });
   { const cs = compassSpot(); if (cs){ objects.push({ k: cs[0] + cs[1] + .3, type:'compass', gx: cs[0], gy: cs[1] }); if (!state.told.cmpGlint){ state.told.cmpGlint = true; save(); setTimeout(() => toast('Something small and brassy glints in the grass near the farmhouse.'), 2500); } } }
-  for (const f of FINDS) if (f.big && state.finds[f.id] && inMap(f.gx, f.gy) && grid[f.gy][f.gx] === '.') objects.push({ k: f.gx + f.gy + .3, type:'place', f });
+  for (const f of FINDS) if (f.big && state.finds[f.id] && inMap(f.gx, f.gy) && '.p'.includes(grid[f.gy][f.gx])) objects.push({ k: f.gx + f.gy + .3, type:'place', f });
   if (U.sheep){ objects.push({ k: PEN[0] + PEN[1] - .1, type:'fence', back: true }); objects.push({ k: PEN[2] + PEN[3] - .9, type:'fence', back: false }); }
   objects.push({ k: 5.5, type:'cottage' });
   for (const [gx, gy] of backTiles(0, backD())){
@@ -1473,6 +1501,48 @@ function junk(o){
   else if (o.kind === 'rubble'){ rect(x - 4, y - 2, 4, 2, '#8a8478'); rect(x, y - 3, 3, 3, '#a39c8e'); rect(x + 2, y - 1, 3, 1, '#6e695f'); px(x - 2, y - 3, '#b8b0a0'); }
   else if (o.kind === 'planks'){ line([x - 5, y - 1], [x + 3, y - 4], '#7a5a3a'); line([x - 4, y], [x + 5, y - 3], '#8e6c46'); px(x + 1, y - 3, '#3a3a3a'); }
   else { rect(x - 2, y - 6, 5, 6, '#6e4a2c'); rect(x - 2, y - 5, 5, 1, '#4a4a4a'); rect(x - 2, y - 2, 5, 1, '#4a4a4a'); rect(x - 1, y - 7, 3, 1, '#5a3a22'); }
+}
+function lmPeak(o){
+  const [cx, cy] = ctr(o.gx, o.gy), x = Math.round(cx), y = Math.round(cy) + 4, h = 16 + (o.seed * 14 | 0), w = 13;
+  poly([[x - w, y], [x, y + 3], [x, y - h]], '#7d7466'); poly([[x, y + 3], [x + w, y], [x, y - h]], '#5e574e');
+  line([x - 4, y - h * .45], [x - 1, y - h * .3], '#5e574e'); line([x + 3, y - h * .6], [x + 6, y - h * .35], '#4c463f');
+  if (o.hi){ poly([[x - 5, y - h + 6], [x, y - h + 7], [x, y - h]], '#eef0f2'); poly([[x, y - h + 7], [x + 5, y - h + 6], [x, y - h]], '#c9ced6'); }
+}
+function lmVolcano(o){
+  const [cx, cy] = ctr(o.gx, o.gy), x = Math.round(cx), y = Math.round(cy) + 4, h = 26;
+  poly([[x - 16, y], [x, y + 4], [x + 2, y - h], [x - 4, y - h]], '#5a4a44'); poly([[x, y + 4], [x + 16, y], [x + 4, y - h], [x + 2, y - h]], '#3e3430');
+  rect(x - 4, y - h - 1, 8, 2, '#2a201c'); const f = (T * 3 | 0) % 2; rect(x - 3, y - h - 1, 6, 1, f ? '#ff7a2a' : '#ffb04a');
+  line([x - 1, y - h + 1], [x - 4, y - h + 9], '#e0502a'); line([x + 1, y - h + 1], [x + 3, y - h + 7], '#c0401e');
+  glow(x, y - h, 10 + night * 10, `rgba(255,120,40,${.18 + night * .35})`);
+  if (Math.random() < .04) spawn({ kind:'smoke', x: x + rnd(-2, 2), y: y - h - 2, vx: rnd(1, 4), vy: rnd(-10, -6), life: 3, max: 3 });
+}
+function lmQuarry(o){
+  const [cx, cy] = ctr(o.gx, o.gy), x = Math.round(cx), y = Math.round(cy);
+  rect(x - 7, y - 2, 14, 4, '#5e5a52'); rect(x - 6, y - 1, 12, 2, '#3e3a34');
+  for (let i = 0; i < 3; i++){ const bx = x - 8 + i * 6 + (o.seed * 3 | 0), by = y - 6 - (i % 2) * 2; rect(bx, by, 4, 3, '#b0aa9e'); rect(bx, by, 4, 1, '#d0cabe'); rect(bx + 3, by + 1, 1, 2, '#8a857c'); }
+  rect(x + 6, y - 14, 1, 12, '#6b4a30'); rect(x + 2, y - 14, 6, 1, '#6b4a30'); rect(x + 2, y - 13, 1, 4, '#3a3a3a');
+}
+function lmCamp(o){
+  const [cx, cy] = ctr(o.gx, o.gy), x = Math.round(cx), y = Math.round(cy) + 2;
+  for (const [dx, dy, c1, c2] of [[-12, -3, '#7a3a2a', '#5a2a1e'], [10, -5, '#5a4a6a', '#463a54'], [-2, -9, '#6a5a3a', '#4e4228']]){
+    const tx = x + dx, ty = y + dy; poly([[tx - 6, ty], [tx, ty - 8], [tx, ty + 1]], c1); poly([[tx, ty + 1], [tx, ty - 8], [tx + 6, ty]], c2); rect(tx - 1, ty - 3, 2, 3, '#1a1410');
+  }
+  rect(x - 3, y + 3, 6, 2, '#4a3220'); const f = Math.sin(T * 9 + o.seed * 6) > 0;
+  px(x - 1, y + 1, '#ff9a2a'); px(x, y + 2 - (f ? 1 : 0), '#ffd24a'); px(x + 1, y + 1, '#ff6a1a');
+  glow(x, y + 1, 8 + night * 14, `rgba(255,150,50,${.12 + night * .45})`);
+  if (Math.random() < .03) spawn({ kind:'smoke', x: x + rnd(-1, 1), y: y - 2, vx: rnd(1, 3), vy: rnd(-9, -5), life: 2.4, max: 2.4 });
+}
+function lmCathedral(o){
+  const [cx, cy] = ctr(o.gx + .5, o.gy + .5), x = Math.round(cx), y = Math.round(cy) + 4;
+  poly([[x - 22, y], [x, y + 11], [x + 22, y], [x, y - 11]], 'rgba(8,10,20,.3)');
+  isoBox(x, y, 18, 9, 22, '#4a4452', '#36313e');
+  poly([[x - 20, y - 21], [x - 2, y - 12], [x + 4, y - 36], [x - 14, y - 45]], '#2a2530'); poly([[x - 2, y - 12], [x + 20, y - 23], [x + 14, y - 47], [x + 4, y - 36]], '#201c26');
+  const sx = x + 8, sy = y - 30; rect(sx - 3, sy - 26, 6, 26, '#3e3846'); rect(sx + 1, sy - 26, 2, 26, '#2e2934'); poly([[sx - 4, sy - 26], [sx + 4, sy - 26], [sx, sy - 40]], '#2a2530'); px(sx, sy - 42, '#d8b04a');
+  const lit = night > .25 || (typeof cult !== 'undefined' && cult.on), wc = lit ? '#b070e0' : '#2a2034';
+  for (const [wx2, wy2] of [[-12, -14], [-6, -11], [6, -15], [12, -18]]){ rect(x + wx2, y + wy2, 2, 5, wc); px(x + wx2, y + wy2 - 1, wc); }
+  rect(x - 14, y - 26, 5, 5, wc); px(x - 12, y - 24, lit ? '#f0d8ff' : '#3a2e44');
+  if (lit) glow(x - 4, y - 16, 20 + night * 10, `rgba(170,90,230,${.12 + night * .3})`);
+  rect(x - 3, y - 6, 4, 7, '#1a1420');
 }
 function lily(gx, gy){
   const [sx, sy] = isoP(gx, gy), p = dpoint(sx, sy, .3 + h2(gx, gy*3) * .4, .25 + h2(gy, gx) * .5);
@@ -2476,6 +2546,11 @@ function drawOne(o, sway, mus, fx, nat){
     else if (o.type === 'flowers') flowers(o.gx, o.gy, mus, pulse);
     else if (o.type === 'brush') brush(o.gx, o.gy, nat);
     else if (o.type === 'lily') lily(o.gx, o.gy);
+    else if (o.type === 'peak') lmPeak(o);
+    else if (o.type === 'volcano') lmVolcano(o);
+    else if (o.type === 'quarry') lmQuarry(o);
+    else if (o.type === 'camp') lmCamp(o);
+    else if (o.type === 'cathedral') lmCathedral(o);
     else if (o.type === 'cottage') cottage(night);
     else if (o.type === 'lantern') lanternPost(o.gx, o.gy, lampOn(o.gx, o.gy) ? night : 0);
     else if (o.type === 'mill') mill(o.gx, o.gy);
@@ -2763,7 +2838,9 @@ function loopSrc(bf){ const s = A.ctx.createBufferSource(); s.buffer = bf; s.loo
 function startAudio(){
   if (A){ if (A.ctx.state !== 'running') A.ctx.resume(); return; }
   const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e){} // plays through the iPhone's silent switch
   const c = new Ctx();
+  try { c.onstatechange = () => { if (A && c.state !== 'running' && !document.hidden) A.slept = true; }; } catch (e){}
   A = { ctx: c, beats: [], grid: [], hits: [], ch: {}, step: 0, next: c.currentTime + .15, motif: null };
   const master = c.createGain(); master.gain.value = state.all ? .9 * mVol() : 0; A.master = master;
   const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3;
@@ -4207,14 +4284,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 8.2 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 8.4 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 8.2, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 8.4, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -4816,6 +4893,7 @@ function decoUI(){
 function decoDone(){ decoMode = null; decoUI(); }
 // open grass for a small build: anywhere on your land that nothing else is using
 function decoFree(gx, gy){
+  if (FINDS.some(f => f.gx === gx && f.gy === gy && state.finds[f.id])) return false;
   if (!(gx >= 0 && gy >= 0 && gx < NX && gy < NY)) return landOpen(gx, gy) && !(state.deco && state.deco[gx + ',' + gy]);
   const k = gx + ',' + gy; if (blocked.has(k) || (state.deco && state.deco[k]) || !FARM_GROUND.includes(grid[gy][gx])) return false;
   for (const id in SITES) if (state.upgrades[id] || state.queued.includes(id)) for (const [x, y] of SITES[id].concat(EXTRA_BLOCK[id] || [])) if (x === gx && y === gy) return false;
@@ -5550,7 +5628,7 @@ cv.addEventListener('pointermove', e => {
     zoomAt({ clientX: mx, clientY: my }, pinch.z * d / pinch.d / cam.z); return;
   }
   if (drag && drag.id === e.pointerId){
-    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6){ drag.moved = true; cv.classList.add('drag'); cam.follow = null; setFollowBtn(); }
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > (e.pointerType === 'touch' ? 12 : 6)){ drag.moved = true; cv.classList.add('drag'); cam.follow = null; setFollowBtn(); }
     if (drag.paint && decoMode){ const q = toBuf(e), [gx, gy] = pick(q.bx, q.by), k = gx + ',' + gy; if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6){ drag.moved = true; if (drag.last === '') decoPaint(...pick(...Object.values(toBuf({ clientX: drag.x, clientY: drag.y })).slice(0, 2))); } if (drag.moved && k !== drag.last){ drag.last = k; decoPaint(gx, gy); } return; }
     if (drag.moved && drag.fsite && fplace){ const q = toBuf(e), [gx, gy] = pick(q.bx, q.by + 6); if (gx !== fplace.gx || gy !== fplace.gy) fplaceSet(gx, gy); }
     else if (drag.moved && drag.site && placing){ const q = toBuf(e), [gx, gy] = pick(q.bx, q.by + 6); if (gx !== placing.dx + SITES0[placing.id][0][0] || gy !== placing.dy + SITES0[placing.id][0][1]) placeSet(gx, gy); }
@@ -5600,7 +5678,7 @@ if (state.introSeen){
   row('Curiosities', `${Object.keys(state.finds || {}).length} of ${FINDS.length}`);
 }
 // a new version on the site: offer a reload, with the farm saved first
-const GAME_VER = 'Version 8.2'.replace('Version ', '');
+const GAME_VER = 'Version 8.4'.replace('Version ', '');
 let verSeen = '';
 function verCheck(){
   if (typeof fetch !== 'function' || !/^https?:/.test(location.protocol)) return;
@@ -6162,8 +6240,34 @@ function coopLeave(){
    Every farm sits in one world. World tiles count from the host farm's corner; a guest's farm lies
    a long way east or south (coop.wg). Each player keeps the wild land they opened in their own save
    (state.wild, in their own farm's tiles: 1 seen, 2 cut). A friend's opened land arrives as world tiles. */
+// 8.3 landmarks out in the wild: a big river, mountains with the odd volcano, ravines, quarries,
+// bandit camps and the cult's old cathedral. Kept clear of both farms so you can always walk out.
+function lmCell(wx, wy, sz, salt, p){
+  const cx = Math.floor((wx + 600) / sz), cy = Math.floor((wy + 600) / sz);
+  if (h2(cx * 31 + salt, cy * 17 + salt) >= p) return null;
+  return [cx * sz + 5 + (h2(cx + salt, cy * 3 + 1) * (sz - 10) | 0) - 600, cy * sz + 5 + (h2(cx * 5 + 2, cy + salt) * (sz - 10) | 0) - 600];
+}
+function lmClear(wx, wy){
+  if (wx > -8 && wy > -8 && wx < 44 && wy < 44) return true;
+  const g = coop.wg; if (g && Number.isFinite(g.x) && wx > g.x - 8 && wy > g.y - 8 && wx < g.x + 44 && wy < g.y + 44) return true;
+  return !!(WORLD.postW && Math.abs(wx - WORLD.postW[0]) <= 4 && Math.abs(wy - WORLD.postW[1]) <= 4);
+}
+function landmark(wx, wy){
+  if (lmClear(wx, wy)) return null;
+  const X0 = wx + 600, Y0 = wy + 600;
+  const kc = lmCell(wx, wy, 72, 7, .55); if (kc){ const dx = wx - kc[0], dy = wy - kc[1]; if (dx >= 0 && dy >= 0 && dx < 2 && dy < 2) return 'K'; if (dx >= -2 && dy >= -2 && dx < 4 && dy < 4) return 'c'; }
+  const cc = lmCell(wx, wy, 26, 3, .32); if (cc){ const d = Math.max(Math.abs(wx - cc[0]), Math.abs(wy - cc[1])); if (d <= 2) return 'c'; }
+  const riv = Math.abs(vnoise(X0, Y0, 30, 3131) - .5); if (riv < .022) return 'w';
+  const m = vnoise(X0, Y0, 15, 5151) * .75 + vnoise(X0, Y0, 5, 5353) * .25;
+  if (m > .73){ if (m > .81 && h2(Math.floor(X0 / 44), Math.floor(Y0 / 44) + 9) < .16 && h2(X0, Y0 + 77) < .25) return 'V'; return 'M'; }
+  if (m > .64 && h2(X0 * 3 + 1, Y0 * 5) < .05) return 'q';
+  if (Math.abs(vnoise(X0, Y0, 20, 8282) - .5) < .014 && vnoise(X0, Y0, 34, 919) > .58) return 'v';
+  return null;
+}
+const LM_WALK = 'c';
 function wildGen(wx, wy){
-  if (WORLD.roads.has(wkey(wx, wy))) return 'p';
+  if (WORLD.roads.has(wkey(wx, wy))){ const l = landmark(wx, wy); return l === 'w' || l === 'v' ? 'B' : 'p'; }
+  { const l = landmark(wx, wy); if (l) return l; }
   if (WORLD.postW && Math.abs(wx - WORLD.postW[0]) <= 1 && Math.abs(wy - WORLD.postW[1]) <= 1) return '.';
   const X0 = wx + 600, Y0 = wy + 600, lake = vnoise(X0, Y0, 8, 977), wood = vnoise(X0, Y0, 9, 401) * .7 + vnoise(X0, Y0, 4, 433) * .3, r = h2(X0 * 13 + 5, Y0 * 7 + 3);
   if (lake > .8) return 'o';
@@ -6202,7 +6306,7 @@ function wideWalk(gx, gy){
     return !!V.grid[y] && WALK_OK.includes(V.grid[y][x]) && !V.blocked.has(x + ',' + y);
   }
   const dc = landDeco(gx, gy); if (dc) return '.fpsRB'.includes(dc);
-  const w = wildTile(gx, gy); if (w) return '.fpBR'.includes(w);
+  const w = wildTile(gx, gy); if (w) return '.fpBRc'.includes(w);
   return backOpen(gx, gy);
 }
 function worldRect(){
@@ -6394,7 +6498,7 @@ function worldTick(dt){
       w.t += dt; const [x, y] = ctr(w.gx - .5, w.gy - .5); w.x = x; w.y = y; w.k = w.gx + w.gy - 1; w.step = d > .05 && Math.floor(w.t * 5) % 2 === 0;
     }
   });
-  fellTick(dt); roadTick();
+  fellTick(dt); roadTick(); lmTick();
   if (coopWorld() && trav.on && !trav.inside && !coop.awaitHi){
     const fx = Math.floor(trav.gx), fy = Math.floor(trav.gy), inO = inOther(fx, fy);
     if (!inO) coop.lastOut = [trav.gx, trav.gy];
@@ -6464,6 +6568,19 @@ function wildIn(list, all){
 }
 // following a cart road opens the land just ahead of you
 let roadAt = 0;
+// rare chanting from the cathedral at night, and a word the first time you see each kind of landmark
+let lmAt = 0, chantAt = 0;
+function lmTick(){
+  if (T < lmAt || !trav.on || SWAP) return; lmAt = T + 1.5;
+  const [tx, ty] = tileOf(trav); let near = null; const seen = {};
+  for (const o of objects){ if (!LM_TOLD[o.type]) continue; const d = Math.hypot(o.gx - tx, o.gy - ty); if (d < 14) seen[o.type] = true; if (o.type === 'cathedral' && d < 20) near = o; }
+  for (const k in seen) if (!(state.told || {})['lm_' + k]){ state.told = state.told || {}; state.told['lm_' + k] = true; save(); toast(LM_TOLD[k]); break; }
+  if (near && night > .45 && T > chantAt && Math.random() < .06){ chantAt = T + 60;
+    if (A) try { const t = A.ctx.currentTime + .05, g = A.ctx.createGain(); g.connect(A.ch.effects.g); env(g, t, .06 * mVol(), 1.2, 5); for (const f of [110, 164.8, 220.5]) osc('sine', f, t, 6.5, g); } catch (e){}
+    if (!nudged.chant){ nudged.chant = true; toast('Low chanting drifts over from the old cathedral.'); }
+  }
+}
+const LM_TOLD = { peak:'Mountains ahead. Nobody is climbing those, so find a way around.', volcano:'A volcano, smoking away. Best admired from here.', quarry:'An old stone quarry, cut into the hillside.', camp:'A bandit camp. Their fire burns all night, so watch yourself out here.', cathedral:'The cult’s old cathedral. Its windows glow at night.' };
 function roadTick(){
   if (!WORLD.roads.size || !trav.on || T < roadAt) return; roadAt = T + .5;
   const a = adOrigin(), wx = Math.floor(trav.gx) + a[0], wy = Math.floor(trav.gy) + a[1];
@@ -6486,6 +6603,11 @@ function worldObjects(){
     else if (t === 'f') objects.push({ k, type:'flowers', gx: lx, gy: ly });
     else if (t === 'b') objects.push({ k, type:'brush', gx: lx, gy: ly });
     else if (t === 'o' && h2(wx, wy) < .5) objects.push({ k: k - .5, type:'lily', gx: lx, gy: ly });
+    else if (t === 'M') objects.push({ k, type:'peak', gx: lx, gy: ly, seed: h2(wx * 5 + 600, wy + 3), hi: vnoise(wx + 600, wy + 600, 15, 5151) > .78 });
+    else if (t === 'V') objects.push({ k, type:'volcano', gx: lx, gy: ly, seed: h2(wx, wy) });
+    else if (t === 'q') objects.push({ k, type:'quarry', gx: lx, gy: ly, seed: h2(wx * 3, wy * 7) });
+    else if (t === 'K' && wildTile(lx - 1, ly) !== 'K' && wildTile(lx, ly - 1) !== 'K') objects.push({ k: k + 1.5, type:'cathedral', gx: lx, gy: ly });
+    else if (t === 'c'){ const cc = lmCell(wx, wy, 26, 3, .32); if (cc && cc[0] === wx && cc[1] === wy) objects.push({ k, type:'camp', gx: lx, gy: ly, seed: h2(wx, wy * 3) }); }
   };
   if (allSeen()){ const R = worldRect(); for (let y = R[1]; y < R[3]; y++) for (let x = R[0]; x < R[2]; x++) if (x < 0 || y < 0 || x >= NX || y >= NY) add(x, y); }
   else for (const k of WORLD.seen.keys()){ const i = k.indexOf(','); add(+k.slice(0, i) - a[0], +k.slice(i + 1) - a[1]); }
@@ -6680,6 +6802,29 @@ function pulseTick(){
     pulse = lastB < 0 ? 0 : Math.exp(-(now - lastB) * 3.2);
   } else pulse = Math.exp(-(T % (SPB * 2)) * 3.2);
   const po = (0.15 + 0.85 * pulse * (A && state.all ? 1 : .4)).toFixed(2); pulseLamp.style.opacity = po; pulseHud.style.opacity = po;
+  coachTick();
+}
+// 8.4 the beat coach: while a tap-on-the-beat goal waits, a circle in the top corner flashes on every beat that counts
+const coachEl = document.getElementById('beatCoach'), coachT = document.getElementById('beatCoachT'); let coachGoal = 0, coachAt = -1, coachTxt = '';
+function coachTick(){
+  if (!coachEl) return;
+  if (T > coachAt){ coachAt = T + .5; const m = me();
+    const w = [...BEATS.filter(x => x.taps && !m.beats[x.id] && x.page <= m.page).map(x => x.taps), ...ERRANDS.filter(e => e.taps && e.page <= m.page && m.errands && m.errands[e.id] !== true).map(e => e.taps)];
+    const st = document.getElementById('start'); coachGoal = w.length && !intro && (!st || st.hidden) ? Math.min(...w) : 0; }
+  const show = coachGoal > 0 && !V3.on; if (coachEl.hidden === show) coachEl.hidden = !show; if (!show) return;
+  let txt, hit = false;
+  if (decoMode || placing || fplace) txt = 'Close the build tool first, then tap on the flash';
+  else if (!A || !state.all || A.slept) txt = 'Tap the farm to wake the music';
+  else if (state.levels.music < .15) txt = 'Turn Music above 15% for the beat';
+  else {
+    const now = A.ctx.currentTime - latency(); let d = 9;
+    for (const bt of A.beats) for (const g of [bt, bt + SPB]) if (g <= now && now - g < d) d = now - g;
+    hit = d < .22;
+    const n = (now - rhy.last - rhy.off) > SPB * 2.6 ? 0 : Math.min(rhy.n, coachGoal);
+    txt = n >= coachGoal ? `Got it! <b>${n} of ${coachGoal}</b>` : n ? `Nice! <b>${n} of ${coachGoal}</b>, keep tapping on the flash` : `Tap the farm on the flash: <b>${coachGoal} in a row</b>`;
+  }
+  if (txt !== coachTxt){ coachTxt = txt; coachT.innerHTML = txt; }
+  coachEl.classList.toggle('hit', hit);
 }
 let glitched = 0;
 function glitch(where, e){ glitched++; if (glitched === 1){ console.error(where, e); toast('Something glitched (' + where + ': ' + (e && e.message || e) + '). The farm kept going. Tell Claude what this says.'); } }
@@ -7118,7 +7263,7 @@ function v3actors(){
   const [px, pz] = v3where(), away = Math.hypot(trav.gx - px / S3, trav.gy - pz / S3) > .8;
   if (trav.on && !trav.inside && away){ const s = v3sprite(trav, v3walkTex(trav, 'me'), PW, 1.8, PF); put(s, trav, trav.step ? .05 : 0); }
   for (const f of FINDS) if (!state.finds[f.id] && f.gx < NX && f.gy < NY && grid[f.gy][f.gx] === '.'){ const s = v3sprite('find' + f.id, v3findTex(), .6, .9, 1 / 12); s.position.set((f.gx + .5) * S3, .1 + Math.sin(T * 3) * .05, (f.gy + .5) * S3); }
-  for (const f of FINDS) if (f.big && state.finds[f.id] && f.gx < NX && f.gy < NY && grid[f.gy][f.gx] === '.'){ const key = 'pl' + f.id + (state.rebuilt[f.id] ? 'r' : ''), s = v3sprite(key, v3bake(key, 44, 56, () => { OX = 22; OY = 44; night = 0; placeSprite(Object.assign({}, f, { gx: 0, gy: 0 }), true); }), 44 * .1, 56 * .1, 6 / 56); s.position.set((f.gx + .5) * S3, 0, (f.gy + .5) * S3); }
+  for (const f of FINDS) if (f.big && state.finds[f.id] && f.gx < NX && f.gy < NY && '.p'.includes(grid[f.gy][f.gx])){ const key = 'pl' + f.id + (state.rebuilt[f.id] ? 'r' : ''), s = v3sprite(key, v3bake(key, 44, 56, () => { OX = 22; OY = 44; night = 0; placeSprite(Object.assign({}, f, { gx: 0, gy: 0 }), true); }), 44 * .1, 56 * .1, 6 / 56); s.position.set((f.gx + .5) * S3, 0, (f.gy + .5) * S3); }
   // land arrows and the friend's signpost, same spots as on the map
   if (canPick()) for (const d of pickDirs()){ const s = v3sprite('arrow' + d, X3.arrow, .9, .9), [gx, gy] = d === 'e' ? [NX - .2, NY * .5] : [NX * .5, NY - .2]; s.material.depthTest = false; s.renderOrder = 5; s.position.set(gx * S3, 1.1 + Math.sin(T * 4) * .15, gy * S3); }
   if (coop.met && !coop.visiting){ const s = v3sprite('sign', X3.sign, .9, 1.8); s.position.set((NX + .7) * S3, 0, Math.max(1, Math.floor(NY * .3)) * S3); }
@@ -7656,7 +7801,7 @@ function fogTile(lx, ly){
   let t = wildGen(wx, wy); if (v === 2 && (t === 'T' || t === 'b')) t = '.'; return t;
 }
 const fogZone = (gx, gy) => (gx >= NX || gy >= NY) && gx >= -1 && gy >= -1 && gx < 800 && gy < 800 && !inOther(gx, gy, true);
-function fogOK(gx, gy){ return !SWAP && !coop.visiting && !V3.room && fogZone(gx, gy) && '.fpBRb'.includes(fogTile(gx, gy)); }
+function fogOK(gx, gy){ return !SWAP && !coop.visiting && !V3.room && fogZone(gx, gy) && '.fpBRbc'.includes(fogTile(gx, gy)); }
 function fogStart(){
   FOG.on = true; FOG.at = ''; FOG.last = ''; FOG.hits = 0; FOG.next = T + rnd(4, 7); FOG.foes = [];
   if (!nudged.fog){ nudged.fog = true; toast('Into the fog. You uncover the map as you walk, but bandits and beasts roam out here. ' + raidHow() + '.'); }
@@ -7690,7 +7835,7 @@ function v3fogSky(){
 function fogBuild(cx, cy){
   const T3 = V3.T3, X3 = V3.tex, G = v3group('fog'), R = 11;
   G.userData.skip = true;
-  const lists = { grass:[], flowers:[], path:[], water:[], rail:[], floor:[] }, trees = [], bushes = [], deck = [];
+  const lists = { grass:[], flowers:[], path:[], water:[], rail:[], floor:[] }, trees = [], bushes = [], deck = [], rocks = [];
   for (let gy = cy - R; gy <= cy + R; gy++) for (let gx = cx - R; gx <= cx + R; gx++){
     if (gx >= 0 && gy >= 0 && gx < NX && gy < NY) continue;
     if ((gx - cx) * (gx - cx) + (gy - cy) * (gy - cy) > R * R) continue;
@@ -7705,8 +7850,13 @@ function fogBuild(cx, cy){
     else if (t === 'f') lists.flowers.push([gx, gy]);
     else if (t === 'p') lists.path.push([gx, gy]);
     else if (t === 'R') lists.rail.push([gx, gy]);
+    else if (t === 'M' || t === 'V' || t === 'q' || t === 'K'){ lists.floor.push([gx, gy]); rocks.push([gx, gy, h, t]); }
+    else if (t === 'v') lists.water.push([gx, gy]);
+    else if (t === 'c') lists.path.push([gx, gy]);
     else lists.grass.push([gx, gy]);
   }
+  if (rocks.length){ const rg = V3.rockGeo || (V3.rockGeo = new T3.ConeGeometry(S3 * .62, S3 * 1.4, 5)); rg.userData.keep = true;
+    G.add(v3inst(rg, V3.mats.fog_rock || (V3.mats.fog_rock = new T3.MeshLambertMaterial({ color: '#6f685e', flatShading: true })), rocks, (o, [gx, gy, h, t]) => { const s = t === 'q' ? .45 : t === 'K' ? 1.3 : .8 + h * .5; o.position.set((gx + .5) * S3, S3 * .7 * s, (gy + .5) * S3); o.rotation.set(0, h * 6.28, 0); o.scale.set(1, s, 1); })); }
   const plane = new T3.PlaneGeometry(S3, S3); plane.rotateX(-Math.PI / 2);
   for (const k in lists){
     if (!lists[k].length || !X3[k]) continue;
@@ -7945,9 +8095,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 8.2, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 8.4, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 8.2' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 8.4' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
@@ -8036,12 +8186,24 @@ document.getElementById('btnVRDir').addEventListener('click', vrPickDir);
 
 requestAnimationFrame(frame);
 function audioSleep(){ if (!A) return; const c = A.ctx; try { A.master.gain.cancelScheduledValues(c.currentTime); A.master.gain.setTargetAtTime(0, c.currentTime, .02); } catch (e){} setTimeout(() => { if (A && document.hidden) A.ctx.suspend(); }, 120); }
-function audioWake(){
-  if (!A || document.hidden) return; const c = A.ctx;
-  const go = () => { const now = c.currentTime; A.next = now + .12; A.grid.length = 0; A.beats.length = 0;
-    try { A.master.gain.cancelScheduledValues(now); A.master.gain.setValueAtTime(0, now); A.master.gain.setTargetAtTime(state.all ? .9 * mVol() : 0, now + .1, .3); } catch (e){} };
-  if (c.state !== 'running') c.resume().then(go, () => {}); else go();
+function audioRestore(){
+  if (!A) return; const c = A.ctx, now = c.currentTime; A.next = now + .12; A.grid.length = 0; A.beats.length = 0; A.slept = false;
+  try { A.master.gain.cancelScheduledValues(now); A.master.gain.setValueAtTime(0, now); A.master.gain.setTargetAtTime(state.all ? .9 * mVol() : 0, now + .1, .3); } catch (e){}
 }
+// iPhone Safari won't restart sound without a touch, so a failed wake waits for the next tap anywhere
+let audioAskAt = 0;
+function audioWake(){
+  if (!A || document.hidden) return; const c = A.ctx; A.slept = true;
+  const fail = () => { A.slept = true; if (T > audioAskAt){ audioAskAt = T + 20; toast('The music paused while you were away. Tap anywhere to bring it back.'); } };
+  if (c.state !== 'running'){ try { c.resume().then(() => { if (c.state === 'running') audioRestore(); else fail(); }, fail); } catch (e){ fail(); } setTimeout(() => { if (A && A.slept && !document.hidden) fail(); }, 900); }
+  else audioRestore();
+}
+function audioKick(){
+  if (!A || document.hidden || !(A.slept || A.ctx.state !== 'running')) return; const c = A.ctx;
+  if (c.state !== 'running'){ try { const r = c.resume(); if (r && r.then) r.then(() => { if (c.state === 'running') audioRestore(); }, () => {}); } catch (e){} }
+  else audioRestore();
+}
+for (const ev of ['pointerdown', 'touchend', 'keydown']) document.addEventListener(ev, audioKick, { capture: true, passive: true });
 document.addEventListener('visibilitychange', () => { if (document.hidden){ if (!PREFS.bg) audioSleep(); } else audioWake(); });
 window.addEventListener('pageshow', audioWake);
 try { navigator.mediaDevices && navigator.mediaDevices.addEventListener && navigator.mediaDevices.addEventListener('devicechange', () => { aWatch.stall = 0; audioWake(); }); } catch (e){}
