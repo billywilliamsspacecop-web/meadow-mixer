@@ -453,6 +453,36 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
 #commWheel .mid .em{font-size:18px}
 .cbub{position:fixed;z-index:56;left:0;top:0;transform:translate(-50%,-100%) scale(var(--cs,1));transform-origin:50% 100%;background:#fffaf0;color:#2b1a0a;border:2px solid #2b1a0a;border-radius:10px;padding:3px 8px;font:700 13px/1.25 var(--label);white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis;pointer-events:none;display:none;box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .cbub.fr{background:#e8f0ff}
+/* 9.4 the Journal on narrow panels: short chapter buttons, one-line chapter label, and the scroll cue gets its own strip */
+#journal{container-type:inline-size}
+#journal .cw{display:inline}#journal .cn{display:none}
+#journal .pages{position:relative}
+#journal .pages:has(.morecue){padding-bottom:20px}
+#journal .morecue{bottom:1px}
+#journal .page.more{-webkit-mask-image:none;mask-image:none}
+@container (max-width:470px){
+  #journal .cw{display:none}#journal .cn{display:inline}
+  #journal .pagehead{gap:6px}
+  #journal #pgNum{white-space:nowrap;font-size:9px;letter-spacing:.3px}
+  #journal #pgName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+  #journal .pgnav.chap{padding:0 7px;letter-spacing:.4px;font-size:10.5px}
+  #journal .pgnav.leafb{padding:0 8px;letter-spacing:.4px;font-size:10.5px}
+  #journal .leafnav span{white-space:nowrap;font-size:10px;letter-spacing:.2px}
+}
+/* 9.4 Adjust game interface: drag and resize the on-screen pieces */
+#layEdit{position:fixed;inset:0;z-index:90;background:rgba(10,6,2,.28);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#layEdit.drag .lebar{opacity:.3;pointer-events:none}
+@media (pointer:coarse){.leb button{min-height:42px;padding:8px 14px;font-size:14px}.leh span{font-size:12px;padding:3px 8px}}
+#layEdit[hidden]{display:none}
+.leh{position:fixed;border:2px dashed #ffd36b;background:rgba(255,211,107,.12);border-radius:6px;cursor:grab;touch-action:none;display:flex;align-items:flex-start;justify-content:center;box-sizing:border-box}
+.leh span{background:#2b1a0a;color:#ffd36b;font:700 11px/1.2 var(--label);padding:2px 6px;border-radius:0 0 4px 4px;white-space:nowrap;pointer-events:none}
+.leh.sel{border-style:solid;background:rgba(255,211,107,.26)}
+.lebar{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3000;background:rgba(40,26,12,.96);border:2px solid #c9a45a;border-radius:8px;color:#f3e7c6;padding:10px 12px;width:min(340px,calc(100% - 24px));text-align:center;font-size:13px;line-height:1.35;box-shadow:0 4px 0 #000;touch-action:none}
+.lebar b{display:block;font-family:var(--label);margin-bottom:4px;cursor:grab}
+.leb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.leb button{font:inherit;font-size:13px;background:#f8efd6;color:#2a1e08;border:2px solid #a8885a;border-radius:4px;padding:5px 9px}
+.leb button.go{background:#ffd36b;border-color:#2b1a0a}
+.leb button:disabled{opacity:.45}
 #chatBoard{position:fixed;left:10px;bottom:10px;width:270px;z-index:65;transform:scale(var(--cs,1));transform-origin:0 100%;background:rgba(40,26,12,.94);border:2px solid #c9a45a;border-radius:8px;color:#f3e7c6;font:13px/1.3 var(--label);padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 #chatBoard[hidden]{display:none}
 #chatBoard .chd{display:flex;align-items:center;gap:6px;margin-bottom:4px}
@@ -497,8 +527,8 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
     <button class="tmus" id="tMusic" type="button" aria-pressed="true">Music on</button>
-    <p class="tver">Version 9.3</p>
-    <div class="tnew" id="whatsNew"><b>New in Version 9.3</b><ul>
+    <p class="tver">Version 9.4</p>
+    <div class="tnew" id="whatsNew"><b>New in Version 9.4</b><ul><li>Screen layouts: phone upright, phone sideways, Fold or tablet, and computer. The game picks one from your screen shape, or choose it in Settings, Graphics.</li><li>Adjust game interface in Settings: drag the Radio, Journal, buttons, hint box and beat prompt where you like and make them bigger or smaller. On phones, drag with a finger or pinch with two. Each screen layout keeps its own, and Reset all puts them back.</li><li>Hints and beat prompts stack neatly instead of piling on top of the buttons, and the Journal fits narrow screens.</li></ul><b>Version 9&#46;3</b><ul>
       <li>Step in is tucked away for now, everywhere, while the farm itself gets the attention.</li>
     </ul><b>Version 9&#46;1</b><ul>
       <li>A scruffy stray dog turns up on the farm from page 2. Tap it and offer some grain, twice, and it becomes your farm dog.</li>
@@ -606,6 +636,8 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
       <li><div><b>Resolution</b><p>Lower it if the farm feels slow on this computer.</p></div><select class="setsel" id="pRes" aria-label="pRes"><option value="high">Sharp</option><option value="med">Balanced</option><option value="low">Fast</option></select></li>
       <li><div><b>Frame rate</b><p>Lower saves battery. Uncapped runs as fast as your screen refreshes.</p></div><select class="setsel" id="pFps" aria-label="pFps"><option value="24">24</option><option value="30">30</option><option value="60">60</option><option value="100">100</option><option value="0">Uncapped</option></select></li>
       <li><div><b>Menu size</b><p>Bigger or smaller Radio, Journal, Settings and buttons.</p></div><select class="setsel" id="pUi" aria-label="pUi"><option value="0.9">Small</option><option value="1">Normal</option><option value="1.15">Large</option><option value="1.3">Extra large</option></select></li>
+      <li><div><b>Screen layout</b><p id="pLayP">Picked from your screen shape.</p></div><select class="setsel" id="pLay" aria-label="Screen layout"><option value="auto">Auto</option><option value="phoneU">Phone upright</option><option value="phoneS">Phone sideways</option><option value="fold">Fold or tablet</option><option value="desk">Computer</option></select></li>
+      <li class="ingame"><div><b>Adjust game interface</b><p>Drag the Radio, Journal, buttons and hint boxes where you want them, and make them bigger or smaller. Each screen layout keeps its own.</p></div><button class="buy" id="pLayEdit" type="button">Adjust</button></li>
       <li><div><b>Full screen</b><p id="pFullP">Hide the browser bars. On iPhone, add it to your home screen instead.</p></div><button class="buy" id="pFull" type="button">Full screen</button></li>
       <li class="sethead"><b>Controls</b></li>
       <li><div><b>Zoom speed</b><p>How far the mouse wheel zooms each step.</p></div><select class="setsel" id="pZoom" aria-label="pZoom"><option value="0.6">Slow</option><option value="1">Normal</option><option value="1.6">Fast</option></select></li>
@@ -651,6 +683,7 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
   </nav>
 
   <div class="toast" id="toast" role="status" data-show="false"></div>
+  <div id="layEdit" hidden><div class="lebar" id="leBar"><b id="leGrab">Adjust game interface</b><span id="leTxt">Drag a box to move it. Tap one, then Smaller or Bigger.</span><div class="leb"><button type="button" id="leSm" disabled>Smaller</button><button type="button" id="leBg" disabled>Bigger</button><button type="button" id="leReset">Reset all</button><button type="button" id="leDone" class="go">Done</button></div></div></div>
   <div class="beatcoach" id="beatCoach" hidden><i></i><span id="beatCoachT">Tap the farm when this flashes</span></div>
   <div class="bldtip" id="bldTip" aria-hidden="true" data-show="false"></div>
   <div class="placebar" id="decoBar" hidden><span id="decoTxt"></span><div class="pbb"><button class="buy" type="button" id="decoOk">Done</button></div></div>
@@ -2914,7 +2947,8 @@ function placeOverlays(){
   app.style.setProperty('--ct', Math.round(w - 2 * (h.width + 12) >= 300 ? 96 : h.bottom + 8) + 'px');
   app.style.setProperty('--jt', Math.round(Math.max(92, h.bottom + 10)) + 'px');
 }
-function fitPanels(){
+function fitPanels(){ fitPanels0(); try { layApply(); layPrefsUI(); } catch (e){} }
+function fitPanels0(){
   // scale the side panels so they hug their edge and leave the farm the middle
   placeOverlays();
   if (lastMode !== 'side') return;
@@ -4495,14 +4529,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 9.3 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 9.4 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 9.3, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 9.4, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -4793,6 +4827,184 @@ function openPanel(which){
   try { if (V3.on && !V3.xr){ V3.popped = el.hidden ? null : which; v3hud(); } } catch (e){}
 }
 btnSettings.addEventListener('click', () => openPanel('settings'));
+/* ---------------- 9.4 layout: presets by screen shape, hint boxes that never overlap, Adjust game interface ---------------- */
+const LAY_K = 'meadow-mixer-layout', LAY_NAMES = { phoneU:'Phone upright', phoneS:'Phone sideways', fold:'Fold or tablet', desk:'Computer' }, LAY_HUD = { phoneU:1, phoneS:.85, fold:.9, desk:1 };
+const LAY = (() => { let v = null; try { v = JSON.parse(localStorage.getItem(LAY_K) || 'null'); } catch (e){} v = v && typeof v === 'object' ? v : {};
+  const out = { preset: ['auto', 'phoneU', 'phoneS', 'fold', 'desk'].includes(v.preset) ? v.preset : 'auto', spots: {} };
+  for (const k of Object.keys(LAY_NAMES)){ const S0 = v.spots && v.spots[k]; if (!S0 || typeof S0 !== 'object') continue; out.spots[k] = {};
+    for (const id in S0){ const p = S0[id]; if (p && (p.ax === 'l' || p.ax === 'r') && (p.ay === 't' || p.ay === 'b') && isFinite(p.dx) && isFinite(p.dy)) out.spots[k][id] = { ax: p.ax, ay: p.ay, dx: Math.max(0, Math.min(4000, +p.dx)), dy: Math.max(0, Math.min(4000, +p.dy)), s: Math.max(.6, Math.min(1.6, +p.s || 1)) }; } }
+  return out; })();
+let LAYED = null, layFT = 0;
+const layV3 = () => { try { return !!V3.on; } catch (e){ return false; } };
+function laySave(){ try { localStorage.setItem(LAY_K, JSON.stringify(LAY)); } catch (e){} }
+function layAuto(){
+  const w = app.clientWidth || innerWidth, h = app.clientHeight || innerHeight; let coarse = false; try { coarse = matchMedia('(pointer: coarse)').matches; } catch (e){}
+  if (w < 600 && h >= w) return 'phoneU';
+  if (h < 520 && w > h) return 'phoneS';
+  if (coarse || (w / Math.max(1, h) < 1.3 && w < 1300)) return 'fold';
+  return 'desk';
+}
+const layNow = () => LAY.preset === 'auto' ? layAuto() : LAY.preset;
+const laySpots = () => (LAYED ? LAYED.spots : LAY.spots[layNow()]) || {};
+const LAY_PIECES = [
+  { id:'brand', name:'Title', els: () => [document.querySelector('.hud .brand')], hud: true, org: '0 0' },
+  { id:'stats', name:'Grain and camera', els: () => [hudRightEl], hud: true, org: '100% 0' },
+  { id:'comm', name:'Comm wheel', els: () => { const b = document.getElementById('commBtn'); return [b && b.parentNode]; } },
+  { id:'radio', name:'Radio', els: () => [mixerEl], panel: true },
+  { id:'book', name:'Journal and Settings', els: () => [journalEl, settingsEl], panel: true },
+  { id:'dock', name:'Menu bar', els: () => [dockEl] },
+  { id:'beat', name:'Beat prompt', els: () => [coachEl], float: true },
+  { id:'hint', name:'Hint box', els: () => [toastEl], float: true }];
+const LAY_PROPS = ['position', 'left', 'top', 'right', 'bottom', 'transform', 'transformOrigin', 'margin'];
+function layClear(el){ if (!el || !el.dataset.lay) return; for (const k of LAY_PROPS) el.style[k] = ''; delete el.dataset.lay; }
+const layVis = el => { if (!el || el.hidden) return null; const r = el.getBoundingClientRect(); return r.width && r.height ? r : null; };
+function layFit(el, prop, want){ // put the edge named prop where it should be, whatever transforms or zoom the element carries
+  const st = el.style, edge = () => el.getBoundingClientRect()[prop];
+  st[prop] = '0px'; const a = edge(); st[prop] = '100px'; const b = edge(); let k = (b - a) / 100; if (!k) k = prop === 'left' || prop === 'top' ? 1 : -1;
+  st[prop] = ((want - a) / k).toFixed(1) + 'px';
+}
+function layPut(el, sp, base){
+  const A = app.getBoundingClientRect(), z = base * sp.s;
+  el.dataset.lay = '1'; el.style.margin = '0'; if (getComputedStyle(el).position === 'static') el.style.position = 'absolute';
+  el.style.transformOrigin = (sp.ax === 'l' ? '0' : '100%') + ' ' + (sp.ay === 't' ? '0' : '100%'); el.style.transform = Math.abs(z - 1) > .001 ? `scale(${z.toFixed(3)})` : 'none';
+  el.style[sp.ax === 'l' ? 'right' : 'left'] = 'auto'; el.style[sp.ay === 't' ? 'bottom' : 'top'] = 'auto';
+  let r = el.getBoundingClientRect(); const w = Math.min(r.width, A.width), h = Math.min(r.height, A.height);
+  const L = Math.max(A.left + 2, Math.min(A.right - w - 2, sp.ax === 'l' ? A.left + sp.dx : A.right - sp.dx - w)), T0 = Math.max(A.top + 2, Math.min(A.bottom - h - 2, sp.ay === 't' ? A.top + sp.dy : A.bottom - sp.dy - h));
+  if (sp.ax === 'l') layFit(el, 'left', L); else layFit(el, 'right', L + w);
+  if (sp.ay === 't') layFit(el, 'top', T0); else layFit(el, 'bottom', T0 + h);
+}
+function layApply(){
+  if (layV3()) return;
+  const sp = laySpots(), hz = LAY_HUD[layNow()] || 1;
+  let ps = 1; try { ps = lastMode === 'side' ? (parseFloat(getComputedStyle(app).getPropertyValue('--ps')) || 1) : 1; } catch (e){}
+  for (const P of LAY_PIECES){ if (P.float) continue;
+    for (const el of P.els()){ if (!el) continue;
+      if (el === settingsEl && el.classList.contains('fromtitle')){ layClear(el); continue; }
+      const s1 = sp[P.id];
+      if (s1 && !el.hidden){ layPut(el, s1, P.hud ? hz : P.panel ? ps : 1); continue; }
+      if (s1) continue; // hidden: placed when it opens
+      layClear(el);
+      if (P.hud && hz !== 1){ el.dataset.lay = '1'; el.style.transformOrigin = P.org; el.style.transform = `scale(${hz})`; }
+    } }
+  layFloats();
+}
+function layObstacles(){
+  const L = [], add = el => { const r = layVis(el); if (r) L.push(r); };
+  add(document.querySelector('.hud .brand'));
+  if (hudRightEl) for (const c of hudRightEl.children) if (!c.hidden && getComputedStyle(c).display !== 'none' && (!c.classList.contains('zoom') || c.querySelector('button:not([hidden])'))) add(c);
+  for (const e of [mixerEl, journalEl, settingsEl, dockEl]) if (!(e === settingsEl && e.classList.contains('fromtitle'))) add(e);
+  return L;
+}
+const layHit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+function layFloat(el, pref, obs, maxW){ // place a hint or prompt in the first free spot near where it wants to be
+  const A = app.getBoundingClientRect(); el.style.transform = 'none'; el.style.right = 'auto'; el.style.bottom = 'auto'; el.dataset.lay = '1';
+  const ys = [...new Set([pref.y, ...obs.map(o => o.bottom + 6)].filter(y => y >= pref.y - .5).map(y => Math.round(y)))].sort((a, b) => a - b);
+  const widths = [...new Set([maxW, Math.min(maxW, 340), Math.min(maxW, 250)])];
+  let best = null;
+  out: for (const y of ys) for (const mw of widths){
+    el.style.maxWidth = mw + 'px'; const r0 = el.getBoundingClientRect(), w = r0.width, h = r0.height; if (y + h > A.bottom - 6) continue;
+    for (const cx of [pref.x, A.left + A.width / 2, A.left + 12 + w / 2, A.right - 12 - w / 2]){
+      const lx = Math.max(A.left + 6, Math.min(A.right - 6 - w, cx - w / 2)), R0 = { left: lx, right: lx + w, top: y, bottom: y + h };
+      if (!obs.some(o => layHit(R0, o))){ best = { x: lx, y, mw }; break out; }
+    }
+  }
+  if (!best){ el.style.maxWidth = maxW + 'px'; const w = el.getBoundingClientRect().width; best = { x: Math.max(A.left + 6, Math.min(A.right - 6 - w, pref.x - w / 2)), y: pref.y, mw: maxW }; }
+  el.style.maxWidth = best.mw + 'px'; layFit(el, 'left', best.x); layFit(el, 'top', best.y);
+  const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+}
+function layFloats(){
+  if (layV3()) return;
+  const A = app.getBoundingClientRect(); if (!A.width) return;
+  const sp = laySpots(), obs = layObstacles(), maxW = Math.min(560, A.width - 24);
+  const pref = (id, el, dx, dy) => { const s1 = sp[id]; if (!s1) return { x: A.left + A.width / 2, y: A.top + dy }; const r = el.getBoundingClientRect(); return { x: s1.ax === 'l' ? A.left + s1.dx + r.width / 2 : A.right - s1.dx - r.width / 2, y: s1.ay === 't' ? A.top + s1.dy : A.bottom - s1.dy - r.height }; };
+  if (coachEl && !coachEl.hidden){ const s1 = sp.beat; coachEl.style.transformOrigin = '50% 0'; obs.push(layFloat(coachEl, pref('beat', coachEl, 0, 54), obs, maxW)); if (s1 && s1.s !== 1) coachEl.style.transform = `scale(${s1.s})`; }
+  const rp = document.getElementById('raidPop'); if (rp && !rp.hidden) obs.push(layFloat(rp, { x: A.left + A.width / 2, y: A.top + 96 }, obs, maxW));
+  if (toastEl){ const s1 = sp.hint; toastEl.style.transformOrigin = '50% 0'; layFloat(toastEl, pref('hint', toastEl, 0, 58), obs, maxW); if (s1 && s1.s !== 1) toastEl.style.transform = `scale(${s1.s})`; }
+}
+/* the editor: every piece gets a dashed box to drag, the bar has Smaller, Bigger, Reset all and Done */
+const layEl = document.getElementById('layEdit'), leTxt = document.getElementById('leTxt');
+function layOpen(){
+  if (LAYED || intro) return;
+  const keep = { mixer: mixerEl.hidden, journal: journalEl.hidden, settings: settingsEl.hidden, comm: commEl.btn ? commEl.btn.hidden : true, coach: coachEl.hidden, coachH: coachT.innerHTML, toast: toastEl.textContent, show: toastEl.dataset.show };
+  LAYED = { preset: layNow(), spots: JSON.parse(JSON.stringify(LAY.spots[layNow()] || {})), keep, sel: null, boxes: {} };
+  settingsEl.hidden = true; mixerEl.hidden = false; journalEl.hidden = false; if (commEl.btn) commEl.btn.hidden = false;
+  coachEl.hidden = false; coachT.innerHTML = 'Beat prompts show up here'; toastEl.textContent = 'Hints and news show up here'; toastEl.dataset.show = 'true';
+  syncPressed(); resize(); layEl.hidden = false;
+  leTxt.textContent = `Layout for ${LAY_NAMES[LAYED.preset]}. Drag a box to move it. Tap one, then Smaller or Bigger${matchMedia('(pointer:coarse)').matches ? ', or pinch it with two fingers' : ''}.`;
+  layBoxes(); layBtns();
+}
+function layClose(save){
+  const E = LAYED; if (!E) return;
+  if (save){ if (Object.keys(E.spots).length) LAY.spots[E.preset] = E.spots; else delete LAY.spots[E.preset]; laySave(); }
+  LAYED = null; layEl.hidden = true; for (const k in E.boxes) E.boxes[k].remove();
+  const k0 = E.keep; mixerEl.hidden = k0.mixer; journalEl.hidden = k0.journal; settingsEl.hidden = k0.settings; if (commEl.btn) commEl.btn.hidden = k0.comm;
+  coachEl.hidden = k0.coach; coachT.innerHTML = k0.coachH; coachTxt = ''; toastEl.textContent = k0.toast; toastEl.dataset.show = k0.show;
+  syncPressed(); resize(); toast(save ? 'Layout saved for ' + LAY_NAMES[E.preset] + '.' : 'Layout unchanged.');
+}
+function layBoxes(){
+  const E = LAYED; if (!E) return;
+  for (const P of LAY_PIECES){
+    const el = P.els().find(e => e && !e.hidden && layVis(e)); let bx = E.boxes[P.id];
+    if (!el){ if (bx) bx.hidden = true; continue; }
+    if (!bx){ bx = E.boxes[P.id] = document.createElement('div'); bx.className = 'leh'; const t = document.createElement('span'); t.textContent = P.name; bx.appendChild(t); layEl.appendChild(bx); layDrag(bx, P); }
+    const r = el.getBoundingClientRect(), mw = Math.max(48, r.width), mh = Math.max(44, r.height); bx.hidden = false; // 9.4: at least finger sized, and small boxes sit above big ones
+    Object.assign(bx.style, { left: (r.left - (mw - r.width) / 2) + 'px', top: (r.top - (mh - r.height) / 2) + 'px', width: mw + 'px', height: mh + 'px', zIndex: String(Math.max(1, 2000 - Math.round(mw * mh / 400))) });
+    bx.classList.toggle('sel', E.sel === P.id);
+  }
+}
+function laySpotOf(r, s){ const A = app.getBoundingClientRect(), cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+  return { ax: cx < A.left + A.width / 2 ? 'l' : 'r', dx: Math.round(cx < A.left + A.width / 2 ? r.left - A.left : A.right - r.right), ay: cy < A.top + A.height / 2 ? 't' : 'b', dy: Math.round(cy < A.top + A.height / 2 ? r.top - A.top : A.bottom - r.bottom), s }; }
+function layDrag(bx, P){
+  let st = null;
+  bx.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const el = P.els().find(x => x && !x.hidden); if (!el) return; try { bx.setPointerCapture(e.pointerId); } catch (er){} const r = el.getBoundingClientRect(); st = { x: e.clientX, y: e.clientY, r: { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, moved: false }; });
+  bx.addEventListener('pointermove', e => { if (!st || (LAYED && LAYED.pinch)) return; const dx = e.clientX - st.x, dy = e.clientY - st.y; if (!st.moved && Math.hypot(dx, dy) < 6) return; if (!st.moved) layEl.classList.add('drag'); st.moved = true;
+    const E = LAYED, cur = E.spots[P.id], A = app.getBoundingClientRect(), w = st.r.right - st.r.left, h = st.r.bottom - st.r.top;
+    const L = Math.max(A.left, Math.min(A.right - w, st.r.left + dx)), T0 = Math.max(A.top, Math.min(A.bottom - h, st.r.top + dy));
+    E.spots[P.id] = laySpotOf({ left: L, top: T0, right: L + w, bottom: T0 + h }, cur ? cur.s : 1); E.sel = P.id; layApply(); layBoxes(); layBtns(); });
+  const up = () => { if (!st) return; layEl.classList.remove('drag'); if (!st.moved){ LAYED.sel = LAYED.sel === P.id ? null : P.id; layBoxes(); layBtns(); } st = null; };
+  bx.addEventListener('pointerup', up); bx.addEventListener('pointercancel', up);
+}
+function layBtns(){
+  const E = LAYED; if (!E) return; const P = LAY_PIECES.find(p => p.id === E.sel), s1 = P && E.spots[P.id];
+  document.getElementById('leSm').disabled = !P || (s1 && s1.s <= .61); document.getElementById('leBg').disabled = !P || (s1 && s1.s >= 1.59);
+  if (P) leTxt.textContent = `${P.name}: ${Math.round((s1 ? s1.s : 1) * 100)}% size. Drag to move.`;
+}
+function layScale(d){
+  const E = LAYED; if (!E || !E.sel) return; const P = LAY_PIECES.find(p => p.id === E.sel), el = P.els().find(x => x && !x.hidden); if (!el) return;
+  const cur = E.spots[P.id] || laySpotOf(el.getBoundingClientRect(), 1); cur.s = Math.max(.6, Math.min(1.6, Math.round((cur.s + d) * 10) / 10)); E.spots[P.id] = cur;
+  resize(); layApply(); layBoxes(); layBtns();
+}
+document.getElementById('leSm').addEventListener('click', e => { e.stopPropagation(); layScale(-.1); });
+(() => { // 9.4: two fingers pinch the piece under the first finger (or the selected one) bigger or smaller
+  const pts = new Map(); let pz = null, raf = 0;
+  const dist = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
+  layEl.addEventListener('pointerdown', e => { if (!LAYED || e.pointerType !== 'touch') return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2){ const E = LAYED; if (!E.sel){ const hit = e.target.closest && e.target.closest('.leh'); for (const k in E.boxes) if (E.boxes[k] === hit) E.sel = k; }
+      const P = LAY_PIECES.find(p => p.id === E.sel), el = P && P.els().find(x => x && !x.hidden); if (!el) return;
+      const cur = E.spots[P.id] || laySpotOf(el.getBoundingClientRect(), 1); E.spots[P.id] = cur; pz = { d0: dist(), s0: cur.s, id: P.id }; E.pinch = true; layEl.classList.add('drag'); layBoxes(); layBtns(); } }, true);
+  layEl.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!pz || pts.size < 2 || !LAYED || raf) return; raf = requestAnimationFrame(() => { raf = 0; if (!pz || !LAYED) return; const cur = LAYED.spots[pz.id]; if (!cur) return;
+      cur.s = Math.max(.6, Math.min(1.6, Math.round(pz.s0 * dist() / pz.d0 * 20) / 20)); resize(); layApply(); layBoxes(); layBtns(); }); }, true);
+  const lift = e => { pts.delete(e.pointerId); if (pts.size < 2 && pz){ pz = null; if (LAYED){ LAYED.pinch = false; layEl.classList.remove('drag'); } } };
+  layEl.addEventListener('pointerup', lift, true); layEl.addEventListener('pointercancel', lift, true);
+})();
+document.getElementById('leBg').addEventListener('click', e => { e.stopPropagation(); layScale(.1); });
+document.getElementById('leReset').addEventListener('click', e => { e.stopPropagation(); if (!LAYED) return; LAYED.spots = {}; LAYED.sel = null; resize(); layBoxes(); layBtns(); leTxt.textContent = `Back to the ${LAY_NAMES[LAYED.preset]} layout. Press Done to keep it.`; });
+document.getElementById('leDone').addEventListener('click', e => { e.stopPropagation(); layClose(true); });
+layEl.addEventListener('pointerdown', e => { if (e.target === layEl && LAYED && !LAYED.pinch){ LAYED.sel = null; layBoxes(); layBtns(); leTxt.textContent = 'Drag a box to move it. Tap one, then Smaller or Bigger.'; } });
+(() => { // the bar itself can be dragged out of the way by its title
+  const bar = document.getElementById('leBar'), grab = document.getElementById('leGrab'); let st = null;
+  grab.addEventListener('pointerdown', e => { e.preventDefault(); const r = bar.getBoundingClientRect(); st = { x: e.clientX - r.left, y: e.clientY - r.top }; try { grab.setPointerCapture(e.pointerId); } catch (er){} });
+  grab.addEventListener('pointermove', e => { if (!st) return; bar.style.transform = 'none'; bar.style.left = Math.max(0, Math.min(innerWidth - bar.offsetWidth, e.clientX - st.x)) + 'px'; bar.style.top = Math.max(0, Math.min(innerHeight - bar.offsetHeight, e.clientY - st.y)) + 'px'; });
+  const up = () => { st = null; }; grab.addEventListener('pointerup', up); grab.addEventListener('pointercancel', up);
+})();
+window.addEventListener('keydown', e => { if (LAYED && e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); layClose(true); } }, true);
+window.addEventListener('resize', () => { if (LAYED) setTimeout(layBoxes, 60); });
+function layPrefsUI(){ const s1 = document.getElementById('pLay'), p = document.getElementById('pLayP'); if (s1) s1.value = LAY.preset; if (p) p.textContent = LAY.preset === 'auto' ? `Picked from your screen shape: ${LAY_NAMES[layAuto()]} right now.` : 'Set by hand. Auto picks from your screen shape.'; }
+document.getElementById('pLay').addEventListener('change', e => { e.stopPropagation(); LAY.preset = e.target.value; laySave(); layPrefsUI(); resize(); });
+document.getElementById('pLay').addEventListener('click', e => e.stopPropagation());
+document.getElementById('pLayEdit').addEventListener('click', e => { e.stopPropagation(); layOpen(); });
+
 document.getElementById('btnJump').addEventListener('click', () => { if (typeof v3jump === 'function') v3jump(); });
 btnMixer.addEventListener('click', () => openPanel('mixer'));
 btnJournal.addEventListener('click', () => openPanel('journal'));
@@ -4811,7 +5023,8 @@ function toast(msg){
 }
 function nextToast(){
   const msg = toastQ.shift(); if (!msg){ toastBusy = false; toastEl.dataset.show = 'false'; return; }
-  toastBusy = true; toastShownAt = Date.now(); placeOverlays(); toastEl.textContent = msg; toastEl.dataset.show = 'true';
+  if (LAYED){ toastQ.unshift(msg); clearTimeout(toastT); toastT = setTimeout(nextToast, 1500); return; }
+  toastBusy = true; toastShownAt = Date.now(); placeOverlays(); toastEl.textContent = msg; toastEl.dataset.show = 'true'; try { layFloats(); } catch (e){}
   clearTimeout(toastT); toastT = setTimeout(nextToast, toastQ.length ? Math.max(2600, readTime(msg) * .6) : readTime(msg));
 }
 function renderNews(){
@@ -5231,7 +5444,8 @@ function renderJournal(){
   document.getElementById('pgName').textContent = pg.name;
   document.getElementById('pgStory').textContent = pg.story;
   document.getElementById('pgPrev').disabled = p <= 0; document.getElementById('pgNext').disabled = p >= state.page;
-  document.getElementById('pgPrev').textContent = p <= 0 ? '‹ Chapter' : `‹ Chapter ${p}`; document.getElementById('pgNext').textContent = p + 1 >= PAGES.length ? 'Chapter ›' : p >= state.page ? `Chapter ${p + 2} locked` : `Chapter ${p + 2} ›`;
+  const CH = '<span class="cw">Chapter</span><span class="cn">Ch.</span>';
+  document.getElementById('pgPrev').innerHTML = p <= 0 ? `‹ ${CH}` : `‹ ${CH} ${p}`; document.getElementById('pgNext').innerHTML = p + 1 >= PAGES.length ? `${CH} ›` : p >= state.page ? `${CH} ${p + 2} locked` : `${CH} ${p + 2} ›`;
   bl.innerHTML = ''; ul.innerHTML = '';
   const away = !!(coop.visiting && coop.mine), m = away ? coop.mine : state, bp = away ? m.page : p;
   if (away){ const li = document.createElement('li'); li.className = 'jitem away'; li.innerHTML = `<p>You’re visiting. These beats and errands are from your own Journal, page ${bp + 1}. What you find here waits for you at home.</p>`; bl.appendChild(li); }
@@ -5901,7 +6115,7 @@ if (state.introSeen){
   row('Curiosities', `${Object.keys(state.finds || {}).length} of ${FINDS.length}`);
 }
 // a new version on the site: offer a reload, with the farm saved first
-const GAME_VER = 'Version 9.3'.replace('Version ', '');
+const GAME_VER = 'Version 9.4'.replace('Version ', '');
 let verSeen = '';
 function verCheck(){
   if (typeof fetch !== 'function' || !/^https?:/.test(location.protocol)) return;
@@ -6605,9 +6819,10 @@ async function coopHost(tries){
 }
 // 8.7 for testing: the first player on hosts one shared lobby and everyone after joins it, quietly.
 // Set AUTO_LOBBY to false to go back to separate rooms with codes.
-const AUTO_LOBBY = true, LOBBY = 'LOBBY'; let autoTries = 0, autoAt = 0, autoQuiet = false;
+const LAYTEST = (() => { try { return /[?&]laytest=1/.test(location.search); } catch (e){ return false; } })();
+const AUTO_LOBBY = true, LOBBY = 'LOBBY', NOLOBBY = (() => { try { return /[?&]nolobby=1/.test(location.search); } catch (e){ return false; } })(); let autoTries = 0, autoAt = 0, autoQuiet = false;
 function autoLobbyTick(){
-  if (!AUTO_LOBBY || coop.role || coop.peer || intro || T < 3 || T < autoAt || autoTries > 8) return;
+  if (!AUTO_LOBBY || NOLOBBY || coop.role || coop.peer || intro || T < 3 || T < autoAt || autoTries > 8) return;
   const st = document.getElementById('start'); if (st && !st.hidden) return;
   if (typeof BOTF !== 'undefined' && BOTF.link) return;
   autoTries++; autoAt = T + 9999; autoLobby();
@@ -7303,10 +7518,12 @@ function phoneTip(){
 }
 function coachTick(){
   phoneTip(); autoLobbyTick(); bkTick();
-  if (!coachEl) return;
+  if (!coachEl || LAYED) return;
+  if (T > layFT){ layFT = T + .4; try { layFloats(); } catch (e){} }
   if (T > coachAt){ coachAt = T + .5; const m = me();
     const w = [...BEATS.filter(x => x.taps && !m.beats[x.id] && x.page <= m.page).map(x => x.taps), ...ERRANDS.filter(e => e.taps && e.page <= m.page && m.errands && m.errands[e.id] !== true).map(e => e.taps)];
-    const st = document.getElementById('start'); coachGoal = w.length && !intro && (!st || st.hidden) ? Math.min(...w) : 0; }
+    const st = document.getElementById('start'); coachGoal = w.length && !intro && (!st || st.hidden) ? Math.min(...w) : 0;
+    if (LAYTEST && !intro && (!st || st.hidden)){ coachGoal = coachGoal || 3; if (T > (coachTick.lt || 0)){ coachTick.lt = T + 9; toast('Layout test: your friend’s farm is out there past the fog. Clear land, fell a grove with the axe, and watch for chimney smoke. A compass would help.'); } } }
   const show = coachGoal > 0 && !V3.on; if (coachEl.hidden === show) coachEl.hidden = !show; if (!show) return;
   let txt, hit = false;
   if (decoMode || placing || fplace) txt = 'Close the build tool first, then tap on the flash';
@@ -8591,9 +8808,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 9.3, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 9.4, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 9.3' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 9.4' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
