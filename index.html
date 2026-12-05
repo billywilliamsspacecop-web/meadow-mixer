@@ -326,6 +326,7 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #app #journal{display:flex;flex-direction:column;overflow:hidden;height:min(390px,50vh);max-height:min(390px,50vh);padding:8px 12px 6px;width:min(320px,calc(100% - 24px))}
 #app #journal[hidden]{display:none}
 #app.wide #journal,#app.lay-side #journal{left:auto;right:max(16px,env(safe-area-inset-right,0px));top:auto;bottom:calc(var(--pb,64px) + 8px + env(safe-area-inset-bottom,0px));transform:none}
+#app.lay-side #journal{transform:scale(var(--ps,1));transform-origin:100% 100%;height:min(390px,var(--ph,390px));max-height:min(390px,var(--ph,390px))}
 #journal .pages{flex:1;min-height:0;display:flex;gap:0}
 #journal .page{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:0 4px}
 #journal .page:empty{display:none}
@@ -469,8 +470,14 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
     <button class="tmus" id="tMusic" type="button" aria-pressed="true">Music on</button>
-    <p class="tver">Version 8.6</p>
-    <div class="tnew" id="whatsNew"><b>New in Version 8.6</b><ul>
+    <p class="tver">Version 8.7</p>
+    <div class="tnew" id="whatsNew"><b>New in Version 8.7</b><ul>
+      <li>On upright phones the Journal shows one big page at a time, sized like the Radio, so it’s easy to read. Both follow Menu size.</li>
+      <li>The Start the next chapter button now shows on every page of the Journal once the chapter is done, not just the first.</li>
+      <li>Copying your save code is safer on iPhone: it copies straight away, or opens the share sheet, without freezing Safari.</li>
+      <li>For testing, co-op connects by itself: the first player on hosts one shared lobby and anyone who opens the game after joins it.</li>
+      <li>In co-op the world is one big square around your farm, so its shape no longer gives away where the other farm is.</li>
+      </ul><b>Version 8&#46;6</b><ul>
       <li>Menu size now makes the Radio, Journal and Settings bigger or smaller everywhere, and upright phones get wider panels that are easier to read.</li>
       <li>Someone pinned a note under the hermit’s door.</li>
       </ul><b>Version 8&#46;5</b><ul>
@@ -4292,14 +4299,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 8.6 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 8.7 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 8.6, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 8.7, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -5134,7 +5141,8 @@ function paginate(){
   }
   leaves = out; viewLeaf = Math.max(0, Math.min(viewLeaf, leaves.length - 1)); showLeaf();
 }
-const spreadOn = () => (window.innerWidth || 0) >= 760;
+function uprightPhone(){ try { return Math.min(screen.width, screen.height) < 600 && matchMedia('(orientation: portrait)').matches && matchMedia('(pointer: coarse)').matches; } catch (e){ return false; } }
+const spreadOn = () => (window.innerWidth || 0) >= 760 && !uprightPhone();
 let sidN = 0;
 // a page shows a copy of its part of the Journal; taps on the copy press the real button underneath
 function pageOf(lf){
@@ -5154,6 +5162,10 @@ function showLeaf(){
   const a = leaves[viewLeaf], b2 = sp ? leaves[viewLeaf + 1] : null;
   L.innerHTML = ''; R.innerHTML = ''; if (a) L.appendChild(pageOf(a)); if (b2) R.appendChild(pageOf(b2));
   const last = viewLeaf + (sp ? 2 : 1);
+  // 8.7 once the chapter is done, every page carries the button to start the next one
+  { const tb = document.getElementById('turnBtn'); if (tb && !tb.hidden && viewLeaf > 0){ if (!tb.dataset.sid) tb.dataset.sid = String(++sidN);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'buy turn'; b.dataset.sid = tb.dataset.sid; b.textContent = 'Start the next chapter'; b.style.marginTop = '10px'; b.style.width = '100%';
+      (b2 ? R : L).appendChild(b); } }
   document.getElementById('lfNum').textContent = b2 ? `Pages ${viewLeaf + 1} and ${viewLeaf + 2} of ${leaves.length}` : `Page ${viewLeaf + 1} of ${leaves.length}`;
   document.getElementById('lfPrev').disabled = viewLeaf <= 0; document.getElementById('lfNext').disabled = last >= leaves.length;
   L.scrollTop = 0; R.scrollTop = 0;
@@ -5689,7 +5701,7 @@ if (state.introSeen){
   row('Curiosities', `${Object.keys(state.finds || {}).length} of ${FINDS.length}`);
 }
 // a new version on the site: offer a reload, with the farm saved first
-const GAME_VER = 'Version 8.6'.replace('Version ', '');
+const GAME_VER = 'Version 8.7'.replace('Version ', '');
 let verSeen = '';
 function verCheck(){
   if (typeof fetch !== 'function' || !/^https?:/.test(location.protocol)) return;
@@ -5770,7 +5782,15 @@ tmStart();
 (function(){
   const ta = document.getElementById('saveCode'), sc = document.getElementById('saveCopy'), sl = document.getElementById('saveLoad');
   const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))), dec = s => JSON.parse(decodeURIComponent(escape(atob(s.trim()))));
-  sc.addEventListener('click', () => { ta.value = 'MM1:' + enc(state); ta.focus(); ta.select(); try { navigator.clipboard && navigator.clipboard.writeText(ta.value).catch(() => {}); } catch (e) {} sc.textContent = 'Copied ✓'; setTimeout(() => { sc.textContent = 'Show code'; }, 1600); });
+  sc.addEventListener('click', () => {
+    const code = 'MM1:' + enc(state); ta.value = code; let touch = false; try { touch = matchMedia('(pointer: coarse)').matches; } catch (e) {}
+    const done = t => { sc.textContent = t; setTimeout(() => { sc.textContent = 'Show code'; }, 1800); };
+    const share = () => { try { if (navigator.share){ navigator.share({ title: 'Meadow Mixer save code', text: code }).then(() => done('Shared ✓'), () => done('Show code')); return true; } } catch (e) {} return false; };
+    // 8.7 iPhone Safari could freeze selecting a long code in the box, so a phone copies or shares it without selecting
+    let p = null; try { p = navigator.clipboard && navigator.clipboard.writeText(code); } catch (e) {}
+    if (p && p.then) p.then(() => { done('Copied ✓'); toast('Save code copied. Paste it into the other copy of the game and press Load.'); }, () => { if (!(touch && share())){ if (!touch){ ta.focus(); ta.select(); } done('Select it'); } });
+    else if (!(touch && share())){ if (!touch){ ta.focus(); ta.select(); } done('Select it'); }
+  });
   sl.addEventListener('click', () => {
     let o = null; try { const v = ta.value.trim(); if (v.startsWith('MM1:')) o = dec(v.slice(4)); } catch (e) {}
     if (!o || typeof o !== 'object' || !o.levels){ toast('That save code did not work. Paste the whole code, starting with MM1.'); return; }
@@ -6197,8 +6217,8 @@ function coopLinked(c){
     coop.link = null; coop.friend = null; coop.met = false; coop.hosting = false; coop.awaitHi = false; delete coop.ghosts.friend;
     if (coop.visiting) coopHome(false);
     worldDrop();
-    toast('Your friend’s connection dropped.');
-    if (coop.role === 'guest'){ coop.role = null; try { coop.peer && coop.peer.destroy(); } catch (e) {} coopSay('Disconnected. Join again with the room code.'); }
+    if (!autoQuiet) toast('Your friend’s connection dropped.');
+    if (coop.role === 'guest'){ coop.role = null; try { coop.peer && coop.peer.destroy(); } catch (e) {} coop.peer = null; if (coop.code === LOBBY){ autoAt = T + 5; autoTries = Math.min(autoTries, 4); } coopSay('Disconnected. Join again with the room code.'); }
     else coopSay(`Room ${coop.code} is open. Waiting for your friend to join again.`);
     coopUI();
   };
@@ -6227,6 +6247,40 @@ async function coopHost(tries){
     coopSay('Co-op hit a snag (' + ((e && e.type) || 'error') + '). Try Host again.'); if (!coop.role){ coopEl.host.disabled = coopEl.join.disabled = false; try { peer.destroy(); } catch (x) {} }
   });
 }
+// 8.7 for testing: the first player on hosts one shared lobby and everyone after joins it, quietly.
+// Set AUTO_LOBBY to false to go back to separate rooms with codes.
+const AUTO_LOBBY = true, LOBBY = 'LOBBY'; let autoTries = 0, autoAt = 0, autoQuiet = false;
+function autoLobbyTick(){
+  if (!AUTO_LOBBY || coop.role || coop.peer || intro || T < 3 || T < autoAt || autoTries > 8) return;
+  const st = document.getElementById('start'); if (st && !st.hidden) return;
+  if (typeof BOTF !== 'undefined' && BOTF.link) return;
+  autoTries++; autoAt = T + 9999; autoLobby();
+}
+async function autoLobby(){
+  try { await coopLib(); } catch (e){ autoAt = T + 30; return; }
+  if (coop.role || coop.peer) return;
+  let peer; try { peer = new Peer(coopId(LOBBY)); } catch (e){ autoAt = T + 30; return; } coop.peer = peer;
+  peer.on('open', () => { coop.role = 'host'; coop.code = LOBBY; autoQuiet = true; coopEl.code.value = LOBBY; coopSay('Room LOBBY is open.'); coopUI();
+    peer.on('connection', c => c.on('open', () => {
+      if (coop.link && coop.link.open){ try { c.send({ t:'full' }); } catch (e) {} setTimeout(() => c.close(), 400); return; }
+      coopLinked(c); coopSay('Someone joined room LOBBY.');
+    })); });
+  peer.on('error', e => {
+    try { peer.destroy(); } catch (x) {} if (coop.peer === peer) coop.peer = null; if (coop.role === 'host' && coop.code === LOBBY && !(e && e.type === 'unavailable-id')){ coop.role = null; coopUI(); }
+    if (e && e.type === 'unavailable-id'){ autoJoinLobby(); return; } // someone already hosts it
+    autoAt = T + 15;
+  });
+}
+function autoJoinLobby(){
+  if (coop.role || coop.peer) return;
+  let peer; try { peer = new Peer(); } catch (e){ autoAt = T + 15; return; } coop.peer = peer;
+  const giveUp = () => { try { peer.destroy(); } catch (x) {} if (coop.peer === peer) coop.peer = null; if (!coop.link) coop.role = null; autoAt = T + 6; }; // the old host may have left: try hosting again soon
+  peer.on('open', () => {
+    const c = peer.connect(coopId(LOBBY), { reliable: true }); const wait = setTimeout(() => { if (!coop.link) giveUp(); }, 12000);
+    c.on('open', () => { clearTimeout(wait); coop.role = 'guest'; coop.code = LOBBY; coopEl.code.value = LOBBY; coopLinked(c); coopSay('Joined room LOBBY. Someone’s farm is out there past the fog.'); toast('You joined the shared lobby. Someone’s farm is out there past the fog.'); coopUI(); });
+  });
+  peer.on('error', giveUp);
+}
 async function coopJoin(){
   const code = coopEl.code.value.trim().toUpperCase();
   if (!/^[A-Z0-9]{5}$/.test(code)){ coopSay('Type the 5-letter room code from the host first.'); return; }
@@ -6242,6 +6296,7 @@ async function coopJoin(){
   peer.on('error', e => fail(e && e.type === 'peer-unavailable' ? 'No room with code ' + code + '. Check it with the host.' : 'Couldn’t join (' + ((e && e.type) || 'error') + ').'));
 }
 function coopLeave(){
+  autoTries = 99; // leaving by hand switches the auto lobby off until the next reload
   if (BOTF.link){ BOTF.link.open = false; botStop(); toast('Your practice friend headed home.'); }
   if (coop.visiting) coopHome(true);
   try { coop.peer && coop.peer.destroy(); } catch (e) {}
@@ -6327,7 +6382,8 @@ function worldRect(){
   const a = adOrigin();
   if (WORLD.bb){ x0 = Math.min(x0, WORLD.bb[0] - a[0] - 2); y0 = Math.min(y0, WORLD.bb[1] - a[1] - 2); x1 = Math.max(x1, WORLD.bb[2] - a[0] + 3); y1 = Math.max(y1, WORLD.bb[3] - a[1] + 3); }
   if (WORLD.postW){ x0 = Math.min(x0, WORLD.postW[0] - a[0] - 3); y0 = Math.min(y0, WORLD.postW[1] - a[1] - 3); x1 = Math.max(x1, WORLD.postW[0] - a[0] + 4); y1 = Math.max(y1, WORLD.postW[1] - a[1] + 4); }
-  const L = 60; return [Math.max(x0, -L), Math.max(y0, -L), Math.min(x1, NX + L), Math.min(y1, NY + L)];
+  const L = 60; if (coopWorld()) return [-L, -L, NX + L, NY + L]; // 8.7 co-op: one big square around your own farm, so its shape never points at the other farm
+  return [Math.max(x0, -L), Math.max(y0, -L), Math.min(x1, NX + L), Math.min(y1, NY + L)];
 }
 const worldExt = () => !!(otherView() || WORLD.bb || WORLD.postW);
 // where the guest's farm sits, made once by the host and kept in the host's save
@@ -6825,7 +6881,7 @@ function phoneTip(){
   try { const sw = Math.min(screen.width, screen.height); if (sw < 600 && matchMedia('(orientation: portrait)').matches && matchMedia('(pointer: coarse)').matches) toast('Tip: turn your phone sideways for the best view. Upright works too.'); } catch (e){}
 }
 function coachTick(){
-  phoneTip();
+  phoneTip(); autoLobbyTick();
   if (!coachEl) return;
   if (T > coachAt){ coachAt = T + .5; const m = me();
     const w = [...BEATS.filter(x => x.taps && !m.beats[x.id] && x.page <= m.page).map(x => x.taps), ...ERRANDS.filter(e => e.taps && e.page <= m.page && m.errands && m.errands[e.id] !== true).map(e => e.taps)];
@@ -8114,9 +8170,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 8.6, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 8.7, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 8.6' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 8.7' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
