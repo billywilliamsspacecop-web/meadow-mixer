@@ -142,6 +142,13 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:h
 #mixer .rk input:checked ~ em{color:#bfe384}
 #mixer .rk:focus-visible .kn,#mixer .rk input:focus-visible + .kn{outline:2px solid var(--brass);outline-offset:3px}
 #mixer .rk:active .kn{filter:brightness(.92)}
+#mixer .rk[hidden]{display:none}
+#mixer .rk.magic .kn{background:radial-gradient(circle at 36% 30%,#fbf2ff,#c79ef0 45%,#5a2f86 85%);box-shadow:0 0 0 2px #2e1648,0 3px 0 #140a03}
+#mixer .rk.magic .kn::after{display:none}
+#mixer .rk.magic.on .kn{box-shadow:0 0 0 2px #2e1648,0 0 12px 4px #d9b8ff;animation:mgpulse 1.1s ease-in-out infinite}
+#mixer .rk.magic.on em{color:#e4ccff}
+#mixer .rk.magic.rest .kn{filter:grayscale(.7) brightness(.7)}
+@keyframes mgpulse{50%{transform:scale(1.08)}}
 /* as the farm becomes a town the radio turns to iron and brass */
 #mixer.iron{background:radial-gradient(circle,#e2b858 0 2px,#7a5414 2px 3px,transparent 3.5px) 6px 4px/22px 14px repeat-x,radial-gradient(circle,#e2b858 0 2px,#7a5414 2px 3px,transparent 3.5px) 6px calc(100% - 4px)/22px 14px repeat-x,repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 5px),linear-gradient(180deg,#5c6064,#3c4044 70%,#2e3134);border-color:#1a1c1e;box-shadow:inset 0 0 0 2px #8a6420,inset 0 -6px 0 rgba(0,0,0,.25),0 5px 0 #0c0d0e}
 #mixer.iron .rface{background:linear-gradient(180deg,#46494d,#34373a);border-color:#8a6420;box-shadow:inset 0 0 0 1px rgba(255,220,140,.18),inset 0 4px 8px rgba(0,0,0,.45)}
@@ -527,8 +534,8 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
     <p class="hphones"><svg viewBox="0 0 12 11" width="22" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1H3zM2 2h1v1H2zM9 2h1v1H9zM1 3h1v3H1zM10 3h1v3h-1zM0 6h3v4H0zM9 6h3v4H9z"/></svg>Headphones recommended</p>
     <p class="credit"><span class="pblogo" aria-hidden="true"><i></i><i></i><i></i></span>Created by <b>Print-Brick Studios</b></p>
     <button class="tmus" id="tMusic" type="button" aria-pressed="true">Music on</button>
-    <p class="tver">Version 9.7</p>
-    <div class="tnew" id="whatsNew"><b>New in Version 9.7</b><ul><li>Tune hints no longer say "all four dials" once Magic shows up. They say every dial but Magic.</li><li>You can zoom in closer than before.</li><li>The scarecrow wears a light purple shirt, so he looks less like a person out of the corner of your eye.</li></ul><b>Version 9&#46;6</b><ul><li>Animal pens in Farm builds: cows from Chapter 2, goats from Chapter 3, pigs from Chapter 4. They wander their pen, you can pet them, and they bring in a little grain.</li><li>Raiders are easier to find: a red ring follows each one, red arrows at the screen edge point to the ones out of view, and tapping “Raiders” jumps the camera to the next one.</li><li>Walls: wood from Chapter 4, stone from Chapter 7. Raiders have to stop and bash through, which makes them easy shots.</li><li>Fix up the farmhouse, three steps from cottage to estate. Each one heals the traveler faster and brings in a little grain.</li><li>The wood piles out past the farm can be hauled off now, 2 grain each.</li></ul><b>Version 9&#46;5</b><ul><li>The Journal stays where you scrolled it. It used to jump back to the top whenever the farm updated, or when the iPhone address bar slid away. Thanks, Bailey.</li></ul><b>Version 9&#46;4</b><ul><li>Screen layouts: phone upright, phone sideways, Fold or tablet, and computer. The game picks one from your screen shape, or choose it in Settings, Graphics.</li><li>Adjust game interface in Settings: drag the Radio, Journal, buttons, hint box and beat prompt where you like and make them bigger or smaller. On phones, drag with a finger or pinch with two. Each screen layout keeps its own, and Reset all puts them back.</li><li>Hints and beat prompts stack neatly instead of piling on top of the buttons, and the Journal fits narrow screens.</li></ul><b>Version 9&#46;3</b><ul>
+    <p class="tver">Version 9.8</p>
+    <div class="tnew" id="whatsNew"><b>New in Version 9.8</b><ul><li>Magic is now a button on the radio instead of a fifth slider. It shows up in Chapter 4. Tap it for 30 seconds of shimmer and sparkles, then it rests for a minute.</li><li>While Magic glows, the animals sometimes do tricks: hops, spins, floats and little dances.</li></ul><b>Version 9&#46;7</b><ul><li>You can zoom in closer than before.</li><li>The scarecrow wears a light purple shirt, so he looks less like a person out of the corner of your eye.</li></ul><b>Version 9&#46;6</b><ul><li>Animal pens in Farm builds: cows from Chapter 2, goats from Chapter 3, pigs from Chapter 4. They wander their pen, you can pet them, and they bring in a little grain.</li><li>Raiders are easier to find: a red ring follows each one, red arrows at the screen edge point to the ones out of view, and tapping “Raiders” jumps the camera to the next one.</li><li>Walls: wood from Chapter 4, stone from Chapter 7. Raiders have to stop and bash through, which makes them easy shots.</li><li>Fix up the farmhouse, three steps from cottage to estate. Each one heals the traveler faster and brings in a little grain.</li><li>The wood piles out past the farm can be hauled off now, 2 grain each.</li></ul><b>Version 9&#46;5</b><ul><li>The Journal stays where you scrolled it. It used to jump back to the top whenever the farm updated, or when the iPhone address bar slid away. Thanks, Bailey.</li></ul><b>Version 9&#46;4</b><ul><li>Screen layouts: phone upright, phone sideways, Fold or tablet, and computer. The game picks one from your screen shape, or choose it in Settings, Graphics.</li><li>Adjust game interface in Settings: drag the Radio, Journal, buttons, hint box and beat prompt where you like and make them bigger or smaller. On phones, drag with a finger or pinch with two. Each screen layout keeps its own, and Reset all puts them back.</li><li>Hints and beat prompts stack neatly instead of piling on top of the buttons, and the Journal fits narrow screens.</li></ul><b>Version 9&#46;3</b><ul>
       <li>Step in is tucked away for now, everywhere, while the farm itself gets the attention.</li>
     </ul><b>Version 9&#46;1</b><ul>
       <li>A scruffy stray dog turns up on the farm from page 2. Tap it and offer some grain, twice, and it becomes your farm dog.</li>
@@ -597,6 +604,7 @@ body:not(.nooutline) :is(.grain,.panel,.toast,.askcard,.dock,.placebar,.jitem,.s
         <div class="rknobs">
           <label class="rk" title="Power: all sound on or off"><input type="checkbox" id="allSound" checked><span class="kn"></span><em>Power</em></label>
           <button class="rk tone" id="toneKnob" type="button" title="Tone: change how the radio sounds"><span class="kn"></span><em id="toneName">Clear</em></button>
+          <button class="rk magic" id="magicKnob" type="button" title="Magic: cast a shimmer over the farm" hidden><span class="kn"></span><em id="magicName">Magic</em></button>
         </div>
       </div>
     </div>
@@ -806,22 +814,22 @@ const BEATS = [
   { id:'bees',  obvious:'Push Effects to 70% or more and Music to 50% or more, and hold for 3 seconds.', page:2, name:'Bee Waltz', hold:3, test: L => L.effects >= .7 && L.music >= .5, hints:['Bees love a bright, sparkly tune.', 'Push Effects past 70% and keep Music over half.'], done:'The bees came buzzing.' },
   { id:'moon',  obvious:'Press Night and wait for dark. Then set Music to 50% or more and Water to 30% or less, and hold for 3 seconds.', page:2, name:'Moon Song', hold:3, test: L => night > .6 && L.music >= .5 && L.water <= .3, hints:['Some songs only come out after dark. The Night button helps.', 'At night, play Music over half with Water turned low.'], done:'A song for the moon.' },
   { id:'bell',  obvious:'Keep Music above 15%, then tap anywhere on the farm 4 times in a row, each time the beat circle in the top corner flashes. The little bell rings along. It is slow on purpose.', page:3, name:'Village Bell', taps:4, hints:['A village needs a bell that rings in time.', 'Tap the farm four times in a row, right on the Pulse.'], done:'Four taps on the beat.' },
-  { id:'chorus',obvious:'Raise every dial but Magic to 60% or more and hold for 3 seconds.', page:3, name:'Town Chorus', hold:3, test: L => L.music >= .6 && L.nature >= .6 && L.water >= .6 && L.effects >= .6, hints:['Everyone joins in for this one.', 'Turn every dial but Magic past 60% together.'], done:'Every voice at once.' },
+  { id:'chorus',obvious:'Raise all four dials to 60% or more and hold for 3 seconds.', page:3, name:'Town Chorus', hold:3, test: L => L.music >= .6 && L.nature >= .6 && L.water >= .6 && L.effects >= .6, hints:['Everyone joins in for this one.', 'Turn all four dials past 60% together.'], done:'Every voice at once.' },
   { id:'whistle',obvious:'Push Effects to 90% or more and Water to 50% or more, and hold for 2 seconds.', page:4, name:'Steam Whistle', hold:2, test: L => L.effects >= .9 && L.water >= .5, hints:['Steam is just hot water with a loud voice.', 'Effects almost all the way up, and Water over half.'], done:'The whistle blew.' },
   { id:'groove',obvious:'Work the bellows: swing Effects from under 20% to over 80% and back down, three times within 12 seconds. A quick flick of the slider does it.', page:4, name:'Iron Groove', pump:3, hints:['The forge needs air. Breathe in, breathe out.', 'Swing Effects all the way down and all the way up, three times, quickly.'], done:'The bellows roared and the forge caught.' },
   { id:'storm', obvious:'Push Water to 90% or more, Effects and Music to 80% or more, and hold for 3 seconds.', page:5, name:'Thunderstorm', hold:3, test: L => L.water >= .9 && L.effects >= .8 && L.music >= .8, hints:['Go big. Let the sky crack open.', 'Water, Effects and Music all past 80%, Water nearly full.'], done:'Thunder over the town.' },
-  { id:'quiet', obvious:'Press Night and wait for dark. Then lower every dial but Magic to 25% or less and hold for 4 seconds.', page:5, name:'Midnight Quiet', hold:4, test: L => night > .6 && L.music <= .25 && L.nature <= .25 && L.water <= .25 && L.effects <= .25, hints:['Even a busy town has to sleep.', 'At night, bring every dial below a quarter and wait.'], done:'The whole town fell asleep.' },
+  { id:'quiet', obvious:'Press Night and wait for dark. Then lower all four dials to 25% or less and hold for 4 seconds.', page:5, name:'Midnight Quiet', hold:4, test: L => night > .6 && L.music <= .25 && L.nature <= .25 && L.water <= .25 && L.effects <= .25, hints:['Even a busy town has to sleep.', 'At night, bring every dial below a quarter and wait.'], done:'The whole town fell asleep.' },
   { id:'shaft', obvious:'Drop Music and Nature to 20% or less, push Effects to 70% or more, and hold for 3 seconds.', page:6, name:'Deep Shaft', hold:3, test: L => L.music <= .2 && L.nature <= .2 && L.effects >= .7, hints:['Down in the dark, only the picks keep time.', 'Hush the birds and the band, and let Effects ring out past 70%.'], done:'The picks rang deep in the hill.' },
   { id:'barge', obvious:'Set Water and Music between 45% and 65%, keep Effects at 30% or less, and hold for 3 seconds.', page:6, name:'Bargee Song', hold:3, test: L => L.water >= .45 && L.water <= .65 && L.music >= .45 && L.music <= .65 && L.effects <= .3, hints:['The barge folk like a lazy, even tune.', 'Water and Music both near the middle, with Effects turned low.'], done:'A slow song for the slow boats.' },
   { id:'loom', obvious:'Swing Effects from under 20% to over 80% and back, four times within 12 seconds. A quick flick of the slider does it.', page:7, name:'Loom Rhythm', pump:4, say:'Clack', hints:['The looms go clack, clack, clack, clack.', 'Swing Effects from the bottom to the top, four times in a row.'], done:'The looms caught the rhythm.' },
   { id:'morse', obvious:'Keep Music above 15%, then tap anywhere on the farm 5 times in a row, each time the beat circle in the top corner flashes. The little bell rings along.', page:7, name:'Morse Code', taps:5, hints:['Dot, dot, dot. The wire wants a message.', 'Tap the farm five times in a row, right on the Pulse.'], done:'Five taps down the wire.' },
   { id:'gaslight', obvious:'Press Night and wait for dark. Then set Effects to 60% or more and Music between 40% and 70%, and hold for 3 seconds.', page:8, name:'Gaslight Glow', hold:3, test: L => night > .6 && L.effects >= .6 && L.music >= .4 && L.music <= .7, hints:['The lamplighter only works after dark.', 'At night, Effects past 60% and Music somewhere in the middle.'], done:'The streets glowed warm.' },
-  { id:'band', obvious:'Set every dial but Magic between 45% and 60% and hold for 3 seconds.', page:8, name:'Brass Balance', hold:3, test: L => ['music','nature','water','effects'].every(k => L[k] >= .45 && L[k] <= .6), hints:['A good band plays at one volume: together.', 'Every dial but Magic close to the middle, nobody louder than the rest.'], done:'Everyone in tune, for once.' },
+  { id:'band', obvious:'Set all four dials between 45% and 60% and hold for 3 seconds.', page:8, name:'Brass Balance', hold:3, test: L => ['music','nature','water','effects'].every(k => L[k] >= .45 && L[k] <= .6), hints:['A good band plays at one volume: together.', 'All four dials close to the middle, nobody louder than the rest.'], done:'Everyone in tune, for once.' },
   { id:'bessemer', obvious:'Swing Effects from under 20% to over 80% and back, three times within 12 seconds.', page:9, name:'Bessemer Blast', pump:3, say:'The converter roars', hints:['Steel wants a blast of air, three big breaths.', 'Swing Effects all the way down and all the way up, three times, quickly.'], done:'Steel poured bright as the sun.' },
   { id:'span', obvious:'Push Water to 80% or more and Music to 50% or more, drop Nature to 20% or less, and hold for 3 seconds.', page:9, name:'Iron Span', hold:3, test: L => L.water >= .8 && L.music >= .5 && L.nature <= .2, hints:['A big river needs a big bridge, and a big song.', 'Water past 80%, Music over half, Nature down low.'], done:'The river roared and the bridge held.' },
   { id:'arc', obvious:'Push Effects to 95% or more, drop Water to 10% or less, and hold for 2 seconds.', page:10, name:'Arc Light', hold:2, test: L => L.effects >= .95 && L.water <= .1, hints:['Electricity and water do not mix. Remember that.', 'Effects all the way up, Water all the way down.'], done:'A crackle of pure white light.' },
   { id:'dynamo', obvious:'Set Music and Effects between 50% and 62%, drop Nature and Water to 10% or less, and hold for 3 seconds.', page:10, name:'Dynamo Hum', hold:3, test: L => L.music >= .5 && L.music <= .62 && L.effects >= .5 && L.effects <= .62 && L.nature <= .1 && L.water <= .1, hints:['The dynamo hums one steady note, just past the middle.', 'Music and Effects a little over half and matched, the others off.'], done:'The whole town hummed along.' },
-  { id:'fanfare', obvious:'Push every dial but Magic to 90% or more and hold for 3 seconds.', page:11, name:'Grand Fanfare', hold:3, test: L => L.music >= .9 && L.nature >= .9 && L.water >= .9 && L.effects >= .9, hints:['The world is watching. Do not hold back.', 'Every dial nearly all the way up.'], done:'The loudest the meadow has ever been.' },
+  { id:'fanfare', obvious:'Push all four dials to 90% or more and hold for 3 seconds.', page:11, name:'Grand Fanfare', hold:3, test: L => L.music >= .9 && L.nature >= .9 && L.water >= .9 && L.effects >= .9, hints:['The world is watching. Do not hold back.', 'Every dial nearly all the way up.'], done:'The loudest the meadow has ever been.' },
   { id:'waltz', obvious:'Keep Music above 15%, then tap anywhere on the farm 6 times in a row, each time the beat circle in the top corner flashes.', page:11, name:'Exhibition Waltz', taps:6, hints:['One, two, three, one, two, three. Visitors love a waltz.', 'Tap the farm six times in a row, right on the Pulse.'], done:'Six taps and a twirl.' },
 ];
 // A second set of hidden beats with the same pages and the same rewards. In co-op the friend who joins
@@ -850,7 +858,7 @@ const BEAT_B = {
   span:  { name:'Wild River', hold:3, test: L => L.nature >= .7 && L.water >= .7 && L.effects <= .2, obvious:'Push Nature and Water to 70% or more, drop Effects to 20% or less, and hold for 3 seconds.', hints:['The river is wild under the bridge. Let nature roar.', 'Nature and Water both past 70%, Effects down low.'], done:'The river roared and the bridge held.' },
   arc:   { name:'Static', pump:3, say:'Crackle', obvious:'Swing Effects from under 20% to over 80% and back, three times within 12 seconds.', hints:['The wires crackle when you flick them. Three flicks.', 'Swing Effects all the way down and all the way up, three times, quickly.'], done:'Crackle, crackle, light.' },
   dynamo:{ name:'Turbine Hum', hold:3, test: L => L.water >= .5 && L.water <= .62 && L.nature >= .5 && L.nature <= .62 && L.music <= .1 && L.effects <= .1, obvious:'Set Water and Nature between 50% and 62%, drop Music and Effects to 10% or less, and hold for 3 seconds.', hints:['The turbines turn on the river: one steady note, just past the middle.', 'Water and Nature a little over half and matched, Music and Effects off.'], done:'The turbines hummed in tune.' },
-  fanfare:{ name:'Grand Hush', hold:4, test: L => ALL4.every(k => L[k] <= .1), obvious:'Keep Power on and bring every dial but Magic to 10% or less, and hold for 4 seconds.', hints:['The whole world leans in to listen. Make it very, very quiet.', 'Every dial nearly off, with the Power still on.'], done:'You could hear a pin drop in the Exhibition Hall.' },
+  fanfare:{ name:'Grand Hush', hold:4, test: L => ALL4.every(k => L[k] <= .1), obvious:'Keep Power on and bring all four dials to 10% or less, and hold for 4 seconds.', hints:['The whole world leans in to listen. Make it very, very quiet.', 'Every dial nearly off, with the Power still on.'], done:'You could hear a pin drop in the Exhibition Hall.' },
   waltz: { name:'Grand Polka', taps:6, obvious:'Keep Music above 15%, then tap anywhere on the farm 6 times in a row, each time the beat circle in the top corner flashes.', hints:['A polka for the visitors: six hops on the beat.', 'Tap the farm six times in a row, right on the Pulse.'], done:'Six hops and a bow.' },
 };
 const BEAT_KEYS = ['name','obvious','hints','done','hold','test','taps','pump','say'], BEAT_A = {};
@@ -881,7 +889,7 @@ const ERRANDS = [
   { id:'e9b', page:9, name:'Fruit break', desc:'Shake a full fruit tree in the orchard.', done:'An apple bonked the traveler. Worth it.', ev:'shake', n:1 },
   { id:'e10a', page:10, name:'Cool the turbines', desc:'Swing Water from under 20% to over 80% and back, twice within 12 seconds.', done:'Hiss. Much better.', pump:2, dial:'water' },
   { id:'e10b', page:10, name:'Keep an eye on him', desc:'Press Follow to follow the traveler around.', done:'He noticed. He is being very normal about it.', ev:'follow', n:1 },
-  { id:'e11a', page:11, name:'Tune up for the crowd', desc:'Set every dial but Magic between 70% and 85% and hold for 3 seconds.', done:'The crowd hushed, then cheered.', hold:3, test: L => ALL4.every(k => L[k] >= .7 && L[k] <= .85) },
+  { id:'e11a', page:11, name:'Tune up for the crowd', desc:'Set all four dials between 70% and 85% and hold for 3 seconds.', done:'The crowd hushed, then cheered.', hold:3, test: L => ALL4.every(k => L[k] >= .7 && L[k] <= .85) },
   { id:'e11b', page:11, name:'Feed the visitors', desc:'Harvest 8 ripe crops yourself.', done:'Every visitor got a snack. Two came back for seconds.', ev:'harvest', n:8 },
 ];
 const pageErr = p => ERRANDS.filter(e => e.page === p);
@@ -890,11 +898,11 @@ const TEAM = [
   { id:'t_smoke', pre:true, name:'Smoke signals', desc:'Each of you push Effects past 80% and hold it for 2 seconds, so the other town sees your smoke.', hold:2, test: L => L.effects >= .8 },
   { id:'t_road', pre:true, name:'Meet in the middle', desc:'Each of you open land to the east once more.', ev:'east' },
   { id:'t_gift', name:'Housewarming gifts', desc:'Send each other a gift from Settings.', ev:'gift' },
-  { id:'t_match', name:'Same song', desc:'Set every dial but Magic within 15% of your friend’s and hold for 3 seconds. Talk it over first.', hold:3, test: L => { const f = coop.friend && coop.friend.lv; return !!f && ALL4.every((k, i) => Math.abs(L[k] - f[i]) <= .15); } },
+  { id:'t_match', name:'Same song', desc:'Set all four of your dials within 15% of your friend’s and hold for 3 seconds. Talk it over first.', hold:3, test: L => { const f = coop.friend && coop.friend.lv; return !!f && ALL4.every((k, i) => Math.abs(L[k] - f[i]) <= .15); } },
   { id:'t_visit', name:'Pop round for tea', desc:'Each of you walk over and visit the other town once.', ev:'visit' },
   { id:'t_beat', name:'Two drummers', desc:'Each of you tap anywhere on the farm 4 times in a row, each time the beat circle in the top corner flashes.', taps:4 },
   { id:'t_build', name:'Twin projects', desc:'Each of you build something new in your own town.', ev:'build' },
-  { id:'t_night', name:'Night owls', desc:'Each of you press Night, then bring every dial but Magic under 25% and hold for 3 seconds.', hold:3, test: L => night > .6 && ALL4.every(k => L[k] <= .25) },
+  { id:'t_night', name:'Night owls', desc:'Each of you press Night, then bring all four dials under 25% and hold for 3 seconds.', hold:3, test: L => night > .6 && ALL4.every(k => L[k] <= .25) },
 ];
 const UPGRADES = [
   { id:'clear',    page:0, name:'Clear the thicket', desc:'Cut back the brambles beside the path to make room for six new plots. Adds bongos.', cost:2, needs:'duet' },
@@ -1909,7 +1917,8 @@ function actorList(){
   for (const v of [barge, tram]) if (v.on) L.push({ k: v.k, a: v, veh: true });
   return L.sort((p, q) => p.k - q.k);
 }
-function drawActor(e){ if (e.dog) dogSprite(e.a); else if (e.sign) haltSign(e.a.h); else if (e.grave) graveSprite(e.a); else if (e.walker) walker(e.a); else if (e.animal) animal(e.a); else if (e.train) trainCar(e.a); else if (e.veh) vehicle(e.a); else critter(e.a); }
+function drawActor(e){ const tA = (e.animal || e.dog) && e.a.trick && e.a.trick.until > T ? e.a : null, oy = tA && tA.y, od = tA && tA.dir; if (tA) trickPose(tA); drawActor0(e); if (tA){ tA.y = oy; tA.dir = od; } }
+function drawActor0(e){ if (e.dog) dogSprite(e.a); else if (e.sign) haltSign(e.a.h); else if (e.grave) graveSprite(e.a); else if (e.walker) walker(e.a); else if (e.animal) animal(e.a); else if (e.train) trainCar(e.a); else if (e.veh) vehicle(e.a); else critter(e.a); }
 
 /* ---------------- traveler, critters, camera ---------------- */
 const trav = { on:false, gx:3.5, gy:3.5, route:[], wait:2, x:0, y:0, k:0, step:false, t:0, job:null, hp:5 };
@@ -2555,7 +2564,7 @@ function update(dt){
   travTick(dt); critterTick(dt, nat); dogsTick(dt);
   if (!intro){ cultTick(dt); raidTick(dt); raidHud(); } padTick(dt);
   for (const f of folks) folkTick(f, dt);
-  for (const a of animals) animalTick(a, dt);
+  for (const a of animals) animalTick(a, dt); magicTick(dt);
   trainTick(dt);
   if (!intro){ const ns = lvSum('silo'); if (ns){ if (!siloAt) siloAt = T + 45 / ns; if (T >= siloAt){ siloAt = T + 45 / ns; const k = Object.keys(state.deco).find(q => state.deco[q] === 'silo'), [sx, sy] = k ? k.split(',').map(Number) : [2, 2], [cx, cy] = ctr(sx, sy); addGrain(1, cx, cy - 26); } } }
   if (!intro){ penTick(); houseTick(); }
@@ -4409,13 +4418,58 @@ function toneShow(){ const i = (state.tone | 0) % TONES.length; toneName.textCon
 function toneApply(){ if (!A || !A.tHP) return; const t = TONES[(state.tone | 0) % TONES.length], n = A.ctx.currentTime; A.tHP.frequency.setTargetAtTime(t.hp, n, .05); A.tLP.frequency.setTargetAtTime(t.lp, n, .05); A.tEcho.gain.setTargetAtTime(t.e, n, .1); }
 toneBtn.addEventListener('click', () => { startAudioUI(); did('tone'); state.tone = ((state.tone | 0) + 1) % TONES.length; toneShow(); toneApply(); tipEl.textContent = TONES[state.tone].say; save(); if (A) chime([60 + state.tone * 2], .03); });
 toneShow();
-// the radio grows as the farm does: a Magic slot on page 3, a soft heartbeat ring on page 5, iron and brass from page 6
+// 9.8 Magic is a button now, not a fifth slider: tap for 30 seconds of shimmer, then it rests a minute.
+// While it glows, the farm sparkles and the animals sometimes do little tricks.
+const MAGIC_ON = 30, MAGIC_REST = 60, MAGIC_BASE = .25, MAGIC_PG = 3, TRICKS = ['hop', 'spin', 'float', 'dance'];
+let magicUntil = 0, magicReady = 0, magicLbl = '';
+const magicBtn = document.getElementById('magicKnob'), magicName = document.getElementById('magicName');
+state.levels.magic = MAGIC_BASE;
+const magicOn = () => T < magicUntil;
+function magicShow(){
+  const on = magicOn(), rest = !on && T < magicReady, l = on ? Math.ceil(magicUntil - T) + 's' : rest ? 'Rest' : 'Magic';
+  if (l === magicLbl) return; magicLbl = l; magicName.textContent = l;
+  magicBtn.classList.toggle('on', on); magicBtn.classList.toggle('rest', rest);
+}
+function trickOne(a){ a.trick = { k: TRICKS[Math.random() * TRICKS.length | 0], t0: T, until: T + rnd(2.5, 4.5) }; }
+function animalTricks(){
+  const list = [...animals, ...DOGS]; let n = 0;
+  for (const a of list) if (Math.random() < .4){ trickOne(a); n++; }
+  if (!n && list.length) trickOne(list[Math.random() * list.length | 0]);
+}
+function trickPose(a){
+  const tr = a.trick, u = T - tr.t0, e = Math.max(0, Math.min(1, u / .3, (tr.until - T) / .3));
+  if (tr.k === 'hop') a.y -= Math.round(Math.abs(Math.sin(u * 7)) * 5);
+  else if (tr.k === 'spin'){ a.dir = Math.floor(u * 8) % 2 ? 1 : -1; a.y -= Math.round(Math.abs(Math.sin(u * 8))); }
+  else if (tr.k === 'float') a.y -= Math.round(e * (6 + Math.sin(u * 3) * 1.5));
+  else { a.dir = Math.floor(u * 3) % 2 ? 1 : -1; a.y -= Math.floor(u * 6) % 2; }
+}
+function magicCast(){
+  startAudioUI();
+  if (magicOn()){ tipEl.textContent = 'The magic is still going. Enjoy the shimmer.'; return; }
+  if (T < magicReady){ tipEl.textContent = `The magic is resting. It is ready again in ${Math.ceil(magicReady - T)} seconds.`; return; }
+  magicUntil = T + MAGIC_ON; magicReady = magicUntil + MAGIC_REST;
+  state.levels.magic = 1; setChannel('magic');
+  if (A) chime([72, 76, 79, 84, 88], .05);
+  animalTricks(); magicShow();
+  tipEl.textContent = 'Magic! The farm shimmers for half a minute, and the animals feel it too.';
+}
+function magicTick(dt){
+  if (magicUntil && !magicOn() && state.levels.magic !== MAGIC_BASE){ state.levels.magic = MAGIC_BASE; setChannel('magic'); }
+  if (magicOn()){
+    const list = [...animals, ...DOGS];
+    if (list.length && Math.random() < dt * .35){ const a = list[Math.random() * list.length | 0]; if (!(a.trick && a.trick.until > T)) trickOne(a); }
+    for (const a of list) if (a.trick && a.trick.until > T && Math.random() < dt * 5) spawn({ kind:'spark', x: a.x + rnd(-5, 5), y: a.y - rnd(3, 12), vx: 0, vy: rnd(-8, -3), life: rnd(.5, .9), max: .9 });
+  }
+  magicShow();
+}
+magicBtn.addEventListener('click', magicCast);
+// the radio grows as the farm does: a Magic button from Chapter 4, a soft heartbeat ring on page 5, iron and brass from page 6
 let radioPage = -1;
 function radioGrow(){
   // in co-op both radios match: each gets the slots of whoever is further along
   const p = Math.max(state.page | 0, coop.mine ? coop.mine.page | 0 : 0, coop.link && coop.friend ? coop.friend.page | 0 : 0);
   if (radioPage === p) return; radioPage = p;
-  meterEls.magic.el.hidden = p < 2;
+  meterEls.magic.el.hidden = true; magicBtn.hidden = p < MAGIC_PG;
   mixerEl.classList.toggle('hb', p >= 4); mixerEl.classList.toggle('iron', p >= 5);
   if (gp.sel >= stripEls.filter(e => !e.hidden).length) gp.sel = 0;
 }
@@ -4642,14 +4696,14 @@ settingsEl.addEventListener('click', e => {
   if (k[0] === 'c' && k.length > 1 && k[1] === k[1].toUpperCase()){
     if (k === 'cMeet'){ if (cdevMeet() && !coop.met) toast('Joining towns…'); }
     else if (k === 'cVisit'){ if (coop.visiting) toast('You’re already visiting.'); else if (coop.hosting) toast('Your friend is visiting you right now.'); else if (cdevMeet()) setTimeout(() => { if (!coop.visiting) coopVisit(); }, coop.met && coop.friend ? 200 : 1500); }
-    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 9.7 too.'); } }
+    else if (k === 'cCall'){ if (!coop.link || !coop.link.open) toast('Not connected to a friend.'); else if (coop.visiting || coop.hosting) toast('You’re already on the same farm.'); else { cdevMeet(); coopSend({ t:'dv', a:'visit' }); toast('Asked your friend’s game to walk over. They need Version 9.8 too.'); } }
     else if (k === 'cHome'){ if (coop.visiting) coopHome(true); else toast('You’re already home.'); }
     else if (k === 'cFind') cdevFind();
     else if (k === 'cTo') cdevTo();
     else if (k === 'cMe'){ if (trav.on && !trav.inside) followIt(trav); else toast('Your traveler is indoors.'); }
     else if (k === 'cTags'){ CDEV.tags = !CDEV.tags; btn.setAttribute('aria-pressed', String(CDEV.tags)); toast(CDEV.tags ? 'Name tags on. An arrow at the edge points to anyone off screen.' : 'Name tags off.'); }
     else if (k === 'cPing') cdevPing();
-    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 9.7, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
+    else if (k === 'cLog'){ const t = 'Meadow Mixer co-op log, Version 9.8, ' + new Date().toString() + '\n' + cdevText() + '\n\n' + CDEV.log.join('\n'); try { navigator.clipboard.writeText(t).then(() => toast('Co-op log copied. Paste it to Claude.'), () => prompt('Copy the co-op log:', t)); } catch (e){ prompt('Copy the co-op log:', t); } }
     return;
   }
   if (coopGuest && k !== 'night'){ toast('Not while you’re visiting a friend’s town.'); return; }
@@ -6327,7 +6381,7 @@ if (state.introSeen){
   row('Curiosities', `${Object.keys(state.finds || {}).length} of ${FINDS.length}`);
 }
 // a new version on the site: offer a reload, with the farm saved first
-const GAME_VER = 'Version 9.7'.replace('Version ', '');
+const GAME_VER = 'Version 9.8'.replace('Version ', '');
 let verSeen = '';
 function verCheck(){
   if (typeof fetch !== 'function' || !/^https?:/.test(location.protocol)) return;
@@ -9020,9 +9074,9 @@ function vrlog(m){
   if (!vrlogT0) vrlogT0 = performance.now();
   VRLOG.push(((performance.now() - vrlogT0) / 1000).toFixed(2) + 's  ' + m); if (VRLOG.length > 30) VRLOG.shift();
   if (!vrlogEl){ vrlogEl = document.createElement('div'); vrlogEl.className = 'vrlog'; document.body.appendChild(vrlogEl); vrlogEl.addEventListener('click', () => { vrlogEl.hidden = true; }); }
-  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 9.7, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
+  vrlogEl.hidden = false; vrlogEl.textContent = 'VR log (Version 9.8, click to hide)' + (VRDIR ? ', saving to your folder' : '') + '\n' + VRLOG.join('\n');
   try { localStorage.setItem('mm-vrlog', JSON.stringify({ at: new Date().toISOString(), test: VRTEST, log: VRLOG })); } catch (e){}
-  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 9.7' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
+  vrSave('vr-log.txt', () => 'Meadow Mixer VR log, Version 9.8' + (VRTEST ? ', test ' + VRTEST : '') + ', started ' + VRSTART + '\n' + navigator.userAgent + '\n\n' + VRLOG.join('\n') + '\n');
 }
 // the log and small snapshots go straight into a folder on this PC that the player picks once
 let VRDIR = null, VRSTART = '', vrQ = Promise.resolve(), vrSnapN = 0;
