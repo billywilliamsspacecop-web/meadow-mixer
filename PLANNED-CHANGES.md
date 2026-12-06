@@ -49,7 +49,7 @@ Status key: **Fixed** (done, version noted) · **Planned** · **Needs a decision
 ### B8. Mixer says "all 4" but there are 5 dials
 > "it acts like there 4 sliders on the mixer, but there's magic too? So there's actually 5 🤷♀ like it'll say "all 4" and stuff haha 🤣 🤷♀"
 
-**Fixed in 9.7.** Tune hints and errands now say "every dial but Magic". The very first errand still says "all four", because Magic doesn't show up until page 3.
+**Fixed in 9.8.** Magic is no longer a slider. The radio has four sliders again, and Magic is a button that shows up in Chapter 4: tap it for 30 seconds of shimmer, then it rests for a minute. While it glows, animals sometimes do tricks. (In 9.7 the hints briefly said "every dial but Magic"; 9.8 puts them back to "all four".)
 
 ---
 
